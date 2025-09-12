@@ -538,24 +538,6 @@ export default function BellagalaHeadlines() {
         </div>
       )}
       
-      {/* Clean Header */}
-      <header className="bg-white border-b border-gray-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Weekly Headlines</h1>
-              <p className="text-sm text-gray-600 mt-1">Latest updates and announcements</p>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <Badge variant="outline" className="text-xs text-gray-600 border-gray-300">
-                {filteredContent.headlines.length} Articles
-              </Badge>
-            </div>
-          </div>
-        </div>
-      </header>
-
       {/* Floating Navigation Dock */}
       <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/40 p-4">
         <div className="max-w-7xl mx-auto flex justify-center">
