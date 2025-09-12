@@ -93,25 +93,32 @@ interface GalleryImage {
 }
 
 function transformGalleryToImages(galleries: GalleryWithMedia[]): GalleryImage[] {
-  return galleries.flatMap(gallery => 
-    gallery.media.map((media, index) => ({
-      id: `${gallery.id}-${media.id}`,
-      url: media.url,
-      alt: media.alt,
-      caption: media.caption || gallery.name,
-      aspectRatio: (media.aspectRatio as 'portrait' | 'landscape' | 'square') || 'landscape',
+  // Transform each gallery collection into a single gallery image item
+  // using the first media item as the representative image
+  return galleries.map(gallery => {
+    const firstMedia = gallery.media[0];
+    if (!firstMedia) {
+      return null;
+    }
+    
+    return {
+      id: gallery.id, // Use gallery collection ID, not individual media ID
+      url: firstMedia.url,
+      alt: firstMedia.alt,
+      caption: gallery.name, // Use gallery name as caption
+      aspectRatio: (firstMedia.aspectRatio as 'portrait' | 'landscape' | 'square') || 'landscape',
       photographer: gallery.photographer || undefined,
       location: gallery.location || undefined,
-      media: gallery.media.length > 1 ? gallery.media.map(m => ({
+      media: gallery.media.map(m => ({
         id: m.id,
         type: m.type,
         url: m.url,
         alt: m.alt,
         caption: m.caption || undefined,
         aspectRatio: m.aspectRatio || undefined
-      })) : undefined
-    }))
-  );
+      }))
+    };
+  }).filter(Boolean) as GalleryImage[];
 }
 
 // Headlines hooks
@@ -795,11 +802,17 @@ export function useMixedInfiniteFeed(options?: {
     const uniqueContent = mixedContent.filter(item => {
       const uniqueKey = `${item.type}:${item.item.id}`;
       if (seen.has(uniqueKey)) {
+        console.log('🔍 Duplicate detected and filtered:', uniqueKey, item);
         return false;
       }
       seen.add(uniqueKey);
       return true;
     });
+
+    // Debug logging
+    console.log('🎯 Mixed content before dedup:', mixedContent.length, mixedContent.map(item => `${item.type}:${item.item.id}`));
+    console.log('🎯 Mixed content after dedup:', uniqueContent.length, uniqueContent.map(item => `${item.type}:${item.item.id}`));
+    console.log('🎯 Gallery items in feed:', uniqueContent.filter(item => item.type === 'gallery').length);
 
     return uniqueContent;
   }, [allHeadlines, allGalleryImages, allReviews, allMetrics]);
