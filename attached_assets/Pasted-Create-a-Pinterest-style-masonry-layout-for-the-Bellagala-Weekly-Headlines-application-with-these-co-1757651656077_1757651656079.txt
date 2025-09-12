@@ -1,0 +1,65 @@
+Create a Pinterest-style masonry layout for the Bellagala Weekly Headlines application with these comprehensive features:
+
+## Core Layout & UI
+1. Install react-masonry-css for Pinterest-style masonry grid layout
+2. Create responsive masonry columns (4 on desktop, 3 on tablet, 2 on mobile, 1 on phone)
+3. Implement varied card heights based on content for authentic Pinterest feel
+4. Add hover effects that scale cards up with smooth spring animations
+5. Use Framer Motion for staggered load animations and layout transitions
+6. Apply custom Bellagala branding with gradient backgrounds (purple to pink to blue)
+
+## Headlines & Content Management
+* Weekly headlines management with department categorization and rich text editing
+* Make Wow Factor cards stand out with purple gradient backgrounds and sparkle emoji
+* Add "New" badges for headlines < 24 hours old
+* Include smooth animations when cards load with staggered delays
+* Create clickable cards that expand to show full details in a modal
+* Filter bar at the top for departments (HR/Wow Factors, Sales, Marketing, etc.)
+* Search functionality across all headlines
+
+## Authentication & Roles
+* User authentication with Replit Auth supporting admin/contributor roles
+* Role-based navigation and permissions
+* Admin console with tabbed interface for content management
+
+## Sales & Performance Features
+* Sales performance dashboard with goal tracking and visual charts
+* Client reviews management with star ratings and featured content
+* Week period management with current week designation and quote assignment
+* Performance metrics displayed in masonry cards
+
+## Advanced Features
+* AI-powered bulk content upload using OpenAI for processing markdown files
+* File upload system with image carousels and video embedding support
+* Double-tap to "like" headlines functionality
+* Floating action button to navigate back to Wow Factor creation page
+* Lazy loading for images and virtualization for large headline lists
+* Auto-refresh to show new content without page reload
+
+## Technical Implementation
+* Use react-masonry-css for the grid system
+* Framer Motion for all animations and transitions
+* TailwindCSS for styling with custom color palette
+* React Query for data fetching and caching
+* Responsive design that works seamlessly on all devices
+* Optimized performance with code splitting and lazy loading
+
+## Masonry-Specific Styling
+.masonry-grid {
+  display: flex;
+  margin-left: -20px;
+  width: auto;
+}
+
+.masonry-grid-column {
+  padding-left: 20px;
+  background-clip: padding-box;
+}
+
+Card variants:
+- Wow Factors: Min height 350px with gradient background
+- Announcements: Min height 200px with standard white
+- Sales wins: Min height 300px with success indicators
+- Reviews: Min height 400px with star ratings displayed
+
+The layout should feel dynamic and engaging like Pinterest, with cards efficiently filling available space while maintaining the professional Bellagala brand aesthetic. All existing functionality should integrate seamlessly with the new masonry layout.
