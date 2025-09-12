@@ -126,7 +126,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
               </div>
 
               {/* Bottom Section - Content & Engagement */}
-              <div>
+              <div className="mb-8">
                 <div className="mb-4">
                   <h3 className="text-2xl font-bold leading-tight mb-2 text-white">
                     {headline.title}
