@@ -1,7 +1,7 @@
 import { useState, createContext, useContext } from 'react';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 
-// Context to manage focus state across all masonry items
+// Context to pass grid configuration to masonry items
 interface FocusContextType {
   hoveredCard: string | null;
   setHoveredCard: (id: string | null) => void;
@@ -25,10 +25,8 @@ interface MasonryWithFocusProps {
 }
 
 export function MasonryWithFocus({ children, gap = 12, rowUnit = 6, ...props }: MasonryWithFocusProps) {
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-
   return (
-    <FocusContext.Provider value={{ hoveredCard, setHoveredCard, gap, rowUnit }}>
+    <FocusContext.Provider value={{ hoveredCard: null, setHoveredCard: () => {}, gap, rowUnit }}>
       <TrueMasonryGrid gap={gap} rowUnit={rowUnit} {...props}>
         {children}
       </TrueMasonryGrid>
@@ -44,10 +42,7 @@ interface FocusableCardProps {
 }
 
 export function FocusableCard({ cardId, children, columnSpan, onResize }: FocusableCardProps) {
-  const { hoveredCard, setHoveredCard, gap, rowUnit } = useContext(FocusContext);
-  
-  const isHovered = hoveredCard === cardId;
-  const isSiblingHovered = hoveredCard !== null && hoveredCard !== cardId;
+  const { gap, rowUnit } = useContext(FocusContext);
 
   return (
     <MasonryItem 
@@ -56,17 +51,7 @@ export function FocusableCard({ cardId, children, columnSpan, onResize }: Focusa
       gap={gap}
       rowUnit={rowUnit}
     >
-      <div
-        onMouseEnter={() => setHoveredCard(cardId)}
-        onMouseLeave={() => setHoveredCard(null)}
-        className={`transition-all duration-300 ease-out ${
-          isSiblingHovered ? 'blur-sm scale-[0.98] opacity-75' : ''
-        } ${
-          isHovered ? 'scale-[1.02] z-10 relative' : ''
-        }`}
-      >
-        {children}
-      </div>
+      {children}
     </MasonryItem>
   );
 }
