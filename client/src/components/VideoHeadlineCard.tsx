@@ -137,14 +137,6 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
                       {headline.subtitle}
                     </p>
                   )}
-                  
-                  <div className="flex items-center gap-2 text-xs text-white/60 mt-2">
-                    <DepartmentIcon className="w-3 h-3" />
-                    {headline.createdAt.toLocaleDateString('en-US', { 
-                      month: 'short', 
-                      day: 'numeric' 
-                    })} • {headline.department.replace('-', ' ')}
-                  </div>
                 </div>
               </div>
               
