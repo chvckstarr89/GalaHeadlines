@@ -864,12 +864,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Generate signed URL for public upload
         const { signedUrl, publicUrl, objectPath } = await objectStorageService.getPublicUploadURL(filename);
         
+        // Convert relative publicUrl to full URL
+        const fullPublicUrl = `${req.protocol}://${req.get('host')}${publicUrl}`;
+        
         // Debug logging
-        console.log('Sign response for public upload:', { signedUrl: signedUrl ? '[present]' : '[missing]', publicUrl, filename, objectPath });
+        console.log('Sign response for public upload:', { signedUrl: signedUrl ? '[present]' : '[missing]', publicUrl: fullPublicUrl, filename, objectPath });
         
         res.json({
           signedUrl,
-          publicUrl,
+          publicUrl: fullPublicUrl,
           filename: filename,
           uploadPath: objectPath
         });
