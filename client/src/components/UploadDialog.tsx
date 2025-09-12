@@ -2,6 +2,7 @@ import { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -263,13 +264,6 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
         filename: uploadFile.file.name,
         contentType: uploadFile.file.type
       });
-      
-      // Debug logging
-      console.log('Sign response received:', { 
-        publicUrl: signResponse.publicUrl,
-        filename: signResponse.filename,
-        hasSignedUrl: !!signResponse.signedUrl 
-      });
 
       // Update progress to 20% after getting signed URL
       setFiles(prev => prev.map(f => 
@@ -510,6 +504,8 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
             }
           </DialogDescription>
         </DialogHeader>
+        
+        <ScrollArea className="flex-1 pr-4">{/* Wrap the tabs content in ScrollArea */}
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'files' | 'vimeo')}>
           <TabsList className="grid grid-cols-2 mb-6">
@@ -824,6 +820,7 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
             </Button>
           </div>
         </Tabs>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
