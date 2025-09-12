@@ -36,8 +36,7 @@ export default function HeadlineDetailModal({
   
   // Fetch comments when headline changes
   const { data: comments = [], isLoading: commentsLoading } = useHeadlineComments(
-    headline?.id || '',
-    { enabled: !!headline?.id && showComments }
+    headline?.id || ''
   );
 
   // Reset media index when headline changes
