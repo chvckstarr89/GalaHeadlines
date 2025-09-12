@@ -46,9 +46,8 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
             />
           </div>
 
-          {/* Navigation and Department Filters */}
-          <div className="flex flex-wrap gap-3 items-center">
-            {/* Menu Toggle Button */}
+          {/* Admin Menu Toggle */}
+          <div className="flex items-center">
             {onMenuToggle && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -78,51 +77,6 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                 </div>
               </motion.div>
             )}
-
-            {/* Divider */}
-            {onMenuToggle && <div className="w-px h-10 bg-border/40" />}
-
-            {/* Department Filters - Square Icon Buttons with Hover Text */}
-            <AnimatePresence>
-              {departments.map((dept) => {
-                const Icon = dept.icon;
-                const isActive = activeFilter === dept.id;
-                
-                return (
-                  <motion.div
-                    key={dept.id}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    className="relative group"
-                  >
-                    <Button
-                      variant={isActive ? "default" : "outline"}
-                      size="icon"
-                      onClick={() => onFilterChange(dept.id)}
-                      className={`
-                        w-12 h-12 transition-colors
-                        ${isActive 
-                          ? dept.color + ' shadow-lg ring-2 ring-primary/20' 
-                          : 'bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground'
-                        }
-                      `}
-                      data-testid={`filter-${dept.id}`}
-                    >
-                      <Icon className="w-8 h-8" strokeWidth={2} />
-                      <span className="sr-only">{dept.label}</span>
-                    </Button>
-                    
-                    {/* Tooltip for better accessibility */}
-                    <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-                      <div className="bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap">
-                        {dept.label}
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
           </div>
         </div>
       </div>

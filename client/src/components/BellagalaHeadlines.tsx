@@ -17,7 +17,7 @@ import AdminModal from './AdminModal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
-import FloatingDockDemo from './floating-dock-demo';
+import BellagalaFloatingDock from './BellagalaFloatingDock';
 
 // TODO: Remove mock data functionality
 const mockVisualHeadlines: VisualHeadline[] = [
@@ -565,10 +565,11 @@ export default function BellagalaHeadlines() {
         isMenuOpen={isAdminOpen}
       />
 
-      {/* Floating Dock Demo - Temporary */}
-      <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50">
-        <FloatingDockDemo />
-      </div>
+      {/* Floating Navigation Dock */}
+      <BellagalaFloatingDock 
+        activeFilter={activeFilter}
+        onFilterChange={setActiveFilter}
+      />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
