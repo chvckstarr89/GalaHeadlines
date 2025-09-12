@@ -1,0 +1,327 @@
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
+import { useLocation, Link } from 'wouter';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { AlertCircle, ArrowLeft, FileText, FolderOpen, Star, BarChart3, Image, Users, Shield, Home } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+// Import tab components (we'll create these)
+import HeadlinesTab from '../components/admin/HeadlinesTab';
+import GalleryTab from '../components/admin/GalleryTab';
+import ReviewsTab from '../components/admin/ReviewsTab';
+import MetricsTab from '../components/admin/MetricsTab';
+import MediaTab from '../components/admin/MediaTab';
+
+interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  profileImageUrl?: string;
+  isAdmin: boolean;
+}
+
+const AdminDashboard = () => {
+  const [location, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = useState('headlines');
+  const { toast } = useToast();
+
+  // Get current user and verify admin access
+  const { data: user, isLoading: userLoading, error: userError } = useQuery<User>({
+    queryKey: ['/api/auth/user'],
+    retry: false,
+  });
+
+  // Check authentication and admin status
+  useEffect(() => {
+    if (!userLoading && !user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to access the admin dashboard.",
+        variant: "destructive",
+      });
+      window.location.href = '/api/login';
+      return;
+    }
+
+    if (!userLoading && user && !user.isAdmin) {
+      toast({
+        title: "Access Denied",
+        description: "You need admin privileges to access this area.",
+        variant: "destructive",
+      });
+      setLocation('/');
+      return;
+    }
+  }, [user, userLoading, toast, setLocation]);
+
+  // Parse tab from URL hash or default to headlines
+  useEffect(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash && ['headlines', 'gallery', 'reviews', 'metrics', 'media'].includes(hash)) {
+      setActiveTab(hash);
+    }
+  }, [location]);
+
+  // Update URL hash when tab changes
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    window.location.hash = tab;
+  };
+
+  // Loading state for authentication
+  if (userLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state for authentication
+  if (userError || (!userLoading && !user)) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-red-600">
+              <AlertCircle className="w-5 h-5" />
+              Access Denied
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground mb-4">
+              You need to be logged in with admin privileges to access this area.
+            </p>
+            <div className="flex gap-2">
+              <Button onClick={() => window.location.href = '/api/login'} className="flex-1">
+                Log In
+              </Button>
+              <Button variant="outline" onClick={() => setLocation('/')} className="flex-1">
+                Go Home
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Access denied for non-admin users
+  if (!user.isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-orange-600">
+              <Shield className="w-5 h-5" />
+              Admin Access Required
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground mb-4">
+              You don't have admin privileges to access this dashboard.
+            </p>
+            <Button variant="outline" onClick={() => setLocation('/')} className="w-full">
+              <Home className="w-4 h-4 mr-2" />
+              Return to Headlines
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const sidebarStyle = {
+    "--sidebar-width": "20rem",
+    "--sidebar-width-icon": "4rem",
+  };
+
+  const menuItems = [
+    {
+      id: 'headlines',
+      title: 'Headlines',
+      icon: FileText,
+      description: 'Manage company headlines and announcements',
+    },
+    {
+      id: 'gallery',
+      title: 'Gallery Collections',
+      icon: FolderOpen,
+      description: 'Organize photo galleries and portfolios',
+    },
+    {
+      id: 'reviews',
+      title: 'Reviews',
+      icon: Star,
+      description: 'Manage client testimonials and feedback',
+    },
+    {
+      id: 'metrics',
+      title: 'Sales Metrics',
+      icon: BarChart3,
+      description: 'Track performance and KPI data',
+    },
+    {
+      id: 'media',
+      title: 'Media Assets',
+      icon: Image,
+      description: 'Organize images, videos and files',
+    },
+  ];
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'headlines':
+        return <HeadlinesTab />;
+      case 'gallery':
+        return <GalleryTab />;
+      case 'reviews':
+        return <ReviewsTab />;
+      case 'metrics':
+        return <MetricsTab />;
+      case 'media':
+        return <MediaTab />;
+      default:
+        return <HeadlinesTab />;
+    }
+  };
+
+  return (
+    <SidebarProvider style={sidebarStyle as React.CSSProperties}>
+      <div className="flex h-screen w-full">
+        <Sidebar>
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-lg font-bold text-purple-600 mb-2">
+                Admin Dashboard
+              </SidebarGroupLabel>
+              <div className="px-3 mb-4">
+                <div className="flex items-center gap-3 p-2 rounded-lg bg-purple-50">
+                  <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white text-sm font-semibold">
+                    {user.firstName?.charAt(0) || user.email.charAt(0)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-purple-900 truncate">
+                      {user.firstName} {user.lastName}
+                    </p>
+                    <p className="text-xs text-purple-600 truncate">{user.email}</p>
+                  </div>
+                  <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
+                    <Shield className="w-3 h-3 mr-1" />
+                    Admin
+                  </Badge>
+                </div>
+              </div>
+              <Separator className="mb-4" />
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {menuItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    
+                    return (
+                      <SidebarMenuItem key={item.id}>
+                        <SidebarMenuButton 
+                          onClick={() => handleTabChange(item.id)}
+                          className={`w-full ${isActive ? 'bg-purple-100 text-purple-900 border-r-2 border-purple-600' : 'hover-elevate'}`}
+                          data-testid={`button-tab-${item.id}`}
+                        >
+                          <Icon className={`w-5 h-5 ${isActive ? 'text-purple-600' : 'text-muted-foreground'}`} />
+                          <div className="flex-1 text-left">
+                            <p className={`font-medium ${isActive ? 'text-purple-900' : 'text-foreground'}`}>
+                              {item.title}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {item.description}
+                            </p>
+                          </div>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+              <Separator className="my-4" />
+              <div className="px-3">
+                <Button
+                  variant="outline"
+                  className="w-full justify-start hover-elevate"
+                  onClick={() => setLocation('/')}
+                  data-testid="button-back-to-site"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Headlines
+                </Button>
+              </div>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+
+        <div className="flex flex-col flex-1">
+          <header className="flex items-center justify-between p-4 border-b bg-white/95 backdrop-blur-sm sticky top-0 z-10">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger data-testid="button-sidebar-toggle" />
+              <div>
+                <h1 className="text-xl font-bold text-foreground">
+                  {menuItems.find(item => item.id === activeTab)?.title || 'Admin Dashboard'}
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                  {menuItems.find(item => item.id === activeTab)?.description || 'Manage your content'}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                Live
+              </Badge>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => window.location.href = '/api/logout'}
+                data-testid="button-logout"
+              >
+                <Users className="w-4 h-4 mr-2" />
+                Logout
+              </Button>
+            </div>
+          </header>
+
+          <main className="flex-1 overflow-auto bg-slate-50/50">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              className="h-full"
+            >
+              {renderTabContent()}
+            </motion.div>
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+};
+
+export default AdminDashboard;
