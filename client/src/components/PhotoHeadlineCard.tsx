@@ -89,20 +89,20 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
 
           {/* Bottom Section - Content & Engagement */}
           <div className="p-6 pt-0">
-            <div className="mb-6">
-              <h3 className="text-3xl font-bold leading-tight mb-3 text-white drop-shadow-lg">
+            <div className="mb-4">
+              <h3 className="text-2xl font-bold leading-tight mb-2 text-white drop-shadow-lg">
                 {headline.title}
               </h3>
               
               {headline.subtitle && (
-                <p className="text-lg text-white/90 line-clamp-2 mb-3 drop-shadow">
+                <p className="text-base text-white/90 line-clamp-1 mb-2 drop-shadow">
                   {headline.subtitle}
                 </p>
               )}
               
-              {/* Content preview - more generous for photo cards */}
+              {/* Content preview - condensed for photo cards */}
               <div 
-                className="text-sm text-white/80 line-clamp-3 leading-relaxed mb-4 drop-shadow"
+                className="text-sm text-white/80 line-clamp-2 leading-relaxed mb-3 drop-shadow"
                 dangerouslySetInnerHTML={{ __html: headline.content }}
               />
               
