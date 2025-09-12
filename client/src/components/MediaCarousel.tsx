@@ -36,7 +36,9 @@ export default function MediaCarousel({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
+  const autoAdvanceTimer = useState<NodeJS.Timeout | null>(null)[0];
 
   const currentItem = media[currentIndex];
   const hasMultipleItems = media.length > 1;
@@ -53,11 +55,11 @@ export default function MediaCarousel({
     setCurrentIndex(index);
   };
 
-  // Auto-advance for images
+  // Auto-advance for images (hold for extra 2 seconds)
   useEffect(() => {
     if (!autoPlay || media.length <= 1 || currentItem.type === 'video') return;
 
-    const timer = setTimeout(goToNext, 4000);
+    const timer = setTimeout(goToNext, 6000); // Added 2 extra seconds
     return () => clearTimeout(timer);
   }, [currentIndex, autoPlay, currentItem.type, goToNext, media.length]);
 
@@ -79,16 +81,16 @@ export default function MediaCarousel({
   return (
     <div className={`relative overflow-hidden rounded-lg bg-black ${className}`}>
       <div className={`relative ${aspectRatioClasses[aspectRatio]}`}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           <motion.div
             key={currentIndex}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ 
-              duration: 2.5, 
+              duration: 1.2, 
               ease: [0.25, 0.46, 0.45, 0.94],
-              opacity: { duration: 1.8 }
+              opacity: { duration: 1.2 }
             }}
             className="absolute inset-0"
             drag={hasMultipleItems ? "x" : false}
@@ -97,11 +99,23 @@ export default function MediaCarousel({
             onDragEnd={handleDragEnd}
           >
             {currentItem.type === 'image' ? (
-              <img
+              <motion.img
                 src={currentItem.url}
                 alt={currentItem.alt}
                 className="w-full h-full object-cover"
                 loading="lazy"
+                initial={{ scale: 1 }}
+                animate={{ 
+                  scale: 1.05,
+                  x: [0, -10, 0],
+                  y: [0, -5, 0]
+                }}
+                transition={{
+                  duration: 8,
+                  ease: "linear",
+                  repeat: Infinity,
+                  repeatType: "reverse"
+                }}
               />
             ) : currentItem.url.includes('vimeo.com') ? (
               // Vimeo iframe embed
