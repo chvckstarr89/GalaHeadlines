@@ -153,10 +153,7 @@ const HeadlinesTab = () => {
 
   // Create headline mutation
   const createMutation = useMutation({
-    mutationFn: (data: HeadlineFormData) => apiRequest('/api/headlines', {
-      method: 'POST',
-      body: data,
-    }),
+    mutationFn: (data: HeadlineFormData) => apiRequest('POST', '/api/headlines', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
       setIsCreateDialogOpen(false);
@@ -177,10 +174,7 @@ const HeadlinesTab = () => {
   // Update headline mutation
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<HeadlineFormData> }) => 
-      apiRequest(`/api/headlines/${id}`, {
-        method: 'PATCH',
-        body: data,
-      }),
+      apiRequest('PATCH', `/api/headlines/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
       setIsEditDialogOpen(false);
@@ -201,9 +195,7 @@ const HeadlinesTab = () => {
 
   // Delete headline mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/headlines/${id}`, {
-      method: 'DELETE',
-    }),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/headlines/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
       setIsDeleteDialogOpen(false);
@@ -225,10 +217,7 @@ const HeadlinesTab = () => {
   // Toggle visibility mutation
   const toggleVisibilityMutation = useMutation({
     mutationFn: ({ id, visible }: { id: string; visible: boolean }) => 
-      apiRequest(`/api/headlines/${id}`, {
-        method: 'PATCH',
-        body: { visible },
-      }),
+      apiRequest('PATCH', `/api/headlines/${id}`, { visible }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
       toast({

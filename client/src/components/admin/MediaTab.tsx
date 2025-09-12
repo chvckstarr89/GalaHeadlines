@@ -129,10 +129,7 @@ const MediaTab = () => {
 
   // Create media mutation
   const createMutation = useMutation({
-    mutationFn: (data: MediaFormData) => apiRequest('/api/media', {
-      method: 'POST',
-      body: data,
-    }),
+    mutationFn: (data: MediaFormData) => apiRequest('POST', '/api/media', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/media'] });
       setIsCreateDialogOpen(false);
@@ -153,10 +150,7 @@ const MediaTab = () => {
   // Update media mutation
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<MediaFormData> }) => 
-      apiRequest(`/api/media/${id}`, {
-        method: 'PATCH',
-        body: data,
-      }),
+      apiRequest('PATCH', `/api/media/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/media'] });
       setIsEditDialogOpen(false);
@@ -177,9 +171,7 @@ const MediaTab = () => {
 
   // Delete media mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/media/${id}`, {
-      method: 'DELETE',
-    }),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/media/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/media'] });
       setIsDeleteDialogOpen(false);
@@ -201,10 +193,7 @@ const MediaTab = () => {
   // Toggle visibility mutation
   const toggleVisibilityMutation = useMutation({
     mutationFn: ({ id, visible }: { id: string; visible: boolean }) => 
-      apiRequest(`/api/media/${id}`, {
-        method: 'PATCH',
-        body: { visible },
-      }),
+      apiRequest('PATCH', `/api/media/${id}`, { visible }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/media'] });
       toast({
