@@ -117,7 +117,7 @@ export default function BellagalaHeadlines() {
   const filteredFeedItems = useMemo(() => {
     if (!feedItems) return [];
 
-    return feedItems.filter(feedItem => {
+    const filtered = feedItems.filter(feedItem => {
       // Filter by search query if applicable
       if (searchQuery) {
         if (feedItem.type === 'headline') {
@@ -134,6 +134,11 @@ export default function BellagalaHeadlines() {
       // but we can add additional client-side filtering here if needed
       return true;
     });
+    
+    console.log('🔍 Total filtered items:', filtered.length);
+    console.log('🔍 Gallery items:', filtered.filter(item => item.type === 'gallery').map(item => ({ key: item.key, caption: item.item.caption || item.item.name })));
+    
+    return filtered;
   }, [feedItems, searchQuery]);
 
   const handleLike = (id: string) => {
@@ -292,6 +297,7 @@ export default function BellagalaHeadlines() {
             {filteredFeedItems.map((content) => {
               // Handle gallery images
               if (content.type === 'gallery') {
+                console.log('🎨 Rendering gallery card:', content.key, content.item.caption);
                 return (
                   <FocusableCard key={content.key} cardId={content.key}>
                     <GalleryImageCard
