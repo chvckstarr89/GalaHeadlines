@@ -118,21 +118,21 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
               )}
             </div>
 
-            {/* Thumbnail Image - slightly larger */}
+            {/* Thumbnail Image - larger for better visibility */}
             {primaryMedia && size !== 'compact' && (
               <div className="flex-shrink-0">
-                <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100">
+                <div className="w-24 h-24 rounded-lg overflow-hidden bg-gray-100 shadow-sm">
                   {primaryMedia.type === 'image' ? (
                     <img
                       src={primaryMedia.url}
                       alt={primaryMedia.alt}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-200"
                       loading="lazy"
                     />
                   ) : (
                     <div className="w-full h-full bg-black flex items-center justify-center">
-                      <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center">
-                        <div className="w-0 h-0 border-l-2 border-l-gray-800 border-y-transparent border-y-1 border-r-0 ml-0.5"></div>
+                      <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                        <div className="w-0 h-0 border-l-3 border-l-gray-800 border-y-transparent border-y-2 border-r-0 ml-1"></div>
                       </div>
                     </div>
                   )}
