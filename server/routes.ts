@@ -55,7 +55,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         featured,
         limit = 50,
         offset = 0,
-        userId
+        userId,
+        includeHidden = 'false' // Allow explicit override for admin interface
       } = req.query;
 
       const options: any = {
@@ -63,8 +64,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         offset: parseInt(offset as string),
       };
 
-      // Only filter by visible for non-admin users
-      if (!req.user || !req.user.claims.isAdmin) {
+      // Show all headlines if explicitly requested with includeHidden=true OR if user is admin
+      const showAllHeadlines = includeHidden === 'true' || (req.user && req.user.claims && req.user.claims.isAdmin);
+      
+      if (!showAllHeadlines) {
         options.visible = true; // Only show visible headlines to public
       }
 

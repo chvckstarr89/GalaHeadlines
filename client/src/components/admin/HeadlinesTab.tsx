@@ -130,7 +130,7 @@ const HeadlinesTab = () => {
   const { toast } = useToast();
 
   // Fetch headlines with admin visibility (includes hidden items)
-  const { data: headlines = [], isLoading } = useHeadlines({ limit: 100 });
+  const { data: headlines = [], isLoading } = useHeadlines({ limit: 100, includeHidden: true });
 
   // Fetch media assets for attachment
   const { data: mediaAssets = [] } = useMedia({ limit: 200 });

@@ -119,12 +119,14 @@ export function useHeadlines(options?: {
   featured?: boolean;
   limit?: number;
   offset?: number;
+  includeHidden?: boolean; // Admin option to see all headlines
 }) {
   const queryParams = new URLSearchParams();
   if (options?.department) queryParams.set('department', options.department);
   if (options?.featured !== undefined) queryParams.set('featured', options.featured.toString());
   if (options?.limit) queryParams.set('limit', options.limit.toString());
   if (options?.offset) queryParams.set('offset', options.offset.toString());
+  if (options?.includeHidden) queryParams.set('includeHidden', 'true');
   
   const queryString = queryParams.toString();
   const url = `/api/headlines${queryString ? `?${queryString}` : ''}`;
