@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
-import EnhancedVisualCard from './EnhancedVisualCard';
+import CleanHeadlineCard from './CleanHeadlineCard';
+import FloatingSidebar from './FloatingSidebar';
 import { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
 import SalesMetricCard, { type SalesMetric } from './SalesMetricCard';
@@ -308,23 +309,25 @@ export default function BellagalaHeadlines() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-card/50 backdrop-blur-sm border-b border-card-border">
+    <div className="min-h-screen bg-gray-50">
+      {/* Floating Navigation */}
+      <FloatingSidebar />
+      
+      {/* Clean Header */}
+      <header className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center"
-          >
-            <h1 className="text-4xl font-bold text-foreground mb-2">
-              Bellagala Weekly Headlines
-            </h1>
-            <p className="text-muted-foreground text-lg">
-              Stay updated with our latest achievements, wins, and wow factors
-            </p>
-          </motion.div>
+          <div className="flex items-center justify-between">
+            <div className="ml-16">
+              <h1 className="text-2xl font-bold text-gray-900">Weekly Headlines</h1>
+              <p className="text-sm text-gray-600 mt-1">Latest updates and announcements</p>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Badge variant="outline" className="text-xs text-gray-600 border-gray-300">
+                {filteredContent.headlines.length} Articles
+              </Badge>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -394,36 +397,49 @@ export default function BellagalaHeadlines() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <TrueMasonryGrid className="pb-20" minColumnWidth={260} gap={16}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
             {/* Headlines */}
             {filteredContent.headlines.map((headline, index) => (
-              <MasonryItem
+              <motion.div
                 key={headline.id}
-                columnSpan={headline.featured || headline.cardSize === 'large' || headline.cardSize === 'extra-large' ? 2 : 1}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: index * 0.05 }}
+                className={headline.featured ? 'md:col-span-2' : ''}
               >
-                <EnhancedVisualCard
+                <CleanHeadlineCard
                   headline={headline}
                   onLike={handleLike}
                   onComment={handleComment}
                   onClick={handleCardClick}
                 />
-              </MasonryItem>
+              </motion.div>
             ))}
 
             {/* Sales Metrics */}
             {filteredContent.metrics.map((metric, index) => (
-              <MasonryItem key={metric.id}>
+              <motion.div
+                key={metric.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: (filteredContent.headlines.length + index) * 0.05 }}
+              >
                 <SalesMetricCard metric={metric} />
-              </MasonryItem>
+              </motion.div>
             ))}
 
             {/* Reviews */}
             {filteredContent.reviews.map((review, index) => (
-              <MasonryItem key={review.id}>
+              <motion.div
+                key={review.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: (filteredContent.headlines.length + filteredContent.metrics.length + index) * 0.05 }}
+              >
                 <ReviewCard review={review} />
-              </MasonryItem>
+              </motion.div>
             ))}
-          </TrueMasonryGrid>
+          </div>
         </motion.div>
 
         {/* Empty State */}
