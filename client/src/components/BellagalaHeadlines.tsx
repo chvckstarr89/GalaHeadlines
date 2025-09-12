@@ -368,26 +368,16 @@ export default function BellagalaHeadlines() {
 
             {/* Sales Metrics */}
             {filteredContent.metrics.map((metric, index) => (
-              <motion.div
-                key={metric.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: (filteredContent.headlines.length + index) * 0.05 }}
-              >
+              <div key={metric.id}>
                 <SalesMetricCard metric={metric} />
-              </motion.div>
+              </div>
             ))}
 
             {/* Reviews */}
             {filteredContent.reviews.map((review, index) => (
-              <motion.div
-                key={review.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: (filteredContent.headlines.length + filteredContent.metrics.length + index) * 0.05 }}
-              >
+              <div key={review.id}>
                 <ReviewCard review={review} />
-              </motion.div>
+              </div>
             ))}
           </div>
         </motion.div>

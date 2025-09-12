@@ -58,6 +58,22 @@
   --chart-4: 200 85% 40%;
   --chart-5: 240 60% 35%;
 
+  /* Brand Colors - Ready for Bellagala Brand Kit */
+  --brand-primary: 270 80% 25%;
+  --brand-primary-foreground: 280 90% 95%;
+  --brand-accent: 280 20% 88%;
+  --brand-accent-foreground: 270 60% 20%;
+  
+  /* Typography Hierarchy */
+  --text-headline: 240 6% 10%;
+  --text-subtitle: 240 6% 45%;
+  --text-body: 240 4% 60%;
+  --text-meta: 240 5% 55%;
+  
+  /* Department Colors - Simplified */
+  --department-indicator: 240 6% 60%;
+  --department-accent: 270 80% 25%;
+
   --font-sans: Open Sans, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;

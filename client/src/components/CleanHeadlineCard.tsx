@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Heart, MessageCircle, Calendar, User } from 'lucide-react';
+import { Heart, MessageCircle, Sparkles } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,45 +12,21 @@ interface CleanHeadlineCardProps {
   onClick: (headline: VisualHeadline) => void;
 }
 
-const departmentStyles = {
-  photography: {
-    badge: 'bg-amber-100 text-amber-800 border-amber-200',
-    color: 'text-amber-700'
-  },
-  videography: {
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
-    color: 'text-blue-700'
-  },
-  'wow-factors': {
-    badge: 'bg-purple-100 text-purple-800 border-purple-200',
-    color: 'text-purple-700'
-  },
-  sales: {
-    badge: 'bg-green-100 text-green-800 border-green-200',
-    color: 'text-green-700'
-  },
-  marketing: {
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
-    color: 'text-blue-700'
-  },
-  operations: {
-    badge: 'bg-gray-100 text-gray-800 border-gray-200',
-    color: 'text-gray-700'
-  },
-  hr: {
-    badge: 'bg-pink-100 text-pink-800 border-pink-200',
-    color: 'text-pink-700'
-  },
-  company: {
-    badge: 'bg-purple-100 text-purple-800 border-purple-200',
-    color: 'text-purple-700'
-  }
+const departmentColors = {
+  photography: '#f59e0b',
+  videography: '#3b82f6', 
+  'wow-factors': '#8b5cf6',
+  sales: '#10b981',
+  marketing: '#06b6d4',
+  operations: '#6b7280',
+  hr: '#ec4899',
+  company: '#8b5cf6'
 } as const;
 
 export default function CleanHeadlineCard({ headline, onLike, onComment, onClick }: CleanHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   
-  const departmentStyle = departmentStyles[headline.department as keyof typeof departmentStyles] || departmentStyles.sales;
+  const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
   const primaryMedia = headline.media && headline.media.length > 0 ? headline.media[0] : null;
 
   const handleLike = (e: React.MouseEvent) => {
@@ -66,68 +41,65 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      whileHover={{ y: -2 }}
+    <div
       className="cursor-pointer"
       onClick={() => onClick(headline)}
       data-testid={`card-headline-${headline.id}`}
     >
-      <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
+      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden min-h-64">
         <CardContent className="p-6">
-          {/* Header with badge and date */}
-          <div className="flex items-start justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Badge className={`${departmentStyle.badge} text-xs font-medium`}>
-                {headline.department.replace('-', ' ').toUpperCase()}
-              </Badge>
-              {headline.featured && (
-                <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200 text-xs font-medium">
-                  FEATURED
-                </Badge>
-              )}
-            </div>
-            <div className="flex items-center gap-1 text-xs text-gray-500">
-              <Calendar className="w-3 h-3" />
-              {headline.createdAt.toLocaleDateString('en-US', { 
-                month: 'short', 
-                day: 'numeric' 
-              })}
-            </div>
+          {/* Department indicator - Simple dot + label */}
+          <div className="flex items-center gap-2 mb-4">
+            <div 
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: departmentColor }}
+            />
+            <span className="text-xs text-gray-500 font-medium">
+              {headline.department.replace('-', ' ').toUpperCase()}
+            </span>
           </div>
 
           {/* Content Area */}
           <div className="flex gap-4">
             {/* Text Content */}
             <div className="flex-1">
-              <h3 className="font-bold text-lg text-gray-900 mb-2 line-clamp-2 leading-tight">
-                {headline.title}
-              </h3>
+              {/* Headline - Make it POP! */}
+              <div className="flex items-start gap-2 mb-3">
+                <h3 className="text-2xl font-bold leading-tight line-clamp-2 flex-1" style={{ color: 'hsl(var(--text-headline))' }}>
+                  {headline.title}
+                </h3>
+                {headline.featured && (
+                  <Sparkles className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: departmentColor }} />
+                )}
+              </div>
               
+              {/* Simplified metadata - no icons */}
+              <div className="text-xs mb-3" style={{ color: 'hsl(var(--text-meta))' }}>
+                {headline.createdAt.toLocaleDateString('en-US', { 
+                  month: 'short', 
+                  day: 'numeric' 
+                })} • {headline.department.replace('-', ' ')}
+              </div>
+
+              {/* Optional subtitle - single line */}
               {headline.subtitle && (
-                <p className="text-sm text-gray-600 mb-3 line-clamp-1">
+                <p className="text-sm mb-3 line-clamp-1" style={{ color: 'hsl(var(--text-subtitle))' }}>
                   {headline.subtitle}
                 </p>
               )}
 
+              {/* Content preview - condensed */}
               <div 
-                className="text-sm text-gray-700 line-clamp-3 leading-relaxed mb-4"
+                className="text-sm line-clamp-2 leading-relaxed mb-4 hidden md:block"
+                style={{ color: 'hsl(var(--text-body))' }}
                 dangerouslySetInnerHTML={{ __html: headline.content }}
               />
-
-              {/* Author/Attribution */}
-              <div className="flex items-center gap-2 text-xs text-gray-500 mb-4">
-                <User className="w-3 h-3" />
-                <span>September 4, 2025</span>
-              </div>
             </div>
 
-            {/* Thumbnail Image */}
+            {/* Thumbnail Image - slightly larger */}
             {primaryMedia && (
               <div className="flex-shrink-0">
-                <div className="w-24 h-24 rounded-lg overflow-hidden bg-gray-100">
+                <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100">
                   {primaryMedia.type === 'image' ? (
                     <img
                       src={primaryMedia.url}
@@ -147,21 +119,21 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
             )}
           </div>
 
-          {/* Engagement Footer */}
-          <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-            <div className="flex items-center gap-4">
+          {/* Engagement Footer - Subdued */}
+          <div className="flex items-center justify-end pt-4 border-t border-gray-100 min-h-12">
+            <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleLike}
-                className={`h-8 px-2 text-xs ${
+                className={`h-8 px-2 text-xs border-0 ${
                   isLiked 
-                    ? 'text-red-600 hover:text-red-700' 
-                    : 'text-gray-500 hover:text-red-600'
+                    ? 'text-red-500 hover:text-red-600' 
+                    : 'text-gray-400 hover:text-red-500'
                 }`}
                 data-testid={`button-like-${headline.id}`}
               >
-                <Heart className={`w-4 h-4 mr-1 ${isLiked ? 'fill-current' : ''}`} />
+                <Heart className={`w-3 h-3 mr-1.5 ${isLiked ? 'fill-current' : ''}`} />
                 {headline.likes}
               </Button>
               
@@ -169,33 +141,16 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
                 variant="ghost"
                 size="sm"
                 onClick={handleComment}
-                className="h-8 px-2 text-xs text-gray-500 hover:text-blue-600"
+                className="h-8 px-2 text-xs text-gray-400 hover:text-blue-500 border-0"
                 data-testid={`button-comment-${headline.id}`}
               >
-                <MessageCircle className="w-4 h-4 mr-1" />
+                <MessageCircle className="w-3 h-3 mr-1.5" />
                 {headline.commentCount}
               </Button>
             </div>
-
-            {/* Optional CTA */}
-            {headline.ctaText && (
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="h-8 text-xs px-3"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (headline.ctaUrl) {
-                    window.open(headline.ctaUrl, '_blank');
-                  }
-                }}
-              >
-                {headline.ctaText}
-              </Button>
-            )}
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </div>
   );
 }
