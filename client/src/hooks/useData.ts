@@ -231,7 +231,7 @@ export function useSalesMetrics(options?: {
 
 export function useSalesMetric(id: string) {
   return useQuery({
-    queryKey: ['/api/metrics', id],
+    queryKey: ['/api/metrics/single', id],
     queryFn: async () => {
       const response = await fetch(`/api/metrics/${id}`, { credentials: 'include' });
       if (!response.ok) {
@@ -278,7 +278,7 @@ export function useReviews(options?: {
 
 export function useReview(id: string) {
   return useQuery({
-    queryKey: ['/api/reviews', id],
+    queryKey: ['/api/reviews/single', id],
     queryFn: async () => {
       const response = await fetch(`/api/reviews/${id}`, { credentials: 'include' });
       if (!response.ok) {
