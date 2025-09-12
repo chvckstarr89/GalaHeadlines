@@ -94,32 +94,35 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
         
         {/* Content Overlay - Bottom */}
         <CardContent className="absolute inset-x-0 bottom-0 p-4 text-white z-30">
-          <div className="flex items-end justify-between">
-            {/* Caption and Details */}
-            <div className="flex-1">
+          <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+            {/* Caption and Details - Constrained Column */}
+            <div className="min-w-0">
               {image.caption && (
-                <p className="text-sm font-medium mb-1 drop-shadow">
+                <p className="text-sm font-medium leading-5 mb-1 drop-shadow truncate">
                   {image.caption}
                 </p>
               )}
               
-              <div className="flex items-center gap-3 text-xs text-white/80">
+              <div className="flex items-center gap-2 text-xs text-white/80 min-w-0 whitespace-nowrap overflow-hidden">
                 {image.photographer && (
-                  <span>by {image.photographer}</span>
+                  <span className="shrink-0">by {image.photographer}</span>
                 )}
                 {image.location && (
-                  <span>• {image.location}</span>
+                  <>
+                    {image.photographer && <span className="shrink-0">•</span>}
+                    <span className="min-w-0 truncate">{image.location}</span>
+                  </>
                 )}
               </div>
             </div>
 
-            {/* Like Button */}
-            <div className="ml-4">
+            {/* Like Button - Fixed Column */}
+            <div className="shrink-0 justify-self-end">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleLike}
-                className={`h-8 px-2 text-xs border-0 bg-white/20 hover:bg-white/30 transition-colors ${
+                className={`shrink-0 h-8 px-2 text-xs border-0 bg-white/20 hover:bg-white/30 transition-colors ${
                   isLiked 
                     ? 'text-red-400 hover:text-red-300' 
                     : 'text-white hover:text-red-400'
