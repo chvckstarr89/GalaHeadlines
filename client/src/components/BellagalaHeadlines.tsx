@@ -15,6 +15,7 @@ import SalesMetricCard, { type SalesMetric } from './SalesMetricCard';
 import ReviewCard, { type Review } from './ReviewCard';
 import FloatingActionButton from './FloatingActionButton';
 import AdminModal from './AdminModal';
+import UploadDialog from './UploadDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
@@ -455,6 +456,7 @@ export default function BellagalaHeadlines() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [headlines, setHeadlines] = useState(mockVisualHeadlines);
 
   // Filter and search logic
@@ -673,8 +675,20 @@ export default function BellagalaHeadlines() {
 
       {/* Floating Action Button */}
       <FloatingActionButton
-        onClick={() => setIsAdminOpen(true)}
+        onClick={() => setIsUploadOpen(true)}
         variant="create"
+        data-testid="fab-upload"
+      />
+
+      {/* Upload Dialog */}
+      <UploadDialog
+        open={isUploadOpen}
+        onOpenChange={setIsUploadOpen}
+        onUploadComplete={(mediaAssets) => {
+          console.log('Upload completed:', mediaAssets);
+          // You could also refresh media queries here if needed
+          // queryClient.invalidateQueries({ queryKey: ['/api/media'] });
+        }}
       />
 
       {/* Admin Modal */}

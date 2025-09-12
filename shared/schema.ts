@@ -272,3 +272,36 @@ export type MediaWithHeadlines = MediaAsset & {
   headlines?: Headline[];
   galleries?: GalleryCollection[];
 };
+
+// Upload-related validation schemas
+export const uploadSignRequestSchema = z.object({
+  filename: z.string().min(1, "Filename is required"),
+  contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/gif'], {
+    errorMap: () => ({ message: "Invalid content type. Only JPEG, PNG, WebP, and GIF images are allowed." })
+  }),
+  isPublic: z.boolean().optional().default(true),
+});
+export type UploadSignRequest = z.infer<typeof uploadSignRequestSchema>;
+
+export const uploadCompleteRequestSchema = z.object({
+  filename: z.string().min(1, "Filename is required"),
+  publicUrl: z.string().url("Valid public URL is required"),
+  contentType: z.string().min(1, "Content type is required"),
+  fileSize: z.number().int().positive().optional(),
+  alt: z.string().min(1, "Alt text is required"),
+  caption: z.string().optional(),
+  aspectRatio: z.enum(['square', 'landscape', 'portrait', 'wide']).optional().default('landscape'),
+  photographer: z.string().optional(),
+  location: z.string().optional(),
+});
+export type UploadCompleteRequest = z.infer<typeof uploadCompleteRequestSchema>;
+
+export const vimeoUploadRequestSchema = z.object({
+  vimeoUrl: z.string().url("Valid Vimeo URL is required").refine((url) => {
+    const vimeoRegex = /(?:vimeo\.com\/(?:.*#|.*(videos|video)\/)?([0-9]+))(?:\?(.*))?/;
+    return vimeoRegex.test(url);
+  }, "Invalid Vimeo URL format"),
+  alt: z.string().optional(),
+  caption: z.string().optional(),
+});
+export type VimeoUploadRequest = z.infer<typeof vimeoUploadRequestSchema>;

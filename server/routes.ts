@@ -8,7 +8,11 @@ import {
   insertSalesMetricSchema,
   insertReviewSchema,
   insertMediaAssetSchema,
+  uploadSignRequestSchema,
+  uploadCompleteRequestSchema,
+  vimeoUploadRequestSchema,
 } from "@shared/schema";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
@@ -656,6 +660,142 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error removing media from gallery:", error);
       res.status(500).json({ message: "Failed to remove media from gallery" });
+    }
+  });
+
+  // PUBLIC OBJECT SERVING ROUTE
+  // This endpoint is used to serve public assets.
+  app.get("/public-objects/:filePath(*)", async (req, res) => {
+    const filePath = req.params.filePath;
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const file = await objectStorageService.searchPublicObject(filePath);
+      if (!file) {
+        return res.status(404).json({ error: "File not found" });
+      }
+      objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      console.error("Error searching for public object:", error);
+      return res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // UPLOAD ROUTES
+  // POST /api/upload/sign - Generate signed URL for direct object storage upload
+  app.post('/api/upload/sign', isAdmin, async (req, res) => {
+    try {
+      const result = uploadSignRequestSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const { filename, contentType, isPublic } = result.data;
+      const objectStorageService = new ObjectStorageService();
+
+      if (isPublic) {
+        // Generate signed URL for public upload
+        const { signedUrl, publicUrl, objectPath } = await objectStorageService.getPublicUploadURL(filename);
+        
+        res.json({
+          signedUrl,
+          publicUrl,
+          filename: filename,
+          uploadPath: objectPath
+        });
+      } else {
+        // Generate signed URL for private upload
+        const signedUrl = await objectStorageService.getObjectEntityUploadURL();
+        
+        res.json({
+          signedUrl,
+          publicUrl: signedUrl, // For private uploads, this will be processed later
+          filename: filename,
+          uploadPath: signedUrl
+        });
+      }
+    } catch (error) {
+      console.error("Error generating signed URL:", error);
+      res.status(500).json({ message: "Failed to generate signed URL" });
+    }
+  });
+
+  // POST /api/upload/complete - Complete upload and create media asset record
+  app.post('/api/upload/complete', isAdmin, async (req, res) => {
+    try {
+      const result = uploadCompleteRequestSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const { filename, publicUrl, contentType, fileSize, alt, caption, aspectRatio, photographer, location } = result.data;
+
+      // Create media asset record
+      const mediaAsset = await storage.createMediaAsset({
+        type: 'image',
+        url: publicUrl,
+        alt: alt,
+        caption: caption || '',
+        aspectRatio: aspectRatio,
+        fileSize: fileSize || null,
+        photographer: photographer || null,
+        location: location || null,
+        visible: true,
+        orderIndex: 0
+      });
+
+      res.status(201).json(mediaAsset);
+    } catch (error) {
+      console.error("Error completing upload:", error);
+      res.status(500).json({ message: "Failed to complete upload" });
+    }
+  });
+
+  // POST /api/upload/vimeo - Handle Vimeo URL and create video media asset
+  app.post('/api/upload/vimeo', isAdmin, async (req, res) => {
+    try {
+      const result = vimeoUploadRequestSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const { vimeoUrl, alt, caption } = result.data;
+
+      // Parse Vimeo URL to extract video ID (already validated by Zod schema)
+      const vimeoRegex = /(?:vimeo\.com\/(?:.*#|.*(videos|video)\/)?([0-9]+))(?:\?(.*))?/;
+      const match = vimeoUrl.match(vimeoRegex);
+      const videoId = match![2]; // Safe because Zod already validated this
+      
+      const thumbnailUrl = `https://vumbnail.com/${videoId}.jpg`; // Vimeo thumbnail service
+      
+      // Create video media asset record
+      const mediaAsset = await storage.createMediaAsset({
+        type: 'video',
+        url: vimeoUrl,
+        thumbnail: thumbnailUrl,
+        alt: alt || `Video ${videoId}`,
+        caption: caption || '',
+        aspectRatio: 'wide',
+        fileSize: null,
+        duration: null, // Could be fetched from Vimeo API in production
+        photographer: null,
+        location: null,
+        visible: true,
+        orderIndex: 0
+      });
+
+      res.status(201).json(mediaAsset);
+    } catch (error) {
+      console.error("Error processing Vimeo URL:", error);
+      res.status(500).json({ message: "Failed to process Vimeo URL" });
     }
   });
 
