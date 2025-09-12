@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Users, BarChart3, Calendar } from 'lucide-react';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 import { MasonryWithFocus, FocusableCard } from './MasonryWithFocus';
+import BellagalaInfiniteCards from './BellagalaInfiniteCards';
 import CleanHeadlineCard from './CleanHeadlineCard';
 import VideoHeadlineCard from './VideoHeadlineCard';
 import PhotoHeadlineCard from './PhotoHeadlineCard';
@@ -568,6 +569,9 @@ export default function BellagalaHeadlines() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         
+        {/* Customer Reviews Section */}
+        <BellagalaInfiniteCards reviews={filteredContent.reviews} />
+        
         {/* Content Grid */}
         <div>
           <MasonryWithFocus className="pb-8" gap={12} rowUnit={6}>
@@ -638,13 +642,6 @@ export default function BellagalaHeadlines() {
             {filteredContent.metrics.map((metric, index) => (
               <FocusableCard key={metric.id} cardId={metric.id}>
                 <SalesMetricCard metric={metric} />
-              </FocusableCard>
-            ))}
-
-            {/* Reviews */}
-            {filteredContent.reviews.map((review, index) => (
-              <FocusableCard key={review.id} cardId={review.id}>
-                <ReviewCard review={review} />
               </FocusableCard>
             ))}
           </MasonryWithFocus>
