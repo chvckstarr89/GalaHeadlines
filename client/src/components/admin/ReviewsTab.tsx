@@ -128,10 +128,7 @@ const ReviewsTab = () => {
       if (payload.eventDate) {
         payload.eventDate = new Date(payload.eventDate).toISOString();
       }
-      return apiRequest('/api/reviews', {
-        method: 'POST',
-        body: payload,
-      });
+      return apiRequest('POST', '/api/reviews', payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/reviews'] });
@@ -157,10 +154,7 @@ const ReviewsTab = () => {
       if (payload.eventDate) {
         payload.eventDate = new Date(payload.eventDate).toISOString();
       }
-      return apiRequest(`/api/reviews/${id}`, {
-        method: 'PATCH',
-        body: payload,
-      });
+      return apiRequest('PATCH', `/api/reviews/${id}`, payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/reviews'] });
