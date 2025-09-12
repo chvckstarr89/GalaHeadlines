@@ -1,0 +1,203 @@
+import { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence, PanInfo } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export interface MediaItem {
+  id: string;
+  type: 'image' | 'video';
+  url: string;
+  thumbnail?: string;
+  alt: string;
+  caption?: string;
+  aspectRatio?: 'square' | 'landscape' | 'portrait' | 'wide';
+}
+
+interface MediaCarouselProps {
+  media: MediaItem[];
+  className?: string;
+  autoPlay?: boolean;
+  showControls?: boolean;
+}
+
+const aspectRatioClasses = {
+  square: 'aspect-square',
+  landscape: 'aspect-[4/3]',
+  portrait: 'aspect-[3/4]',
+  wide: 'aspect-video'
+};
+
+export default function MediaCarousel({ 
+  media, 
+  className = "", 
+  autoPlay = true, 
+  showControls = true 
+}: MediaCarouselProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
+
+  const currentItem = media[currentIndex];
+  const hasMultipleItems = media.length > 1;
+
+  const goToNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % media.length);
+  }, [media.length]);
+
+  const goToPrevious = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + media.length) % media.length);
+  }, [media.length]);
+
+  const goToIndex = (index: number) => {
+    setCurrentIndex(index);
+  };
+
+  // Auto-advance for images
+  useEffect(() => {
+    if (!autoPlay || media.length <= 1 || currentItem.type === 'video') return;
+
+    const timer = setTimeout(goToNext, 4000);
+    return () => clearTimeout(timer);
+  }, [currentIndex, autoPlay, currentItem.type, goToNext, media.length]);
+
+  // Handle swipe gestures
+  const handleDragEnd = (event: any, info: PanInfo) => {
+    const swipeThreshold = 50;
+    
+    if (info.offset.x > swipeThreshold) {
+      goToPrevious();
+    } else if (info.offset.x < -swipeThreshold) {
+      goToNext();
+    }
+  };
+
+  if (!media || media.length === 0) return null;
+
+  const aspectRatio = currentItem.aspectRatio || 'landscape';
+
+  return (
+    <div className={`relative overflow-hidden rounded-lg bg-black ${className}`}>
+      <div className={`relative ${aspectRatioClasses[aspectRatio]}`}>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="absolute inset-0"
+            drag={hasMultipleItems ? "x" : false}
+            dragConstraints={dragConstraints}
+            dragElastic={0.1}
+            onDragEnd={handleDragEnd}
+          >
+            {currentItem.type === 'image' ? (
+              <img
+                src={currentItem.url}
+                alt={currentItem.alt}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <video
+                src={currentItem.url}
+                poster={currentItem.thumbnail}
+                className="w-full h-full object-cover"
+                controls={false}
+                muted={isMuted}
+                autoPlay={isPlaying}
+                loop
+                playsInline
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Navigation Arrows */}
+        {hasMultipleItems && showControls && (
+          <>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
+              onClick={goToPrevious}
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
+              onClick={goToNext}
+            >
+              <ChevronRight className="w-5 h-5" />
+            </Button>
+          </>
+        )}
+
+        {/* Video Controls */}
+        {currentItem.type === 'video' && showControls && (
+          <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm"
+              onClick={() => {
+                const video = document.querySelector(`video[src="${currentItem.url}"]`) as HTMLVideoElement;
+                if (video) {
+                  if (isPlaying) {
+                    video.pause();
+                  } else {
+                    video.play();
+                  }
+                }
+              }}
+            >
+              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+            </Button>
+            
+            <Button
+              variant="ghost"
+              size="icon"
+              className="bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm"
+              onClick={() => setIsMuted(!isMuted)}
+            >
+              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </Button>
+          </div>
+        )}
+
+        {/* Dots Indicator */}
+        {hasMultipleItems && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+            {media.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => goToIndex(index)}
+                className={`w-2 h-2 rounded-full transition-all duration-200 ${
+                  index === currentIndex 
+                    ? 'bg-white scale-125' 
+                    : 'bg-white/50 hover:bg-white/80'
+                }`}
+                aria-label={`Go to media ${index + 1}`}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Caption */}
+        {currentItem.caption && (
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4 pt-8">
+            <p className="text-white text-sm font-medium">
+              {currentItem.caption}
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

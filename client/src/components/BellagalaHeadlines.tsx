@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import MasonryGrid from './MasonryGrid';
-import HeadlineCard, { type Headline } from './HeadlineCard';
+import VisualHeadlineCard, { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
 import SalesMetricCard, { type SalesMetric } from './SalesMetricCard';
 import ReviewCard, { type Review } from './ReviewCard';
@@ -9,76 +9,183 @@ import FloatingActionButton from './FloatingActionButton';
 import AdminModal from './AdminModal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, TrendingUp, Quote } from 'lucide-react';
+import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
 
 // TODO: Remove mock data functionality
-const mockHeadlines: Headline[] = [
+const mockVisualHeadlines: VisualHeadline[] = [
   {
     id: '1',
-    title: '🎉 Record-Breaking Wedding Season!',
-    subtitle: 'Q4 Photography Excellence',
-    content: '<p>Our photography team has delivered <strong>exceptional results</strong> this quarter! We\'ve completed over 150 weddings with an average client satisfaction rate of 98.5%. The team\'s creativity and professionalism continue to set new standards in the industry.</p>',
-    department: 'wow-factors',
-    contentType: 'text',
+    title: 'Enchanted Winter Wedding at Aria',
+    subtitle: 'Golden Hour Magic',
+    content: '<p>Our photography team captured <strong>breathtaking moments</strong> during this stunning winter wedding at Aria Minneapolis. From intimate ceremony shots to dramatic portraits during golden hour, every image tells the story of their perfect day.</p><p>The creative composition and artistic lighting made this gallery truly exceptional - the couple couldn\'t stop raving about the results!</p>',
+    department: 'photography',
+    media: [
+      {
+        id: '1',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=600&fit=crop',
+        alt: 'Wedding ceremony at Aria',
+        caption: 'Elegant ceremony with stunning natural lighting',
+        aspectRatio: 'landscape'
+      },
+      {
+        id: '2',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&h=800&fit=crop',
+        alt: 'Couple portrait',
+        caption: 'Romantic portrait during golden hour',
+        aspectRatio: 'portrait'
+      },
+      {
+        id: '3',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&h=450&fit=crop',
+        alt: 'Reception details',
+        caption: 'Elegant reception with candlelit ambiance',
+        aspectRatio: 'wide'
+      }
+    ],
     featured: true,
     likes: 47,
     isLiked: true,
-    commentCount: 12,
+    commentCount: 18,
     createdAt: new Date('2024-01-15'),
-    ctaText: 'View Portfolio',
-    ctaUrl: 'https://example.com'
+    ctaText: 'View Full Gallery',
+    ctaUrl: 'https://example.com',
+    cardSize: 'extra-large'
   },
   {
     id: '2',
-    title: 'Sales Team Crushes Monthly Target',
-    subtitle: '142% of Goal Achieved',
-    content: '<p>Amazing work by our sales team this month! We exceeded our target by <strong>$85,000</strong> thanks to outstanding efforts from the entire team. Special recognition goes to our top performers!</p>',
-    department: 'sales',
-    contentType: 'text',
+    title: 'Cinematic Wedding Film',
+    subtitle: 'Love Story in Motion',
+    content: '<p>Our videography team created a <strong>cinematic masterpiece</strong> capturing every emotion and detail of this beautiful celebration. The film perfectly captures the joy, laughter, and tears of happiness throughout the day.</p><p>From drone footage of the venue to intimate vows, this wedding film is a work of art that the couple will treasure forever.</p>',
+    department: 'videography',
+    media: [
+      {
+        id: '1',
+        type: 'video',
+        url: 'https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4',
+        thumbnail: 'https://images.unsplash.com/photo-1465495976277-4387d4b0e4a6?w=800&h=450&fit=crop',
+        alt: 'Wedding highlight video',
+        caption: 'Cinematic highlights from the celebration',
+        aspectRatio: 'wide'
+      },
+      {
+        id: '2',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1518220169300-7bb82ca8d4e2?w=800&h=600&fit=crop',
+        alt: 'Behind the scenes',
+        caption: 'Behind the scenes during filming',
+        aspectRatio: 'landscape'
+      }
+    ],
     featured: false,
     likes: 32,
     isLiked: false,
-    commentCount: 8,
-    createdAt: new Date('2024-01-14')
+    commentCount: 12,
+    createdAt: new Date('2024-01-14'),
+    ctaText: 'Watch Full Film',
+    ctaUrl: 'https://example.com',
+    cardSize: 'large'
   },
   {
     id: '3',
-    title: 'New Marketing Campaign Launch',
-    subtitle: 'Social Media Expansion',
-    content: '<p>We\'re launching our new <strong>"Love Stories"</strong> campaign across all social platforms. Initial engagement metrics show a 300% increase in brand awareness!</p>',
-    department: 'marketing',
-    contentType: 'text',
+    title: 'Dramatic Engagement Session',
+    subtitle: 'Urban Romance',
+    content: '<p>This downtown engagement session showcased the couple\'s <strong>modern love story</strong> against Minneapolis\' stunning cityscape. The combination of urban architecture and soft lighting created the perfect backdrop.</p>',
+    department: 'photography',
+    media: [
+      {
+        id: '1',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&h=800&fit=crop',
+        alt: 'Urban engagement photos',
+        caption: 'Downtown Minneapolis engagement session',
+        aspectRatio: 'portrait'
+      },
+      {
+        id: '2',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&h=800&fit=crop',
+        alt: 'Couple portrait',
+        caption: 'Intimate moment captured in natural light',
+        aspectRatio: 'square'
+      }
+    ],
     featured: false,
     likes: 28,
     isLiked: false,
-    commentCount: 5,
-    createdAt: new Date('2024-01-13')
+    commentCount: 8,
+    createdAt: new Date('2024-01-13'),
+    cardSize: 'medium'
   },
   {
     id: '4',
-    title: 'Employee Appreciation Event',
-    subtitle: 'Team Building Success',
-    content: '<p>Last Friday\'s team building event was a huge success! Great food, fun activities, and quality time together. Thank you to everyone who participated!</p>',
-    department: 'hr',
-    contentType: 'text',
+    title: 'Record Sales Achievement',
+    subtitle: '142% of Monthly Target',
+    content: '<p>Outstanding performance by our entire sales team! We exceeded our monthly target by <strong>$85,000</strong> thanks to exceptional client service and creative package offerings.</p><p>Special recognition to our top performers who went above and beyond to deliver amazing results for our couples.</p>',
+    department: 'sales',
+    media: [],
     featured: false,
-    likes: 41,
+    likes: 24,
     isLiked: true,
-    commentCount: 15,
-    createdAt: new Date('2024-01-12')
+    commentCount: 6,
+    createdAt: new Date('2024-01-12'),
+    cardSize: 'medium'
   },
   {
     id: '5',
-    title: 'New Venue Partnership',
-    subtitle: 'The Grand Ballroom',
-    content: '<p>Exciting news! We\'ve partnered with The Grand Ballroom to offer exclusive packages. This beautiful venue will provide even more options for our clients.</p>',
-    department: 'company',
-    contentType: 'text',
+    title: 'Behind the Scenes: Photo Shoot',
+    subtitle: 'Creating Magic',
+    content: '<p>Take a peek behind the scenes during our recent <strong>styled wedding shoot</strong>. Our team worked tirelessly to create these stunning visuals that showcase our artistic vision and technical expertise.</p>',
+    department: 'photography',
+    media: [
+      {
+        id: '1',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=800&h=600&fit=crop',
+        alt: 'Behind the scenes',
+        caption: 'Setting up for the perfect shot',
+        aspectRatio: 'landscape'
+      },
+      {
+        id: '2',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1556800396-c299f9b83f48?w=600&h=800&fit=crop',
+        alt: 'Team at work',
+        caption: 'Our photographers in action',
+        aspectRatio: 'portrait'
+      }
+    ],
     featured: false,
     likes: 19,
     isLiked: false,
-    commentCount: 3,
-    createdAt: new Date('2024-01-11')
+    commentCount: 4,
+    createdAt: new Date('2024-01-11'),
+    cardSize: 'small'
+  },
+  {
+    id: '6',
+    title: 'Wow Factor Achievement',
+    subtitle: 'Client Experience Excellence',
+    content: '<p>This month we achieved something truly special - <strong>100% client satisfaction</strong> across all our photography and videography services! Every couple left our studio with smiles and hearts full of gratitude.</p><p>This incredible achievement reflects our team\'s dedication to creating unforgettable experiences and capturing once-in-a-lifetime moments.</p>',
+    department: 'wow-factors',
+    media: [
+      {
+        id: '1',
+        type: 'image',
+        url: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=800&h=600&fit=crop',
+        alt: 'Happy couple',
+        caption: 'Pure joy captured in every frame',
+        aspectRatio: 'landscape'
+      }
+    ],
+    featured: true,
+    likes: 56,
+    isLiked: true,
+    commentCount: 23,
+    createdAt: new Date('2024-01-10'),
+    cardSize: 'large'
   }
 ];
 
@@ -160,7 +267,7 @@ export default function BellagalaHeadlines() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
-  const [headlines, setHeadlines] = useState(mockHeadlines);
+  const [headlines, setHeadlines] = useState(mockVisualHeadlines);
 
   // Filter and search logic
   const filteredContent = useMemo(() => {
@@ -237,6 +344,34 @@ export default function BellagalaHeadlines() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"
         >
+          <Card className="bg-gradient-to-br from-amber-100/50 to-amber-50">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Camera className="w-4 h-4" />
+                Photography
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-foreground">
+                {filteredContent.headlines.filter(h => h.department === 'photography').length}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-blue-100/50 to-blue-50">
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                <Video className="w-4 h-4" />
+                Videography
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-foreground">
+                {filteredContent.headlines.filter(h => h.department === 'videography').length}
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="bg-gradient-to-br from-brand-purple/10 to-brand-purple-light/5">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -247,34 +382,6 @@ export default function BellagalaHeadlines() {
             <CardContent>
               <div className="text-3xl font-bold text-foreground">
                 {filteredContent.headlines.filter(h => h.featured).length}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-brand-pink/10 to-brand-pink/5">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <TrendingUp className="w-4 h-4" />
-                Total Headlines
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">
-                {filteredContent.headlines.length}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gradient-to-br from-brand-blue/10 to-brand-blue/5">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                <Quote className="w-4 h-4" />
-                Client Reviews
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-foreground">
-                {filteredContent.reviews.length}
               </div>
             </CardContent>
           </Card>
@@ -295,7 +402,7 @@ export default function BellagalaHeadlines() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <HeadlineCard
+                <VisualHeadlineCard
                   headline={headline}
                   onLike={handleLike}
                   onComment={handleComment}
