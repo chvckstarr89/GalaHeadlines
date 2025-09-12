@@ -4,11 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { type VisualHeadline } from './VisualHeadlineCard';
+import InlineCommentSection from './InlineCommentSection';
 
 interface CleanHeadlineCardProps {
   headline: VisualHeadline;
   onLike: (id: string) => void;
-  onComment: (id: string) => void;
   onClick: (headline: VisualHeadline) => void;
   size?: 'normal' | 'compact';
 }
@@ -36,8 +36,9 @@ const departmentIcons = {
   company: Building2
 } as const;
 
-export default function CleanHeadlineCard({ headline, onLike, onComment, onClick, size = 'normal' }: CleanHeadlineCardProps) {
+export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'normal' }: CleanHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
+  const [commentsExpanded, setCommentsExpanded] = useState(false);
   
   const departmentColorClass = departmentColorClasses[headline.department as keyof typeof departmentColorClasses] || departmentColorClasses.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
@@ -51,13 +52,22 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
 
   const handleComment = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onComment(headline.id);
+    setCommentsExpanded(!commentsExpanded);
+  };
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Prevent main card click when interacting with comments section
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-comments-section]')) {
+      return;
+    }
+    onClick(headline);
   };
 
   return (
     <div
       className="cursor-pointer"
-      onClick={() => onClick(headline)}
+      onClick={handleCardClick}
       data-testid={`card-headline-${headline.id}`}
     >
       <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative ${size === 'compact' ? 'min-h-40' : 'min-h-64'}`}>
@@ -162,6 +172,16 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
             </div>
           </div>
         </CardContent>
+        
+        {/* Inline Comments Section */}
+        <div data-comments-section>
+          <InlineCommentSection
+            headlineId={headline.id}
+            isExpanded={commentsExpanded}
+            onToggle={() => setCommentsExpanded(!commentsExpanded)}
+            commentCount={headline.commentCount}
+          />
+        </div>
       </Card>
     </div>
   );

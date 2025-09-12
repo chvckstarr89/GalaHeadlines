@@ -3,11 +3,11 @@ import { Heart, MessageCircle, Camera, Video, Settings, TrendingUp, Megaphone, U
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type VisualHeadline } from './VisualHeadlineCard';
+import InlineCommentSection from './InlineCommentSection';
 
 interface PhotoHeadlineCardProps {
   headline: VisualHeadline;
   onLike: (id: string) => void;
-  onComment: (id: string) => void;
   onClick: (headline: VisualHeadline) => void;
 }
 
@@ -33,8 +33,9 @@ const departmentIcons = {
   company: Building2
 } as const;
 
-export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick }: PhotoHeadlineCardProps) {
+export default function PhotoHeadlineCard({ headline, onLike, onClick }: PhotoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
+  const [commentsExpanded, setCommentsExpanded] = useState(false);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
@@ -50,7 +51,16 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
 
   const handleComment = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onComment(headline.id);
+    setCommentsExpanded(!commentsExpanded);
+  };
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Prevent main card click when interacting with comments section
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-comments-section]')) {
+      return;
+    }
+    onClick(headline);
   };
 
   if (!portraitPhoto) {
@@ -60,10 +70,10 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
   return (
     <div
       className="cursor-pointer col-span-1"
-      onClick={() => onClick(headline)}
+      onClick={handleCardClick}
       data-testid={`card-photo-${headline.id}`}
     >
-      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group h-80">
+      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${commentsExpanded ? 'h-auto' : 'h-80'}`}>
         {/* Full Photo Background */}
         <div 
           className="absolute inset-0 bg-cover bg-center"
@@ -142,6 +152,16 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
             </div>
           </div>
         </CardContent>
+        
+        {/* Inline Comments Section */}
+        <div data-comments-section>
+          <InlineCommentSection
+            headlineId={headline.id}
+            isExpanded={commentsExpanded}
+            onToggle={() => setCommentsExpanded(!commentsExpanded)}
+            commentCount={headline.commentCount}
+          />
+        </div>
       </Card>
     </div>
   );

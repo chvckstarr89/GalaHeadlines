@@ -3,11 +3,11 @@ import { Heart, MessageCircle, Play, Camera, Video, Settings, TrendingUp, Megaph
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type VisualHeadline } from './VisualHeadlineCard';
+import InlineCommentSection from './InlineCommentSection';
 
 interface VideoHeadlineCardProps {
   headline: VisualHeadline;
   onLike: (id: string) => void;
-  onComment: (id: string) => void;
   onClick: (headline: VisualHeadline) => void;
 }
 
@@ -39,9 +39,10 @@ function getVimeoId(url: string): string | null {
   return match ? match[1] : null;
 }
 
-export default function VideoHeadlineCard({ headline, onLike, onComment, onClick }: VideoHeadlineCardProps) {
+export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [showPlayer, setShowPlayer] = useState(false);
+  const [commentsExpanded, setCommentsExpanded] = useState(false);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
@@ -56,7 +57,16 @@ export default function VideoHeadlineCard({ headline, onLike, onComment, onClick
 
   const handleComment = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onComment(headline.id);
+    setCommentsExpanded(!commentsExpanded);
+  };
+
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Prevent main card click when interacting with comments section
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-comments-section]')) {
+      return;
+    }
+    onClick(headline);
   };
 
   const handlePlayClick = (e: React.MouseEvent) => {
@@ -71,10 +81,10 @@ export default function VideoHeadlineCard({ headline, onLike, onComment, onClick
   return (
     <div
       className="cursor-pointer col-span-1 md:col-span-2"
-      onClick={() => onClick(headline)}
+      onClick={handleCardClick}
       data-testid={`card-video-${headline.id}`}
     >
-      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden aspect-video relative group">
+      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${commentsExpanded ? 'h-auto' : 'aspect-video'}`}>
         {showPlayer ? (
           // Full Vimeo Player
           <iframe
@@ -170,6 +180,16 @@ export default function VideoHeadlineCard({ headline, onLike, onComment, onClick
             </CardContent>
           </>
         )}
+        
+        {/* Inline Comments Section */}
+        <div data-comments-section>
+          <InlineCommentSection
+            headlineId={headline.id}
+            isExpanded={commentsExpanded}
+            onToggle={() => setCommentsExpanded(!commentsExpanded)}
+            commentCount={headline.commentCount}
+          />
+        </div>
       </Card>
     </div>
   );

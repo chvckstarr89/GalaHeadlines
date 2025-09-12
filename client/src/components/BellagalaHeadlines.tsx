@@ -16,7 +16,6 @@ import ReviewCard, { type Review } from './ReviewCard';
 import FloatingActionButton from './FloatingActionButton';
 import AdminModal from './AdminModal';
 import UploadDialog from './UploadDialog';
-import CommentDialog from './CommentDialog';
 import HeadlineDetailModal from './HeadlineDetailModal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -91,15 +90,6 @@ export default function BellagalaHeadlines() {
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [selectedHeadline, setSelectedHeadline] = useState<VisualHeadline | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [commentModalState, setCommentModalState] = useState<{
-    open: boolean;
-    headlineId: string;
-    headlineTitle: string;
-  }>({
-    open: false,
-    headlineId: '',
-    headlineTitle: ''
-  });
 
   // React Query hooks for data fetching
   const {
@@ -185,16 +175,7 @@ export default function BellagalaHeadlines() {
     }
   };
 
-  const handleComment = (id: string) => {
-    const headline = headlines.find(h => h.id === id);
-    if (headline) {
-      setCommentModalState({
-        open: true,
-        headlineId: id,
-        headlineTitle: headline.title
-      });
-    }
-  };
+  // Comment functionality is now handled inline within each card component
 
   const handleCardClick = (headline: VisualHeadline) => {
     setSelectedHeadline(headline);
@@ -212,16 +193,7 @@ export default function BellagalaHeadlines() {
     }
   };
 
-  const handleDetailComment = (id: string) => {
-    const headline = headlines.find(h => h.id === id);
-    if (headline) {
-      setCommentModalState({
-        open: true,
-        headlineId: id,
-        headlineTitle: headline.title
-      });
-    }
-  };
+  // Detail comment functionality is now handled inline within each card component
 
   const handleShare = (headline: VisualHeadline) => {
     // Create shareable URL
@@ -362,7 +334,6 @@ export default function BellagalaHeadlines() {
                         cardSize: getPopularitySize(headline.likes)
                       }}
                       onLike={handleLike}
-                      onComment={handleComment}
                       onClick={handleCardClick}
                     />
                   </FocusableCard>
@@ -378,7 +349,6 @@ export default function BellagalaHeadlines() {
                         cardSize: getPopularitySize(headline.likes)
                       }}
                       onLike={handleLike}
-                      onComment={handleComment}
                       onClick={handleCardClick}
                     />
                   </FocusableCard>
@@ -393,7 +363,6 @@ export default function BellagalaHeadlines() {
                       cardSize: getPopularitySize(headline.likes)
                     }}
                     onLike={handleLike}
-                    onComment={handleComment}
                     onClick={handleCardClick}
                     size={getCleanCardSize(headline.likes)}
                   />
@@ -449,15 +418,6 @@ export default function BellagalaHeadlines() {
         }}
       />
 
-      {/* Comment Dialog */}
-      <CommentDialog
-        open={commentModalState.open}
-        onOpenChange={(open) => 
-          setCommentModalState(prev => ({ ...prev, open }))
-        }
-        headlineId={commentModalState.headlineId}
-        headlineTitle={commentModalState.headlineTitle}
-      />
 
       {/* Admin Modal */}
       <AdminModal
@@ -473,7 +433,7 @@ export default function BellagalaHeadlines() {
         open={isDetailOpen}
         onOpenChange={setIsDetailOpen}
         onLike={handleDetailLike}
-        onComment={handleDetailComment}
+        onComment={(id) => console.log('Comment clicked in detail modal:', id)}
         onShare={handleShare}
       />
     </div>
