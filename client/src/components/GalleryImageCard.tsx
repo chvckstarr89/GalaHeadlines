@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Heart, MessageCircle, Camera } from 'lucide-react';
+import { Heart, MessageCircle, Camera, Images } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import MediaCarousel, { MediaItem } from './MediaCarousel';
 
 interface GalleryImage {
   id: string;
-  url: string;
+  url?: string; // Make optional since we might use media array instead
   alt: string;
   caption?: string;
   aspectRatio: 'portrait' | 'landscape' | 'square';
   photographer?: string;
   location?: string;
+  media?: MediaItem[]; // Array of images for carousel
 }
 
 interface GalleryImageCardProps {
@@ -29,6 +32,10 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
     setLikes(prev => isLiked ? prev - 1 : prev + 1);
     onLike?.(image.id);
   };
+
+  // Determine if this is a multi-image gallery
+  const hasMultipleImages = image.media && image.media.length > 1;
+  const totalImages = image.media?.length || 1;
 
   // Determine card size based on aspect ratio
   const getCardClasses = () => {
@@ -51,13 +58,22 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
       data-testid={`gallery-image-${image.id}`}
     >
       <Card className="bg-white border-0 shadow-lg hover-elevate transition-all duration-300 overflow-hidden relative group h-full">
-        {/* Full Bleed Photo Background */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${image.url})`
-          }}
-        />
+        {/* MediaCarousel for multiple images, or single image background */}
+        {hasMultipleImages ? (
+          <MediaCarousel 
+            media={image.media!}
+            className="absolute inset-0"
+            autoPlay={true}
+            showControls={false} // Hide controls for cleaner gallery look
+          />
+        ) : (
+          <div 
+            className="absolute inset-0 bg-cover bg-center"
+            style={{
+              backgroundImage: `url(${image.media?.[0]?.url || image.url})`
+            }}
+          />
+        )}
         
         {/* Subtle Dark Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
@@ -67,13 +83,19 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
           <Camera className="w-8 h-8 text-white" />
         </div>
 
-        {/* Gallery of the Week Badge */}
-        <div className="absolute top-4 left-4">
+        {/* Gallery Badge with Image Count */}
+        <div className="absolute top-4 left-4 flex gap-2">
           <div className="bg-white/20 backdrop-blur-md rounded-full px-3 py-1 border border-white/30">
             <span className="text-xs text-white font-medium uppercase tracking-wider">
               Gallery
             </span>
           </div>
+          {hasMultipleImages && (
+            <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-md">
+              <Images className="w-3 h-3 mr-1" />
+              {totalImages}
+            </Badge>
+          )}
         </div>
         
         {/* Content Overlay - Bottom */}

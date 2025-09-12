@@ -273,21 +273,79 @@ const mockReviews: Review[] = [
 const weeklyGallery = [
   {
     id: 'gallery-1',
-    url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&h=800&fit=crop',
     alt: 'Romantic couple portrait during golden hour',
     caption: 'Golden Hour Magic',
     aspectRatio: 'portrait' as const,
     photographer: 'Sarah M.',
-    location: 'Minneapolis'
+    location: 'Minneapolis',
+    media: [
+      {
+        id: '1',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&h=800&fit=crop',
+        alt: 'Couple portrait during golden hour',
+        caption: 'Golden Hour Magic',
+        aspectRatio: 'portrait' as const
+      },
+      {
+        id: '2', 
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&h=800&fit=crop',
+        alt: 'Wedding ceremony moment',
+        caption: 'Ceremony Details',
+        aspectRatio: 'portrait' as const
+      },
+      {
+        id: '3',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=600&h=800&fit=crop',
+        alt: 'Intimate couple moment',
+        caption: 'Pure Connection',
+        aspectRatio: 'portrait' as const
+      },
+      {
+        id: '4',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&h=800&fit=crop',
+        alt: 'Urban engagement photo',
+        caption: 'City Romance',
+        aspectRatio: 'portrait' as const
+      }
+    ]
   },
   {
     id: 'gallery-2', 
-    url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=600&fit=crop',
     alt: 'Wedding ceremony with stunning natural lighting',
     caption: 'Ceremony Elegance',
     aspectRatio: 'landscape' as const,
     photographer: 'Mike C.',
-    location: 'Aria Minneapolis'
+    location: 'Aria Minneapolis',
+    media: [
+      {
+        id: '1',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=600&fit=crop',
+        alt: 'Wedding ceremony with natural lighting',
+        caption: 'Ceremony Elegance',
+        aspectRatio: 'landscape' as const
+      },
+      {
+        id: '2',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&h=600&fit=crop',
+        alt: 'Reception details and decor',
+        caption: 'Reception Styling',
+        aspectRatio: 'landscape' as const
+      },
+      {
+        id: '3',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=800&h=600&fit=crop',
+        alt: 'Celebration moment',
+        caption: 'Pure Joy',
+        aspectRatio: 'landscape' as const
+      }
+    ]
   },
   {
     id: 'gallery-3',
@@ -309,12 +367,29 @@ const weeklyGallery = [
   },
   {
     id: 'gallery-5',
-    url: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&h=450&fit=crop',
     alt: 'Elegant reception details',
     caption: 'Reception Details',
     aspectRatio: 'landscape' as const,
     photographer: 'Lisa K.',
-    location: 'The Depot'
+    location: 'The Depot',
+    media: [
+      {
+        id: '1',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&h=450&fit=crop',
+        alt: 'Elegant reception table setting',
+        caption: 'Table Elegance',
+        aspectRatio: 'landscape' as const
+      },
+      {
+        id: '2',
+        type: 'image' as const,
+        url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=450&fit=crop',
+        alt: 'Reception venue lighting',
+        caption: 'Ambient Lighting',
+        aspectRatio: 'landscape' as const
+      }
+    ]
   },
   {
     id: 'gallery-6',
