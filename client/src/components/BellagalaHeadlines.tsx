@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 import CleanHeadlineCard from './CleanHeadlineCard';
 import VideoHeadlineCard from './VideoHeadlineCard';
+import PhotoHeadlineCard from './PhotoHeadlineCard';
 import FloatingSidebar from './FloatingSidebar';
 import { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
@@ -356,11 +357,26 @@ export default function BellagalaHeadlines() {
                 m.type === 'video' && m.url.includes('vimeo')
               );
 
-              console.log(`Headline ${headline.id}: hasVimeoVideo = ${hasVimeoVideo}`, headline.media);
+              // Check if this headline has portrait/square photos
+              const hasPortraitPhoto = headline.media?.some(m => 
+                m.type === 'image' && (m.aspectRatio === 'portrait' || m.aspectRatio === 'square')
+              );
 
               if (hasVimeoVideo) {
                 return (
                   <VideoHeadlineCard
+                    key={headline.id}
+                    headline={headline}
+                    onLike={handleLike}
+                    onComment={handleComment}
+                    onClick={handleCardClick}
+                  />
+                );
+              }
+
+              if (hasPortraitPhoto && headline.department === 'photography') {
+                return (
+                  <PhotoHeadlineCard
                     key={headline.id}
                     headline={headline}
                     onLike={handleLike}
