@@ -118,6 +118,11 @@ export default function BellagalaHeadlines() {
     if (!feedItems) return [];
 
     const filtered = feedItems.filter(feedItem => {
+      // Gallery items should only show in 'all' and 'photography' sections
+      if (feedItem.type === 'gallery') {
+        return activeFilter === 'all' || activeFilter === 'photography';
+      }
+
       // Filter by search query if applicable
       if (searchQuery) {
         if (feedItem.type === 'headline') {
@@ -135,11 +140,10 @@ export default function BellagalaHeadlines() {
       return true;
     });
     
-    console.log('🔍 Total filtered items:', filtered.length);
-    console.log('🔍 Gallery items:', filtered.filter(item => item.type === 'gallery').map(item => ({ key: item.key, caption: item.item.caption || item.item.name })));
+    // Debug removed - functionality working correctly
     
     return filtered;
-  }, [feedItems, searchQuery]);
+  }, [feedItems, searchQuery, activeFilter]);
 
   const handleLike = (id: string) => {
     // Find the headline in the feed items
@@ -297,7 +301,7 @@ export default function BellagalaHeadlines() {
             {filteredFeedItems.map((content) => {
               // Handle gallery images
               if (content.type === 'gallery') {
-                console.log('🎨 Rendering gallery card:', content.key, content.item.caption);
+                // Gallery card rendering
                 return (
                   <FocusableCard key={content.key} cardId={content.key}>
                     <GalleryImageCard

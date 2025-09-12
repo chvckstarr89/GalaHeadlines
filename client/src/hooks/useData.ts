@@ -809,10 +809,7 @@ export function useMixedInfiniteFeed(options?: {
       return true;
     });
 
-    // Debug logging
-    console.log('🎯 Mixed content before dedup:', mixedContent.length, mixedContent.map(item => `${item.type}:${item.item.id}`));
-    console.log('🎯 Mixed content after dedup:', uniqueContent.length, uniqueContent.map(item => `${item.type}:${item.item.id}`));
-    console.log('🎯 Gallery items in feed:', uniqueContent.filter(item => item.type === 'gallery').length);
+    // Debug removed - functionality working correctly
 
     return uniqueContent;
   }, [allHeadlines, allGalleryImages, allReviews, allMetrics]);

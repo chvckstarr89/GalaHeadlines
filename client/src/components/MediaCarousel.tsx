@@ -79,13 +79,17 @@ export default function MediaCarousel({
   return (
     <div className={`relative overflow-hidden rounded-lg bg-black ${className}`}>
       <div className={`relative ${aspectRatioClasses[aspectRatio]}`}>
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           <motion.div
             key={currentIndex}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ 
+              duration: 2.5, 
+              ease: [0.25, 0.46, 0.45, 0.94],
+              opacity: { duration: 1.8 }
+            }}
             className="absolute inset-0"
             drag={hasMultipleItems ? "x" : false}
             dragConstraints={dragConstraints}
