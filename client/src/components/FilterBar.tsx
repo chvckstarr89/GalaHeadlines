@@ -59,18 +59,18 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                   variant="outline"
                   size="icon"
                   onClick={onMenuToggle}
-                  className="w-12 h-12 transition-all duration-300 relative overflow-hidden bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
+                  className="w-24 h-24 transition-all duration-300 relative overflow-hidden bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
                   data-testid="button-menu-toggle"
                 >
                   {/* Icon - fades out on hover */}
                   {isMenuOpen ? (
-                    <X className="w-5 h-5 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
+                    <X className="w-8 h-8 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
                   ) : (
-                    <Menu className="w-5 h-5 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
+                    <Menu className="w-8 h-8 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
                   )}
                   
                   {/* Text - appears on hover */}
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-1 text-center leading-tight">
+                  <span className="absolute inset-0 flex items-center justify-center text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-2 text-center leading-tight">
                     {isMenuOpen ? 'Close' : 'Menu'}
                   </span>
                 </Button>
@@ -85,7 +85,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
             )}
 
             {/* Divider */}
-            {onMenuToggle && <div className="w-px h-8 bg-border/40" />}
+            {onMenuToggle && <div className="w-px h-16 bg-border/40" />}
 
             {/* Department Filters - Square Icon Buttons with Hover Text */}
             <AnimatePresence>
@@ -106,7 +106,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       size="icon"
                       onClick={() => onFilterChange(dept.id)}
                       className={`
-                        w-12 h-12 transition-all duration-300 relative overflow-hidden
+                        w-24 h-24 transition-all duration-300 relative overflow-hidden
                         ${isActive 
                           ? dept.color + ' shadow-lg ring-2 ring-primary/20' 
                           : 'bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground'
@@ -115,10 +115,10 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       data-testid={`filter-${dept.id}`}
                     >
                       {/* Icon - fades out on hover */}
-                      <Icon className="w-5 h-5 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
+                      <Icon className="w-8 h-8 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
                       
                       {/* Text - appears on hover */}
-                      <span className="absolute inset-0 flex items-center justify-center text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-1 text-center leading-tight">
+                      <span className="absolute inset-0 flex items-center justify-center text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-2 text-center leading-tight">
                         {dept.label}
                       </span>
                     </Button>
