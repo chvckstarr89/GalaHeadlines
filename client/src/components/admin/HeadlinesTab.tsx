@@ -71,6 +71,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
+import { useHeadlines, useMedia } from '@/hooks/useData';
 import { insertHeadlineSchema } from '@shared/schema';
 import { z } from 'zod';
 
@@ -131,14 +132,10 @@ const HeadlinesTab = () => {
   const { toast } = useToast();
 
   // Fetch headlines with admin visibility (includes hidden items)
-  const { data: headlines = [], isLoading } = useQuery<Headline[]>({
-    queryKey: ['/api/headlines', { visible: undefined, limit: 100 }],
-  });
+  const { data: headlines = [], isLoading } = useHeadlines({ limit: 100 });
 
   // Fetch media assets for attachment
-  const { data: mediaAssets = [] } = useQuery<MediaAsset[]>({
-    queryKey: ['/api/media', { visible: true, limit: 200 }],
-  });
+  const { data: mediaAssets = [] } = useMedia({ limit: 200 });
 
   // Filter headlines based on search and department
   const filteredHeadlines = useMemo(() => {

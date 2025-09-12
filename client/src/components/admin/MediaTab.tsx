@@ -69,6 +69,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
+import { useMedia } from '@/hooks/useData';
 import { insertMediaAssetSchema } from '@shared/schema';
 import { z } from 'zod';
 
@@ -109,9 +110,7 @@ const MediaTab = () => {
   const { toast } = useToast();
 
   // Fetch media assets with admin visibility (includes hidden items)
-  const { data: mediaAssets = [], isLoading } = useQuery<MediaAsset[]>({
-    queryKey: ['/api/media', { visible: undefined, limit: 200 }],
-  });
+  const { data: mediaAssets = [], isLoading } = useMedia({ limit: 200 });
 
   // Filter media based on search, type, and aspect ratio
   const filteredMedia = useMemo(() => {

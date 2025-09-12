@@ -286,17 +286,27 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
         description: `${uploadFile.file.name} has been uploaded successfully.`
       });
 
-    } catch (error) {
-      console.error('Upload error:', error);
+    } catch (error: any) {
+      // Better error logging to debug the issue
+      console.error('Upload error details:', {
+        message: error?.message || 'Unknown error',
+        status: error?.status,
+        response: error?.response,
+        stack: error?.stack,
+        fullError: error
+      });
+      
+      const errorMessage = error?.message || 'Upload failed';
+      
       setFiles(prev => prev.map(f => 
         f.id === uploadFile.id 
-          ? { ...f, status: 'error', error: 'Upload failed' }
+          ? { ...f, status: 'error', error: errorMessage }
           : f
       ));
 
       toast({
         title: "Upload Failed",
-        description: `Failed to upload ${uploadFile.file.name}`,
+        description: `Failed to upload ${uploadFile.file.name}: ${errorMessage}`,
         variant: "destructive"
       });
     }
@@ -349,12 +359,17 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
         description: "Vimeo video has been added successfully."
       });
 
-    } catch (error) {
-      console.error('Vimeo upload error:', error);
+    } catch (error: any) {
+      console.error('Vimeo upload error details:', {
+        message: error?.message || 'Unknown error',
+        status: error?.status,
+        response: error?.response,
+        fullError: error
+      });
       setVimeoUpload(prev => prev ? {
         ...prev,
         status: 'error',
-        error: 'Failed to process Vimeo URL'
+        error: error?.message || 'Failed to process Vimeo URL'
       } : null);
 
       toast({

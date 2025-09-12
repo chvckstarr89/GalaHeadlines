@@ -69,6 +69,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
+import { useGalleries, useMedia } from '@/hooks/useData';
 import { insertGalleryCollectionSchema } from '@shared/schema';
 import { z } from 'zod';
 
@@ -125,14 +126,10 @@ const GalleryTab = () => {
   const { toast } = useToast();
 
   // Fetch gallery collections with admin visibility (includes hidden items)
-  const { data: galleries = [], isLoading } = useQuery<GalleryCollection[]>({
-    queryKey: ['/api/gallery', { visible: undefined, limit: 100 }],
-  });
+  const { data: galleries = [], isLoading } = useGalleries({ limit: 100 });
 
   // Fetch media assets for attachment
-  const { data: mediaAssets = [] } = useQuery<MediaAsset[]>({
-    queryKey: ['/api/media', { visible: true, limit: 200 }],
-  });
+  const { data: mediaAssets = [] } = useMedia({ limit: 200 });
 
   // Filter galleries based on search and event type
   const filteredGalleries = useMemo(() => {

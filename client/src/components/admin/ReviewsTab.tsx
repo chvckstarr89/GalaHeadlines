@@ -66,6 +66,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
+import { useReviews } from '@/hooks/useData';
 import { insertReviewSchema } from '@shared/schema';
 import { z } from 'zod';
 
@@ -104,9 +105,7 @@ const ReviewsTab = () => {
   const { toast } = useToast();
 
   // Fetch reviews with admin visibility (includes hidden items)
-  const { data: reviews = [], isLoading } = useQuery<Review[]>({
-    queryKey: ['/api/reviews', { visible: undefined, limit: 100 }],
-  });
+  const { data: reviews = [], isLoading } = useReviews({ limit: 100 });
 
   // Filter reviews based on search, rating, and division
   const filteredReviews = useMemo(() => {

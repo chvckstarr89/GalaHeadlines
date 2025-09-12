@@ -71,6 +71,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
+import { useSalesMetrics } from '@/hooks/useData';
 import { insertSalesMetricSchema } from '@shared/schema';
 import { z } from 'zod';
 
@@ -106,9 +107,7 @@ const MetricsTab = () => {
   const { toast } = useToast();
 
   // Fetch metrics with admin visibility (includes hidden items)
-  const { data: metrics = [], isLoading } = useQuery<SalesMetric[]>({
-    queryKey: ['/api/metrics', { visible: undefined, limit: 100 }],
-  });
+  const { data: metrics = [], isLoading } = useSalesMetrics({ limit: 100 });
 
   // Filter metrics based on search and category
   const filteredMetrics = useMemo(() => {

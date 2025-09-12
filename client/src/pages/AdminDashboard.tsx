@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { useLocation, Link } from 'wouter';
+import { useUser } from '@/hooks/useData';
 import {
   Sidebar,
   SidebarContent,
@@ -43,10 +44,7 @@ const AdminDashboard = () => {
   const { toast } = useToast();
 
   // Get current user and verify admin access
-  const { data: user, isLoading: userLoading, error: userError } = useQuery<User>({
-    queryKey: ['/api/auth/user'],
-    retry: false,
-  });
+  const { data: user, isLoading: userLoading, error: userError } = useUser();
 
   // Check authentication and admin status
   useEffect(() => {
