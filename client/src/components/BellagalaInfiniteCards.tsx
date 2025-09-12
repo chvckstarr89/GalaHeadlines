@@ -15,8 +15,7 @@ export default function BellagalaInfiniteCards({ reviews }: BellagalaInfiniteCar
   }));
 
   return (
-    <div className="h-[25rem] rounded-md flex flex-col antialiased bg-gradient-to-r from-purple-50 via-white to-sky-50 dark:bg-black dark:bg-grid-white/[0.05] items-center justify-center relative overflow-hidden mb-8">
-      <div className="absolute inset-0 bg-gradient-to-r from-purple-100/20 via-transparent to-sky-100/20"></div>
+    <div className="h-[25rem] rounded-md flex flex-col antialiased bg-white dark:bg-black items-center justify-center relative overflow-hidden mb-8">
       <div className="relative z-10">
         <h2 className="text-2xl font-bold text-center text-gray-800 dark:text-white mb-8">
           Client Reviews & Testimonials
