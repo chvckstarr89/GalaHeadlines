@@ -25,8 +25,9 @@ function useMasonryItem(rowUnit: number, gap: number) {
     if (!ref.current) return;
     
     const height = ref.current.getBoundingClientRect().height;
+    // More precise calculation with better packing
     const span = Math.ceil((height + gap) / rowUnit);
-    setRowSpan(span);
+    setRowSpan(Math.max(1, span)); // Ensure minimum span of 1
   }, [rowUnit, gap]);
 
   useEffect(() => {
@@ -66,16 +67,16 @@ function useMasonryItem(rowUnit: number, gap: number) {
 }
 
 export function MasonryItem({ children, columnSpan = 1, onResize }: MasonryItemProps) {
-  const { ref, rowSpan, remeasure } = useMasonryItem(8, 16); // rowUnit=8px, reduced gap for Pinterest density
+  const { ref, rowSpan, remeasure } = useMasonryItem(6, 12); // Optimized rowUnit and gap for better packing
   
   // Generate consistent random transform values for each item
   const [scatterTransform] = useState(() => {
-    // Small random horizontal offset (-8px to +8px)
-    const translateX = (Math.random() - 0.5) * 16;
-    // Small random vertical offset (-4px to +4px) 
-    const translateY = (Math.random() - 0.5) * 8;
-    // Very subtle rotation (-1.5° to +1.5°)
-    const rotate = (Math.random() - 0.5) * 3;
+    // Smaller random horizontal offset (-4px to +4px) - reduced for tighter packing
+    const translateX = (Math.random() - 0.5) * 8;
+    // Smaller random vertical offset (-2px to +2px) - reduced to minimize gaps
+    const translateY = (Math.random() - 0.5) * 4;
+    // Very subtle rotation (-1° to +1°) - reduced to minimize spacing disruption
+    const rotate = (Math.random() - 0.5) * 2;
     
     return `translate(${translateX}px, ${translateY}px) rotate(${rotate}deg)`;
   });
@@ -118,9 +119,9 @@ export function MasonryItem({ children, columnSpan = 1, onResize }: MasonryItemP
 export default function TrueMasonryGrid({ 
   children, 
   className = "", 
-  gap = 20, 
-  rowUnit = 8,
-  minColumnWidth = 260 
+  gap = 12, // Reduced from 20px for tighter packing
+  rowUnit = 6, // Reduced from 8px for more precise positioning
+  minColumnWidth = 280 // Slightly increased for better proportions
 }: TrueMasonryGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
