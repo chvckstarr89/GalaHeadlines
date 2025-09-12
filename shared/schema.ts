@@ -1,18 +1,249 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, boolean, integer, timestamp, numeric, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Users table
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
 });
 
+// Media assets table - stores all images and videos
+export const mediaAssets = pgTable("media_assets", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull().$type<"image" | "video">(),
+  url: text("url").notNull(),
+  thumbnail: text("thumbnail"), // For videos
+  alt: text("alt").notNull(),
+  caption: text("caption"),
+  aspectRatio: text("aspect_ratio").$type<"square" | "landscape" | "portrait" | "wide">(),
+  fileSize: integer("file_size"), // in bytes
+  duration: integer("duration"), // for videos, in seconds
+  photographer: text("photographer"), // who took it
+  location: text("location"), // where it was taken
+  visible: boolean("visible").notNull().default(true),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  typeIdx: index("media_assets_type_idx").on(table.type),
+  visibleIdx: index("media_assets_visible_idx").on(table.visible),
+}));
+
+// Headlines table - main content items (photography, videography, sales, etc.)
+export const headlines = pgTable("headlines", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  subtitle: text("subtitle"),
+  content: text("content").notNull(),
+  department: text("department").notNull().$type<"photography" | "videography" | "wow-factors" | "sales" | "marketing" | "operations" | "hr" | "company">(),
+  featured: boolean("featured").default(false),
+  cardSize: text("card_size").$type<"small" | "medium" | "large" | "extra-large">().default("medium"),
+  likes: integer("likes").default(0),
+  commentCount: integer("comment_count").default(0),
+  ctaText: text("cta_text"),
+  ctaUrl: text("cta_url"),
+  visible: boolean("visible").notNull().default(true),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  departmentIdx: index("headlines_department_idx").on(table.department),
+  featuredIdx: index("headlines_featured_idx").on(table.featured),
+  visibleIdx: index("headlines_visible_idx").on(table.visible),
+  createdAtIdx: index("headlines_created_at_idx").on(table.createdAt),
+}));
+
+// Join table for headlines to media relationship (many-to-many)
+export const headlineMedia = pgTable("headline_media", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  headlineId: varchar("headline_id").notNull().references(() => headlines.id, { onDelete: "cascade" }),
+  mediaId: varchar("media_id").notNull().references(() => mediaAssets.id, { onDelete: "cascade" }),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  headlineIdIdx: index("headline_media_headline_id_idx").on(table.headlineId),
+  mediaIdIdx: index("headline_media_media_id_idx").on(table.mediaId),
+}));
+
+// Gallery collections table - for curated photo galleries
+export const galleryCollections = pgTable("gallery_collections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  photographer: text("photographer"),
+  location: text("location"),
+  eventType: text("event_type"), // Wedding, Engagement, etc.
+  featured: boolean("featured").default(false),
+  visible: boolean("visible").notNull().default(true),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  featuredIdx: index("gallery_collections_featured_idx").on(table.featured),
+  visibleIdx: index("gallery_collections_visible_idx").on(table.visible),
+  eventTypeIdx: index("gallery_collections_event_type_idx").on(table.eventType),
+}));
+
+// Join table for gallery collections to media relationship (many-to-many)
+export const galleryCollectionMedia = pgTable("gallery_collection_media", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  galleryId: varchar("gallery_id").notNull().references(() => galleryCollections.id, { onDelete: "cascade" }),
+  mediaId: varchar("media_id").notNull().references(() => mediaAssets.id, { onDelete: "cascade" }),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  galleryIdIdx: index("gallery_collection_media_gallery_id_idx").on(table.galleryId),
+  mediaIdIdx: index("gallery_collection_media_media_id_idx").on(table.mediaId),
+}));
+
+// Sales metrics table - for performance data
+export const salesMetrics = pgTable("sales_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  value: numeric("value", { precision: 12, scale: 2 }).notNull(),
+  target: numeric("target", { precision: 12, scale: 2 }),
+  format: text("format").notNull().$type<"currency" | "number" | "percentage">(),
+  trend: text("trend").notNull().$type<"up" | "down" | "neutral">(),
+  trendValue: numeric("trend_value", { precision: 8, scale: 2 }).notNull(),
+  description: text("description"),
+  category: text("category").notNull().$type<"revenue" | "bookings" | "leads" | "performance">(),
+  period: text("period").default("month"), // week, month, quarter, year
+  visible: boolean("visible").notNull().default(true),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  categoryIdx: index("sales_metrics_category_idx").on(table.category),
+  periodIdx: index("sales_metrics_period_idx").on(table.period),
+  visibleIdx: index("sales_metrics_visible_idx").on(table.visible),
+  createdAtIdx: index("sales_metrics_created_at_idx").on(table.createdAt),
+}));
+
+// Reviews table - client testimonials
+export const reviews = pgTable("reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  rating: integer("rating").notNull(),
+  content: text("content").notNull(),
+  clientName: text("client_name").notNull(),
+  artistName: text("artist_name"),
+  artistDivision: text("artist_division"), // Photography, Videography, etc.
+  artistMarket: text("artist_market"), // Minnesota, Wisconsin, etc.
+  eventType: text("event_type").notNull(), // Wedding, Corporate, etc.
+  eventDate: timestamp("event_date"),
+  featured: boolean("featured").default(false),
+  visible: boolean("visible").notNull().default(true),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  ratingIdx: index("reviews_rating_idx").on(table.rating),
+  artistDivisionIdx: index("reviews_artist_division_idx").on(table.artistDivision),
+  eventTypeIdx: index("reviews_event_type_idx").on(table.eventType),
+  featuredIdx: index("reviews_featured_idx").on(table.featured),
+  visibleIdx: index("reviews_visible_idx").on(table.visible),
+  createdAtIdx: index("reviews_created_at_idx").on(table.createdAt),
+}));
+
+// User likes table - track which headlines users have liked
+export const userLikes = pgTable("user_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  headlineId: varchar("headline_id").notNull().references(() => headlines.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  userIdIdx: index("user_likes_user_id_idx").on(table.userId),
+  headlineIdIdx: index("user_likes_headline_id_idx").on(table.headlineId),
+}));
+
+// Insert schemas using drizzle-zod
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
 });
 
+export const insertMediaAssetSchema = createInsertSchema(mediaAssets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertHeadlineSchema = createInsertSchema(headlines).omit({
+  id: true,
+  likes: true,
+  commentCount: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertHeadlineMediaSchema = createInsertSchema(headlineMedia).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertGalleryCollectionSchema = createInsertSchema(galleryCollections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertGalleryCollectionMediaSchema = createInsertSchema(galleryCollectionMedia).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSalesMetricSchema = createInsertSchema(salesMetrics).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertReviewSchema = createInsertSchema(reviews).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserLikeSchema = createInsertSchema(userLikes).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Insert types
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertMediaAsset = z.infer<typeof insertMediaAssetSchema>;
+export type InsertHeadline = z.infer<typeof insertHeadlineSchema>;
+export type InsertHeadlineMedia = z.infer<typeof insertHeadlineMediaSchema>;
+export type InsertGalleryCollection = z.infer<typeof insertGalleryCollectionSchema>;
+export type InsertGalleryCollectionMedia = z.infer<typeof insertGalleryCollectionMediaSchema>;
+export type InsertSalesMetric = z.infer<typeof insertSalesMetricSchema>;
+export type InsertReview = z.infer<typeof insertReviewSchema>;
+export type InsertUserLike = z.infer<typeof insertUserLikeSchema>;
+
+// Select types
 export type User = typeof users.$inferSelect;
+export type MediaAsset = typeof mediaAssets.$inferSelect;
+export type Headline = typeof headlines.$inferSelect;
+export type HeadlineMedia = typeof headlineMedia.$inferSelect;
+export type GalleryCollection = typeof galleryCollections.$inferSelect;
+export type GalleryCollectionMedia = typeof galleryCollectionMedia.$inferSelect;
+export type SalesMetric = typeof salesMetrics.$inferSelect;
+export type Review = typeof reviews.$inferSelect;
+export type UserLike = typeof userLikes.$inferSelect;
+
+// Extended types for frontend use (with related data)
+export type HeadlineWithMedia = Headline & {
+  media: MediaAsset[];
+  isLiked?: boolean;
+};
+
+export type GalleryWithMedia = GalleryCollection & {
+  media: MediaAsset[];
+};
+
+export type MediaWithHeadlines = MediaAsset & {
+  headlines?: Headline[];
+  galleries?: GalleryCollection[];
+};

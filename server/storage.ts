@@ -1,38 +1,536 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { and, eq, desc, asc, count, sql } from "drizzle-orm";
+import { db } from "./db";
+import {
+  type User,
+  type InsertUser,
+  type MediaAsset,
+  type InsertMediaAsset,
+  type Headline,
+  type InsertHeadline,
+  type HeadlineWithMedia,
+  type InsertHeadlineMedia,
+  type GalleryCollection,
+  type InsertGalleryCollection,
+  type GalleryWithMedia,
+  type InsertGalleryCollectionMedia,
+  type SalesMetric,
+  type InsertSalesMetric,
+  type Review,
+  type InsertReview,
+  type InsertUserLike,
+  users,
+  mediaAssets,
+  headlines,
+  headlineMedia,
+  galleryCollections,
+  galleryCollectionMedia,
+  salesMetrics,
+  reviews,
+  userLikes,
+} from "@shared/schema";
 
 export interface IStorage {
+  // User operations
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+
+  // Media operations
+  getMediaAsset(id: string): Promise<MediaAsset | undefined>;
+  getMediaAssets(options?: { type?: "image" | "video"; visible?: boolean; limit?: number; offset?: number }): Promise<MediaAsset[]>;
+  createMediaAsset(media: InsertMediaAsset): Promise<MediaAsset>;
+  updateMediaAsset(id: string, updates: Partial<InsertMediaAsset>): Promise<MediaAsset | undefined>;
+  deleteMediaAsset(id: string): Promise<boolean>;
+
+  // Headline operations
+  getHeadline(id: string): Promise<HeadlineWithMedia | undefined>;
+  getHeadlines(options?: {
+    department?: string;
+    featured?: boolean;
+    visible?: boolean;
+    limit?: number;
+    offset?: number;
+    userId?: string; // for like status
+  }): Promise<HeadlineWithMedia[]>;
+  createHeadline(headline: InsertHeadline, mediaIds?: string[]): Promise<HeadlineWithMedia>;
+  updateHeadline(id: string, updates: Partial<InsertHeadline>): Promise<HeadlineWithMedia | undefined>;
+  deleteHeadline(id: string): Promise<boolean>;
+  
+  // Headline media operations
+  addMediaToHeadline(headlineId: string, mediaId: string, orderIndex?: number): Promise<boolean>;
+  removeMediaFromHeadline(headlineId: string, mediaId: string): Promise<boolean>;
+  
+  // Like operations
+  likeHeadline(userId: string, headlineId: string): Promise<boolean>;
+  unlikeHeadline(userId: string, headlineId: string): Promise<boolean>;
+  getUserLikes(userId: string): Promise<string[]>;
+
+  // Gallery operations
+  getGalleryCollection(id: string): Promise<GalleryWithMedia | undefined>;
+  getGalleryCollections(options?: { featured?: boolean; visible?: boolean; limit?: number; offset?: number }): Promise<GalleryWithMedia[]>;
+  createGalleryCollection(gallery: InsertGalleryCollection, mediaIds?: string[]): Promise<GalleryWithMedia>;
+  updateGalleryCollection(id: string, updates: Partial<InsertGalleryCollection>): Promise<GalleryWithMedia | undefined>;
+  deleteGalleryCollection(id: string): Promise<boolean>;
+  
+  // Gallery media operations
+  addMediaToGallery(galleryId: string, mediaId: string, orderIndex?: number): Promise<boolean>;
+  removeMediaFromGallery(galleryId: string, mediaId: string): Promise<boolean>;
+
+  // Sales metrics operations
+  getSalesMetric(id: string): Promise<SalesMetric | undefined>;
+  getSalesMetrics(options?: { category?: string; period?: string; visible?: boolean; limit?: number; offset?: number }): Promise<SalesMetric[]>;
+  createSalesMetric(metric: InsertSalesMetric): Promise<SalesMetric>;
+  updateSalesMetric(id: string, updates: Partial<InsertSalesMetric>): Promise<SalesMetric | undefined>;
+  deleteSalesMetric(id: string): Promise<boolean>;
+
+  // Review operations
+  getReview(id: string): Promise<Review | undefined>;
+  getReviews(options?: { featured?: boolean; visible?: boolean; artistDivision?: string; rating?: number; limit?: number; offset?: number }): Promise<Review[]>;
+  createReview(review: InsertReview): Promise<Review>;
+  updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined>;
+  deleteReview(id: string): Promise<boolean>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const result = await db.select().from(users).where(eq(users.username, username));
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
+  }
+
+  // Media operations
+  async getMediaAsset(id: string): Promise<MediaAsset | undefined> {
+    const result = await db.select().from(mediaAssets).where(eq(mediaAssets.id, id));
+    return result[0];
+  }
+
+  async getMediaAssets(options?: { type?: "image" | "video"; visible?: boolean; limit?: number; offset?: number }): Promise<MediaAsset[]> {
+    const conditions = [];
+    if (options?.type) {
+      conditions.push(eq(mediaAssets.type, options.type));
+    }
+    if (options?.visible !== undefined) {
+      conditions.push(eq(mediaAssets.visible, options.visible));
+    }
+    
+    const baseQuery = db.select().from(mediaAssets);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(mediaAssets.createdAt));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    return await offsetQuery;
+  }
+
+  async createMediaAsset(media: InsertMediaAsset): Promise<MediaAsset> {
+    const result = await db.insert(mediaAssets).values(media as any).returning();
+    return result[0];
+  }
+
+  async updateMediaAsset(id: string, updates: Partial<InsertMediaAsset>): Promise<MediaAsset | undefined> {
+    const result = await db.update(mediaAssets)
+      .set(updates as any)
+      .where(eq(mediaAssets.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteMediaAsset(id: string): Promise<boolean> {
+    const result = await db.delete(mediaAssets).where(eq(mediaAssets.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Headline operations
+  async getHeadline(id: string): Promise<HeadlineWithMedia | undefined> {
+    const headline = await db.select().from(headlines).where(eq(headlines.id, id));
+    if (!headline[0]) return undefined;
+
+    const media = await db
+      .select({
+        media: mediaAssets,
+        orderIndex: headlineMedia.orderIndex,
+      })
+      .from(headlineMedia)
+      .innerJoin(mediaAssets, eq(headlineMedia.mediaId, mediaAssets.id))
+      .where(eq(headlineMedia.headlineId, id))
+      .orderBy(asc(headlineMedia.orderIndex));
+
+    return {
+      ...headline[0],
+      media: media.map(m => m.media),
+    };
+  }
+
+  async getHeadlines(options?: {
+    department?: string;
+    featured?: boolean;
+    visible?: boolean;
+    limit?: number;
+    offset?: number;
+    userId?: string;
+  }): Promise<HeadlineWithMedia[]> {
+    const conditions = [];
+    if (options?.department) {
+      conditions.push(eq(headlines.department, options.department as any));
+    }
+    if (options?.featured !== undefined) {
+      conditions.push(eq(headlines.featured, options.featured));
+    }
+    if (options?.visible !== undefined) {
+      conditions.push(eq(headlines.visible, options.visible));
+    }
+    
+    const baseQuery = db.select().from(headlines);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(headlines.createdAt));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    const headlineResults = await offsetQuery;
+    
+    // Get user likes if userId provided
+    let userLikesMap: Map<string, boolean> = new Map();
+    if (options?.userId) {
+      const likes = await db
+        .select({ headlineId: userLikes.headlineId })
+        .from(userLikes)
+        .where(eq(userLikes.userId, options.userId));
+      likes.forEach(like => userLikesMap.set(like.headlineId, true));
+    }
+
+    // Get media for all headlines
+    const headlinesWithMedia = await Promise.all(
+      headlineResults.map(async (headline) => {
+        const media = await db
+          .select({
+            media: mediaAssets,
+            orderIndex: headlineMedia.orderIndex,
+          })
+          .from(headlineMedia)
+          .innerJoin(mediaAssets, eq(headlineMedia.mediaId, mediaAssets.id))
+          .where(eq(headlineMedia.headlineId, headline.id))
+          .orderBy(asc(headlineMedia.orderIndex));
+
+        return {
+          ...headline,
+          media: media.map(m => m.media),
+          isLiked: userLikesMap.get(headline.id) || false,
+        };
+      })
+    );
+
+    return headlinesWithMedia;
+  }
+
+  async createHeadline(headline: InsertHeadline, mediaIds?: string[]): Promise<HeadlineWithMedia> {
+    const result = await db.insert(headlines).values(headline as any).returning();
+    
+    const createdHeadline = result[0];
+    
+    // Add media associations if provided
+    if (mediaIds && mediaIds.length > 0) {
+      const mediaAssociations = mediaIds.map((mediaId, index) => ({
+        headlineId: createdHeadline.id,
+        mediaId,
+        orderIndex: index,
+      }));
+      
+      await db.insert(headlineMedia).values(mediaAssociations);
+    }
+    
+    return await this.getHeadline(createdHeadline.id) as HeadlineWithMedia;
+  }
+
+  async updateHeadline(id: string, updates: Partial<InsertHeadline>): Promise<HeadlineWithMedia | undefined> {
+    const result = await db.update(headlines)
+      .set(updates as any)
+      .where(eq(headlines.id, id))
+      .returning();
+    
+    if (!result[0]) return undefined;
+    
+    return await this.getHeadline(id);
+  }
+
+  async deleteHeadline(id: string): Promise<boolean> {
+    const result = await db.delete(headlines).where(eq(headlines.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Headline media operations
+  async addMediaToHeadline(headlineId: string, mediaId: string, orderIndex = 0): Promise<boolean> {
+    try {
+      await db.insert(headlineMedia).values({
+        headlineId,
+        mediaId,
+        orderIndex,
+      });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async removeMediaFromHeadline(headlineId: string, mediaId: string): Promise<boolean> {
+    const result = await db.delete(headlineMedia)
+      .where(and(eq(headlineMedia.headlineId, headlineId), eq(headlineMedia.mediaId, mediaId)));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Like operations
+  async likeHeadline(userId: string, headlineId: string): Promise<boolean> {
+    try {
+      await db.insert(userLikes).values({ userId, headlineId });
+      // Increment likes count
+      await db.update(headlines)
+        .set({ likes: sql`${headlines.likes} + 1` })
+        .where(eq(headlines.id, headlineId));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async unlikeHeadline(userId: string, headlineId: string): Promise<boolean> {
+    const result = await db.delete(userLikes)
+      .where(and(eq(userLikes.userId, userId), eq(userLikes.headlineId, headlineId)));
+    
+    if ((result.rowCount ?? 0) > 0) {
+      // Decrement likes count
+      await db.update(headlines)
+        .set({ likes: sql`${headlines.likes} - 1` })
+        .where(eq(headlines.id, headlineId));
+      return true;
+    }
+    return false;
+  }
+
+  async getUserLikes(userId: string): Promise<string[]> {
+    const likes = await db
+      .select({ headlineId: userLikes.headlineId })
+      .from(userLikes)
+      .where(eq(userLikes.userId, userId));
+    return likes.map(like => like.headlineId);
+  }
+
+  // Gallery operations
+  async getGalleryCollection(id: string): Promise<GalleryWithMedia | undefined> {
+    const gallery = await db.select().from(galleryCollections).where(eq(galleryCollections.id, id));
+    if (!gallery[0]) return undefined;
+
+    const media = await db
+      .select({
+        media: mediaAssets,
+        orderIndex: galleryCollectionMedia.orderIndex,
+      })
+      .from(galleryCollectionMedia)
+      .innerJoin(mediaAssets, eq(galleryCollectionMedia.mediaId, mediaAssets.id))
+      .where(eq(galleryCollectionMedia.galleryId, id))
+      .orderBy(asc(galleryCollectionMedia.orderIndex));
+
+    return {
+      ...gallery[0],
+      media: media.map(m => m.media),
+    };
+  }
+
+  async getGalleryCollections(options?: { featured?: boolean; visible?: boolean; limit?: number; offset?: number }): Promise<GalleryWithMedia[]> {
+    const conditions = [];
+    if (options?.featured !== undefined) {
+      conditions.push(eq(galleryCollections.featured, options.featured));
+    }
+    if (options?.visible !== undefined) {
+      conditions.push(eq(galleryCollections.visible, options.visible));
+    }
+    
+    const baseQuery = db.select().from(galleryCollections);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(galleryCollections.createdAt));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    const galleryResults = await offsetQuery;
+
+    // Get media for all galleries
+    const galleriesWithMedia = await Promise.all(
+      galleryResults.map(async (gallery) => {
+        const media = await db
+          .select({
+            media: mediaAssets,
+            orderIndex: galleryCollectionMedia.orderIndex,
+          })
+          .from(galleryCollectionMedia)
+          .innerJoin(mediaAssets, eq(galleryCollectionMedia.mediaId, mediaAssets.id))
+          .where(eq(galleryCollectionMedia.galleryId, gallery.id))
+          .orderBy(asc(galleryCollectionMedia.orderIndex));
+
+        return {
+          ...gallery,
+          media: media.map(m => m.media),
+        };
+      })
+    );
+
+    return galleriesWithMedia;
+  }
+
+  async createGalleryCollection(gallery: InsertGalleryCollection, mediaIds?: string[]): Promise<GalleryWithMedia> {
+    const result = await db.insert(galleryCollections).values(gallery as any).returning();
+    
+    const createdGallery = result[0];
+    
+    // Add media associations if provided
+    if (mediaIds && mediaIds.length > 0) {
+      const mediaAssociations = mediaIds.map((mediaId, index) => ({
+        galleryId: createdGallery.id,
+        mediaId,
+        orderIndex: index,
+      }));
+      
+      await db.insert(galleryCollectionMedia).values(mediaAssociations);
+    }
+    
+    return await this.getGalleryCollection(createdGallery.id) as GalleryWithMedia;
+  }
+
+  async updateGalleryCollection(id: string, updates: Partial<InsertGalleryCollection>): Promise<GalleryWithMedia | undefined> {
+    const result = await db.update(galleryCollections)
+      .set(updates as any)
+      .where(eq(galleryCollections.id, id))
+      .returning();
+    
+    if (!result[0]) return undefined;
+    
+    return await this.getGalleryCollection(id);
+  }
+
+  async deleteGalleryCollection(id: string): Promise<boolean> {
+    const result = await db.delete(galleryCollections).where(eq(galleryCollections.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Gallery media operations
+  async addMediaToGallery(galleryId: string, mediaId: string, orderIndex = 0): Promise<boolean> {
+    try {
+      await db.insert(galleryCollectionMedia).values({
+        galleryId,
+        mediaId,
+        orderIndex,
+      });
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  async removeMediaFromGallery(galleryId: string, mediaId: string): Promise<boolean> {
+    const result = await db.delete(galleryCollectionMedia)
+      .where(and(eq(galleryCollectionMedia.galleryId, galleryId), eq(galleryCollectionMedia.mediaId, mediaId)));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Sales metrics operations
+  async getSalesMetric(id: string): Promise<SalesMetric | undefined> {
+    const result = await db.select().from(salesMetrics).where(eq(salesMetrics.id, id));
+    return result[0];
+  }
+
+  async getSalesMetrics(options?: { category?: string; period?: string; visible?: boolean; limit?: number; offset?: number }): Promise<SalesMetric[]> {
+    const conditions = [];
+    if (options?.category) {
+      conditions.push(eq(salesMetrics.category, options.category as any));
+    }
+    if (options?.period) {
+      conditions.push(eq(salesMetrics.period, options.period));
+    }
+    if (options?.visible !== undefined) {
+      conditions.push(eq(salesMetrics.visible, options.visible));
+    }
+    
+    const baseQuery = db.select().from(salesMetrics);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(salesMetrics.createdAt));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    return await offsetQuery;
+  }
+
+  async createSalesMetric(metric: InsertSalesMetric): Promise<SalesMetric> {
+    const result = await db.insert(salesMetrics).values(metric as any).returning();
+    return result[0];
+  }
+
+  async updateSalesMetric(id: string, updates: Partial<InsertSalesMetric>): Promise<SalesMetric | undefined> {
+    const result = await db.update(salesMetrics)
+      .set(updates as any)
+      .where(eq(salesMetrics.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteSalesMetric(id: string): Promise<boolean> {
+    const result = await db.delete(salesMetrics).where(eq(salesMetrics.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Review operations
+  async getReview(id: string): Promise<Review | undefined> {
+    const result = await db.select().from(reviews).where(eq(reviews.id, id));
+    return result[0];
+  }
+
+  async getReviews(options?: { featured?: boolean; visible?: boolean; artistDivision?: string; rating?: number; limit?: number; offset?: number }): Promise<Review[]> {
+    const conditions = [];
+    if (options?.featured !== undefined) {
+      conditions.push(eq(reviews.featured, options.featured));
+    }
+    if (options?.visible !== undefined) {
+      conditions.push(eq(reviews.visible, options.visible));
+    }
+    if (options?.artistDivision) {
+      conditions.push(eq(reviews.artistDivision, options.artistDivision));
+    }
+    if (options?.rating) {
+      conditions.push(eq(reviews.rating, options.rating));
+    }
+    
+    const baseQuery = db.select().from(reviews);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(reviews.createdAt));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    return await offsetQuery;
+  }
+
+  async createReview(review: InsertReview): Promise<Review> {
+    const result = await db.insert(reviews).values(review as any).returning();
+    return result[0];
+  }
+
+  async updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined> {
+    const result = await db.update(reviews)
+      .set(updates as any)
+      .where(eq(reviews.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteReview(id: string): Promise<boolean> {
+    const result = await db.delete(reviews).where(eq(reviews.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
