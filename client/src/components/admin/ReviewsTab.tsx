@@ -125,8 +125,10 @@ const ReviewsTab = () => {
   const createMutation = useMutation({
     mutationFn: (data: ReviewFormData) => {
       const payload = { ...data };
-      if (payload.eventDate) {
+      if (payload.eventDate && payload.eventDate.trim() !== '') {
         payload.eventDate = new Date(payload.eventDate).toISOString();
+      } else {
+        payload.eventDate = undefined;
       }
       return apiRequest('POST', '/api/reviews', payload);
     },
@@ -151,8 +153,10 @@ const ReviewsTab = () => {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<ReviewFormData> }) => {
       const payload = { ...data };
-      if (payload.eventDate) {
+      if (payload.eventDate && payload.eventDate.trim() !== '') {
         payload.eventDate = new Date(payload.eventDate).toISOString();
+      } else {
+        payload.eventDate = undefined;
       }
       return apiRequest('PATCH', `/api/reviews/${id}`, payload);
     },
