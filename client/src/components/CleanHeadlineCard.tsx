@@ -43,6 +43,7 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
   const departmentColorClass = departmentColorClasses[headline.department as keyof typeof departmentColorClasses] || departmentColorClasses.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const primaryMedia = headline.media && headline.media.length > 0 ? headline.media[0] : null;
+  
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -119,7 +120,7 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
             </div>
 
             {/* Thumbnail Image - larger for better visibility */}
-            {primaryMedia && size !== 'compact' && (
+            {primaryMedia && (
               <div className="flex-shrink-0">
                 <div className="w-24 h-24 rounded-lg overflow-hidden bg-gray-100 shadow-sm">
                   {primaryMedia.type === 'image' ? (
