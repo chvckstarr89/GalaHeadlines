@@ -59,13 +59,13 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                   variant="outline"
                   size="icon"
                   onClick={onMenuToggle}
-                  className="w-24 h-24 transition-colors bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
+                  className="w-12 h-12 transition-colors bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
                   data-testid="button-menu-toggle"
                 >
                   {isMenuOpen ? (
-                    <X className="w-32 h-32" strokeWidth={2} />
+                    <X className="w-8 h-8" strokeWidth={2} />
                   ) : (
-                    <Menu className="w-32 h-32" strokeWidth={2} />
+                    <Menu className="w-8 h-8" strokeWidth={2} />
                   )}
                   <span className="sr-only">{isMenuOpen ? 'Close Menu' : 'Open Menu'}</span>
                 </Button>
@@ -80,7 +80,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
             )}
 
             {/* Divider */}
-            {onMenuToggle && <div className="w-px h-20 bg-border/40" />}
+            {onMenuToggle && <div className="w-px h-10 bg-border/40" />}
 
             {/* Department Filters - Square Icon Buttons with Hover Text */}
             <AnimatePresence>
@@ -101,7 +101,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       size="icon"
                       onClick={() => onFilterChange(dept.id)}
                       className={`
-                        w-24 h-24 transition-colors
+                        w-12 h-12 transition-colors
                         ${isActive 
                           ? dept.color + ' shadow-lg ring-2 ring-primary/20' 
                           : 'bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground'
@@ -109,7 +109,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       `}
                       data-testid={`filter-${dept.id}`}
                     >
-                      <Icon className="w-32 h-32" strokeWidth={2} />
+                      <Icon className="w-8 h-8" strokeWidth={2} />
                       <span className="sr-only">{dept.label}</span>
                     </Button>
                     
