@@ -47,6 +47,15 @@ const cardSizeClasses = {
   'extra-large': 'min-h-[550px]'
 };
 
+// Column span mapping based on card size
+const cardSizeColumnSpan = {
+  'small': 'col-span-1',
+  'medium': 'col-span-1 md:col-span-2', 
+  'normal': 'col-span-1 md:col-span-2', 
+  'large': 'col-span-1 md:col-span-2',
+  'extra-large': 'col-span-1 md:col-span-2 lg:col-span-2'
+};
+
 export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [showPlayer, setShowPlayer] = useState(false);
@@ -56,8 +65,9 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
   const videoMedia = headline.media?.find(m => m.type === 'video' && m.url.includes('vimeo'));
   const vimeoId = videoMedia ? getVimeoId(videoMedia.url) : null;
   
-  // Get card size class based on cardSize prop  
+  // Get card size class and column span based on cardSize prop  
   const cardSizeClass = cardSizeClasses[headline.cardSize || 'medium'];
+  const columnSpanClass = cardSizeColumnSpan[headline.cardSize || 'medium'];
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -80,7 +90,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
 
   return (
     <div
-      className={`cursor-pointer col-span-1 md:col-span-2 transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'}`}
+      className={`cursor-pointer ${columnSpanClass} transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'}`}
       onClick={handleCardClick}
       data-testid={`card-video-${headline.id}`}
     >
