@@ -152,7 +152,7 @@ const AdminDashboard = () => {
   }
 
   const sidebarStyle = {
-    "--sidebar-width": "20rem",
+    "--sidebar-width": "24rem", // Increased from 20rem for better text display
     "--sidebar-width-icon": "4rem",
   };
 
@@ -243,15 +243,15 @@ const AdminDashboard = () => {
                       <SidebarMenuItem key={item.id}>
                         <SidebarMenuButton 
                           onClick={() => handleTabChange(item.id)}
-                          className={`w-full ${isActive ? 'bg-brand-primary/10 text-brand-primary border-r-2 border-brand-primary' : 'hover-elevate'}`}
+                          className={`w-full py-3 ${isActive ? 'bg-brand-primary/10 text-brand-primary border-r-2 border-brand-primary' : 'hover-elevate'}`}
                           data-testid={`button-tab-${item.id}`}
                         >
-                          <Icon className={`w-5 h-5 ${isActive ? 'text-brand-primary' : 'text-muted-foreground'}`} />
-                          <div className="flex-1 text-left">
-                            <p className={`font-medium ${isActive ? 'text-brand-primary' : 'text-foreground'}`}>
+                          <Icon className={`w-5 h-5 flex-shrink-0 mr-3 ${isActive ? 'text-brand-primary' : 'text-muted-foreground'}`} />
+                          <div className="flex-1 min-w-0 text-left">
+                            <p className={`font-medium text-sm leading-tight ${isActive ? 'text-brand-primary' : 'text-foreground'}`}>
                               {item.title}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-muted-foreground leading-tight mt-0.5 line-clamp-2">
                               {item.description}
                             </p>
                           </div>
