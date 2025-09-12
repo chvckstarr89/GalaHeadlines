@@ -52,7 +52,7 @@ const FloatingDockWithClick = ({
 }) => {
   return (
     <div 
-      className="mx-auto flex h-16 items-end gap-4 rounded-2xl bg-gray-50/90 backdrop-blur-sm px-4 pb-3 dark:bg-neutral-900/90 shadow-lg"
+      className="mx-auto flex h-16 items-end gap-4 px-4 pb-3"
       onMouseMove={(e) => {
         // Handle mouse movement for magnification effect
         const dock = e.currentTarget;
