@@ -1,13 +1,663 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
+import {
+  insertHeadlineSchema,
+  insertGalleryCollectionSchema,
+  insertSalesMetricSchema,
+  insertReviewSchema,
+  insertMediaAssetSchema,
+} from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Setup authentication
+  await setupAuth(app);
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // HEADLINES ROUTES
+  // GET /api/headlines - Public route to fetch headlines
+  app.get('/api/headlines', async (req, res) => {
+    try {
+      const {
+        department,
+        featured,
+        limit = 50,
+        offset = 0,
+        userId
+      } = req.query;
+
+      const options: any = {
+        visible: true, // Only show visible headlines to public
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      if (department) options.department = department;
+      if (featured !== undefined) options.featured = featured === 'true';
+      if (userId) options.userId = userId as string;
+
+      const headlines = await storage.getHeadlines(options);
+      res.json(headlines);
+    } catch (error) {
+      console.error("Error fetching headlines:", error);
+      res.status(500).json({ message: "Failed to fetch headlines" });
+    }
+  });
+
+  // GET /api/headlines/:id - Public route to fetch single headline
+  app.get('/api/headlines/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const headline = await storage.getHeadline(id);
+      
+      if (!headline) {
+        return res.status(404).json({ message: "Headline not found" });
+      }
+      
+      if (!headline.visible) {
+        return res.status(404).json({ message: "Headline not found" });
+      }
+
+      res.json(headline);
+    } catch (error) {
+      console.error("Error fetching headline:", error);
+      res.status(500).json({ message: "Failed to fetch headline" });
+    }
+  });
+
+  // POST /api/headlines - Admin only route to create headline
+  app.post('/api/headlines', isAdmin, async (req, res) => {
+    try {
+      const result = insertHeadlineSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const { mediaIds, ...headlineData } = req.body;
+      const headline = await storage.createHeadline(result.data, mediaIds);
+      res.status(201).json(headline);
+    } catch (error) {
+      console.error("Error creating headline:", error);
+      res.status(500).json({ message: "Failed to create headline" });
+    }
+  });
+
+  // PATCH /api/headlines/:id - Admin only route to update headline
+  app.patch('/api/headlines/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const headline = await storage.updateHeadline(id, updates);
+      if (!headline) {
+        return res.status(404).json({ message: "Headline not found" });
+      }
+
+      res.json(headline);
+    } catch (error) {
+      console.error("Error updating headline:", error);
+      res.status(500).json({ message: "Failed to update headline" });
+    }
+  });
+
+  // DELETE /api/headlines/:id - Admin only route to delete headline
+  app.delete('/api/headlines/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteHeadline(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Headline not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting headline:", error);
+      res.status(500).json({ message: "Failed to delete headline" });
+    }
+  });
+
+  // LIKE ROUTES
+  app.post('/api/headlines/:id/like', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      const success = await storage.likeHeadline(userId, id);
+      if (!success) {
+        return res.status(400).json({ message: "Failed to like headline" });
+      }
+
+      res.json({ message: "Headline liked successfully" });
+    } catch (error) {
+      console.error("Error liking headline:", error);
+      res.status(500).json({ message: "Failed to like headline" });
+    }
+  });
+
+  app.delete('/api/headlines/:id/like', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      const success = await storage.unlikeHeadline(userId, id);
+      if (!success) {
+        return res.status(400).json({ message: "Failed to unlike headline" });
+      }
+
+      res.json({ message: "Headline unliked successfully" });
+    } catch (error) {
+      console.error("Error unliking headline:", error);
+      res.status(500).json({ message: "Failed to unlike headline" });
+    }
+  });
+
+  // GALLERY ROUTES
+  // GET /api/gallery - Public route to fetch gallery collections
+  app.get('/api/gallery', async (req, res) => {
+    try {
+      const {
+        featured,
+        limit = 50,
+        offset = 0
+      } = req.query;
+
+      const options: any = {
+        visible: true, // Only show visible galleries to public
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      if (featured !== undefined) options.featured = featured === 'true';
+
+      const galleries = await storage.getGalleryCollections(options);
+      res.json(galleries);
+    } catch (error) {
+      console.error("Error fetching galleries:", error);
+      res.status(500).json({ message: "Failed to fetch galleries" });
+    }
+  });
+
+  // GET /api/gallery/:id - Public route to fetch single gallery
+  app.get('/api/gallery/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const gallery = await storage.getGalleryCollection(id);
+      
+      if (!gallery) {
+        return res.status(404).json({ message: "Gallery not found" });
+      }
+      
+      if (!gallery.visible) {
+        return res.status(404).json({ message: "Gallery not found" });
+      }
+
+      res.json(gallery);
+    } catch (error) {
+      console.error("Error fetching gallery:", error);
+      res.status(500).json({ message: "Failed to fetch gallery" });
+    }
+  });
+
+  // POST /api/gallery - Admin only route to create gallery
+  app.post('/api/gallery', isAdmin, async (req, res) => {
+    try {
+      const result = insertGalleryCollectionSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const { mediaIds, ...galleryData } = req.body;
+      const gallery = await storage.createGalleryCollection(result.data, mediaIds);
+      res.status(201).json(gallery);
+    } catch (error) {
+      console.error("Error creating gallery:", error);
+      res.status(500).json({ message: "Failed to create gallery" });
+    }
+  });
+
+  // PATCH /api/gallery/:id - Admin only route to update gallery
+  app.patch('/api/gallery/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const gallery = await storage.updateGalleryCollection(id, updates);
+      if (!gallery) {
+        return res.status(404).json({ message: "Gallery not found" });
+      }
+
+      res.json(gallery);
+    } catch (error) {
+      console.error("Error updating gallery:", error);
+      res.status(500).json({ message: "Failed to update gallery" });
+    }
+  });
+
+  // DELETE /api/gallery/:id - Admin only route to delete gallery
+  app.delete('/api/gallery/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteGalleryCollection(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Gallery not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting gallery:", error);
+      res.status(500).json({ message: "Failed to delete gallery" });
+    }
+  });
+
+  // METRICS ROUTES
+  // GET /api/metrics - Public route to fetch sales metrics
+  app.get('/api/metrics', async (req, res) => {
+    try {
+      const {
+        category,
+        period,
+        limit = 50,
+        offset = 0
+      } = req.query;
+
+      const options: any = {
+        visible: true, // Only show visible metrics to public
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      if (category) options.category = category;
+      if (period) options.period = period;
+
+      const metrics = await storage.getSalesMetrics(options);
+      res.json(metrics);
+    } catch (error) {
+      console.error("Error fetching metrics:", error);
+      res.status(500).json({ message: "Failed to fetch metrics" });
+    }
+  });
+
+  // GET /api/metrics/:id - Public route to fetch single metric
+  app.get('/api/metrics/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const metric = await storage.getSalesMetric(id);
+      
+      if (!metric) {
+        return res.status(404).json({ message: "Metric not found" });
+      }
+      
+      if (!metric.visible) {
+        return res.status(404).json({ message: "Metric not found" });
+      }
+
+      res.json(metric);
+    } catch (error) {
+      console.error("Error fetching metric:", error);
+      res.status(500).json({ message: "Failed to fetch metric" });
+    }
+  });
+
+  // POST /api/metrics - Admin only route to create metric
+  app.post('/api/metrics', isAdmin, async (req, res) => {
+    try {
+      const result = insertSalesMetricSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const metric = await storage.createSalesMetric(result.data);
+      res.status(201).json(metric);
+    } catch (error) {
+      console.error("Error creating metric:", error);
+      res.status(500).json({ message: "Failed to create metric" });
+    }
+  });
+
+  // PATCH /api/metrics/:id - Admin only route to update metric
+  app.patch('/api/metrics/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const metric = await storage.updateSalesMetric(id, updates);
+      if (!metric) {
+        return res.status(404).json({ message: "Metric not found" });
+      }
+
+      res.json(metric);
+    } catch (error) {
+      console.error("Error updating metric:", error);
+      res.status(500).json({ message: "Failed to update metric" });
+    }
+  });
+
+  // DELETE /api/metrics/:id - Admin only route to delete metric
+  app.delete('/api/metrics/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteSalesMetric(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Metric not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting metric:", error);
+      res.status(500).json({ message: "Failed to delete metric" });
+    }
+  });
+
+  // REVIEWS ROUTES
+  // GET /api/reviews - Public route to fetch reviews
+  app.get('/api/reviews', async (req, res) => {
+    try {
+      const {
+        featured,
+        artistDivision,
+        rating,
+        limit = 50,
+        offset = 0
+      } = req.query;
+
+      const options: any = {
+        visible: true, // Only show visible reviews to public
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      if (featured !== undefined) options.featured = featured === 'true';
+      if (artistDivision) options.artistDivision = artistDivision;
+      if (rating) options.rating = parseInt(rating as string);
+
+      const reviews = await storage.getReviews(options);
+      res.json(reviews);
+    } catch (error) {
+      console.error("Error fetching reviews:", error);
+      res.status(500).json({ message: "Failed to fetch reviews" });
+    }
+  });
+
+  // GET /api/reviews/:id - Public route to fetch single review
+  app.get('/api/reviews/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const review = await storage.getReview(id);
+      
+      if (!review) {
+        return res.status(404).json({ message: "Review not found" });
+      }
+      
+      if (!review.visible) {
+        return res.status(404).json({ message: "Review not found" });
+      }
+
+      res.json(review);
+    } catch (error) {
+      console.error("Error fetching review:", error);
+      res.status(500).json({ message: "Failed to fetch review" });
+    }
+  });
+
+  // POST /api/reviews - Admin only route to create review
+  app.post('/api/reviews', isAdmin, async (req, res) => {
+    try {
+      const result = insertReviewSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const review = await storage.createReview(result.data);
+      res.status(201).json(review);
+    } catch (error) {
+      console.error("Error creating review:", error);
+      res.status(500).json({ message: "Failed to create review" });
+    }
+  });
+
+  // PATCH /api/reviews/:id - Admin only route to update review
+  app.patch('/api/reviews/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const review = await storage.updateReview(id, updates);
+      if (!review) {
+        return res.status(404).json({ message: "Review not found" });
+      }
+
+      res.json(review);
+    } catch (error) {
+      console.error("Error updating review:", error);
+      res.status(500).json({ message: "Failed to update review" });
+    }
+  });
+
+  // DELETE /api/reviews/:id - Admin only route to delete review
+  app.delete('/api/reviews/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteReview(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Review not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting review:", error);
+      res.status(500).json({ message: "Failed to delete review" });
+    }
+  });
+
+  // MEDIA ROUTES
+  // GET /api/media - Public route to fetch media assets
+  app.get('/api/media', async (req, res) => {
+    try {
+      const {
+        type,
+        limit = 50,
+        offset = 0
+      } = req.query;
+
+      const options: any = {
+        visible: true, // Only show visible media to public
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      if (type && (type === 'image' || type === 'video')) {
+        options.type = type;
+      }
+
+      const media = await storage.getMediaAssets(options);
+      res.json(media);
+    } catch (error) {
+      console.error("Error fetching media:", error);
+      res.status(500).json({ message: "Failed to fetch media" });
+    }
+  });
+
+  // GET /api/media/:id - Public route to fetch single media asset
+  app.get('/api/media/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const media = await storage.getMediaAsset(id);
+      
+      if (!media) {
+        return res.status(404).json({ message: "Media not found" });
+      }
+      
+      if (!media.visible) {
+        return res.status(404).json({ message: "Media not found" });
+      }
+
+      res.json(media);
+    } catch (error) {
+      console.error("Error fetching media:", error);
+      res.status(500).json({ message: "Failed to fetch media" });
+    }
+  });
+
+  // POST /api/media - Admin only route to create media asset
+  app.post('/api/media', isAdmin, async (req, res) => {
+    try {
+      const result = insertMediaAssetSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const media = await storage.createMediaAsset(result.data);
+      res.status(201).json(media);
+    } catch (error) {
+      console.error("Error creating media:", error);
+      res.status(500).json({ message: "Failed to create media" });
+    }
+  });
+
+  // PATCH /api/media/:id - Admin only route to update media asset
+  app.patch('/api/media/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      const media = await storage.updateMediaAsset(id, updates);
+      if (!media) {
+        return res.status(404).json({ message: "Media not found" });
+      }
+
+      res.json(media);
+    } catch (error) {
+      console.error("Error updating media:", error);
+      res.status(500).json({ message: "Failed to update media" });
+    }
+  });
+
+  // DELETE /api/media/:id - Admin only route to delete media asset
+  app.delete('/api/media/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteMediaAsset(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Media not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting media:", error);
+      res.status(500).json({ message: "Failed to delete media" });
+    }
+  });
+
+  // MEDIA RELATIONSHIP ROUTES
+  // POST /api/headlines/:id/media - Admin only route to add media to headline
+  app.post('/api/headlines/:id/media', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { mediaId, orderIndex } = req.body;
+
+      if (!mediaId) {
+        return res.status(400).json({ message: "mediaId is required" });
+      }
+
+      const success = await storage.addMediaToHeadline(id, mediaId, orderIndex);
+      if (!success) {
+        return res.status(400).json({ message: "Failed to add media to headline" });
+      }
+
+      res.json({ message: "Media added to headline successfully" });
+    } catch (error) {
+      console.error("Error adding media to headline:", error);
+      res.status(500).json({ message: "Failed to add media to headline" });
+    }
+  });
+
+  // DELETE /api/headlines/:id/media/:mediaId - Admin only route to remove media from headline
+  app.delete('/api/headlines/:id/media/:mediaId', isAdmin, async (req, res) => {
+    try {
+      const { id, mediaId } = req.params;
+
+      const success = await storage.removeMediaFromHeadline(id, mediaId);
+      if (!success) {
+        return res.status(404).json({ message: "Media relationship not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing media from headline:", error);
+      res.status(500).json({ message: "Failed to remove media from headline" });
+    }
+  });
+
+  // POST /api/gallery/:id/media - Admin only route to add media to gallery
+  app.post('/api/gallery/:id/media', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { mediaId, orderIndex } = req.body;
+
+      if (!mediaId) {
+        return res.status(400).json({ message: "mediaId is required" });
+      }
+
+      const success = await storage.addMediaToGallery(id, mediaId, orderIndex);
+      if (!success) {
+        return res.status(400).json({ message: "Failed to add media to gallery" });
+      }
+
+      res.json({ message: "Media added to gallery successfully" });
+    } catch (error) {
+      console.error("Error adding media to gallery:", error);
+      res.status(500).json({ message: "Failed to add media to gallery" });
+    }
+  });
+
+  // DELETE /api/gallery/:id/media/:mediaId - Admin only route to remove media from gallery
+  app.delete('/api/gallery/:id/media/:mediaId', isAdmin, async (req, res) => {
+    try {
+      const { id, mediaId } = req.params;
+
+      const success = await storage.removeMediaFromGallery(id, mediaId);
+      if (!success) {
+        return res.status(404).json({ message: "Media relationship not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing media from gallery:", error);
+      res.status(500).json({ message: "Failed to remove media from gallery" });
+    }
+  });
 
   const httpServer = createServer(app);
 
