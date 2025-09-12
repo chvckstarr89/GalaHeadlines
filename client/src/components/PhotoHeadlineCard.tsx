@@ -69,9 +69,9 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
         </div>
         
         {/* Content Overlay */}
-        <CardContent className="absolute inset-0 p-6 flex flex-col justify-between text-white z-10">
+        <CardContent className="absolute inset-0 p-0 flex flex-col justify-between text-white z-10">
           {/* Top Section - Department & Featured */}
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between p-6 pb-0">
             <div className="flex items-center gap-2">
               <div 
                 className="w-2 h-2 rounded-full"
@@ -88,7 +88,7 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
           </div>
 
           {/* Bottom Section - Content & Engagement */}
-          <div>
+          <div className="p-6 pt-0">
             <div className="mb-6">
               <h3 className="text-3xl font-bold leading-tight mb-3 text-white drop-shadow-lg">
                 {headline.title}
