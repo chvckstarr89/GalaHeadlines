@@ -398,6 +398,16 @@ export default function BellagalaHeadlines() {
         }}
       />
 
+      {/* Comment Dialog */}
+      <CommentDialog
+        open={commentModalState.open}
+        onOpenChange={(open) => 
+          setCommentModalState(prev => ({ ...prev, open }))
+        }
+        headlineId={commentModalState.headlineId}
+        headlineTitle={commentModalState.headlineTitle}
+      />
+
       {/* Admin Modal */}
       <AdminModal
         isOpen={isAdminOpen}
