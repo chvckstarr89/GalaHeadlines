@@ -79,8 +79,8 @@ export default function MediaCarousel({
   const aspectRatio = currentItem.aspectRatio || 'landscape';
 
   return (
-    <div className={`relative overflow-hidden rounded-lg bg-black ${className}`}>
-      <div className={`relative ${aspectRatioClasses[aspectRatio]}`}>
+    <div className={`absolute inset-0 overflow-hidden ${className}`}>
+      <div className="relative w-full h-full">
         <AnimatePresence>
           <motion.div
             key={currentIndex}

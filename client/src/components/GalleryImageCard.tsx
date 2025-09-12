@@ -58,7 +58,7 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
         {hasMultipleImages ? (
           <MediaCarousel 
             media={image.media!}
-            className="absolute inset-0"
+            className=""
             autoPlay={true}
             showControls={false} // Hide controls for cleaner gallery look
           />
