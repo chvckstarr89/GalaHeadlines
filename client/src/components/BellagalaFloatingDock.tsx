@@ -89,7 +89,7 @@ const FloatingDockWithClick = ({
           <div className="h-5 w-5">{item.icon}</div>
           
           {/* Tooltip */}
-          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
             <div className="bg-gray-900 text-white text-xs rounded px-2 py-0.5 whitespace-nowrap">
               {item.title}
             </div>
