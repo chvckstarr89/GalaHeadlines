@@ -52,7 +52,7 @@ const FloatingDockWithClick = ({
 }) => {
   return (
     <div 
-      className="mx-auto flex h-16 items-end gap-4 px-4 pb-3"
+      className="mx-auto flex h-20 items-end gap-6 px-6 pb-4"
       onMouseMove={(e) => {
         // Handle mouse movement for magnification effect
         const dock = e.currentTarget;
@@ -65,9 +65,10 @@ const FloatingDockWithClick = ({
           const iconRect = (icon as HTMLElement).getBoundingClientRect();
           const iconCenterX = iconRect.left + iconRect.width / 2 - rect.left;
           const distance = Math.abs(mouseX - iconCenterX);
-          const maxDistance = 150;
-          const scale = Math.max(1, 1.5 - (distance / maxDistance) * 0.5);
+          const maxDistance = 180;
+          const scale = Math.max(1, 1.4 - (distance / maxDistance) * 0.4);
           (icon as HTMLElement).style.transform = `scale(${scale})`;
+          (icon as HTMLElement).style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
         });
       }}
       onMouseLeave={(e) => {
@@ -76,6 +77,7 @@ const FloatingDockWithClick = ({
         const icons = dock.querySelectorAll('.dock-icon');
         icons.forEach((icon) => {
           (icon as HTMLElement).style.transform = 'scale(1)';
+          (icon as HTMLElement).style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
         });
       }}
     >
@@ -83,13 +85,13 @@ const FloatingDockWithClick = ({
         <button
           key={item.title}
           onClick={item.onClick}
-          className="dock-icon relative flex h-10 w-10 items-center justify-center rounded-full bg-gray-200 dark:bg-neutral-800 transition-transform duration-200 ease-out hover:bg-gray-300 dark:hover:bg-neutral-700 group"
+          className="dock-icon relative flex h-12 w-12 items-center justify-center rounded-full bg-gray-200 dark:bg-neutral-800 transition-all duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-neutral-700 group"
           title={item.title}
         >
-          <div className="h-5 w-5">{item.icon}</div>
+          <div className="h-6 w-6">{item.icon}</div>
           
           {/* Tooltip */}
-          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+          <div className="absolute -bottom-9 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out pointer-events-none">
             <div className="bg-gray-900 text-white text-xs rounded px-2 py-0.5 whitespace-nowrap">
               {item.title}
             </div>
