@@ -98,7 +98,11 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
                 {headline.createdAt.toLocaleDateString('en-US', { 
                   month: 'short', 
                   day: 'numeric' 
-                })} • {headline.department.replace('-', ' ')}
+                })} • {headline.createdAt.toLocaleTimeString('en-US', { 
+                  hour: 'numeric', 
+                  minute: '2-digit',
+                  hour12: true 
+                })}
               </div>
 
               {/* Optional subtitle - single line */}
