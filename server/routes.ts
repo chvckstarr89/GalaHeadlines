@@ -121,14 +121,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/headlines/:id', isAdmin, async (req, res) => {
     try {
       const { id } = req.params;
-      const updates = req.body;
+      const { mediaIds, ...updates } = req.body;
 
+      // Update the headline data first
       const headline = await storage.updateHeadline(id, updates);
       if (!headline) {
         return res.status(404).json({ message: "Headline not found" });
       }
 
-      res.json(headline);
+      // If mediaIds are provided, update the media associations
+      if (mediaIds && Array.isArray(mediaIds)) {
+        // First, get existing media associations
+        const existingHeadline = await storage.getHeadline(id);
+        const existingMediaIds = existingHeadline?.media?.map(m => m.id) || [];
+        
+        // Remove old media associations that aren't in the new list
+        for (const existingMediaId of existingMediaIds) {
+          if (!mediaIds.includes(existingMediaId)) {
+            await storage.removeMediaFromHeadline(id, existingMediaId);
+          }
+        }
+        
+        // Add new media associations
+        for (let i = 0; i < mediaIds.length; i++) {
+          const mediaId = mediaIds[i];
+          if (!existingMediaIds.includes(mediaId)) {
+            await storage.addMediaToHeadline(id, mediaId, i);
+          }
+        }
+      }
+
+      // Return the updated headline with media
+      const updatedHeadline = await storage.getHeadline(id);
+      res.json(updatedHeadline);
     } catch (error) {
       console.error("Error updating headline:", error);
       res.status(500).json({ message: "Failed to update headline" });
