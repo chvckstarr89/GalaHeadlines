@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, MessageCircle, Sparkles } from 'lucide-react';
+import { Heart, MessageCircle, Sparkles, Camera, Video, Star, TrendingUp, Megaphone, Settings, Users, Building2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,10 +23,22 @@ const departmentColors = {
   company: '#8b5cf6'
 } as const;
 
+const departmentIcons = {
+  photography: Camera,
+  videography: Video,
+  'wow-factors': Star,
+  sales: TrendingUp,
+  marketing: Megaphone,
+  operations: Settings,
+  hr: Users,
+  company: Building2
+} as const;
+
 export default function CleanHeadlineCard({ headline, onLike, onComment, onClick }: CleanHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
+  const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const primaryMedia = headline.media && headline.media.length > 0 ? headline.media[0] : null;
 
   const handleLike = (e: React.MouseEvent) => {
@@ -46,8 +58,16 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
       onClick={() => onClick(headline)}
       data-testid={`card-headline-${headline.id}`}
     >
-      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden min-h-64">
-        <CardContent className="p-6">
+      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden min-h-64 relative">
+        {/* Background Watermark Icon */}
+        <div className="absolute bottom-4 right-4 pointer-events-none">
+          <DepartmentIcon 
+            className="w-24 h-24 opacity-5"
+            style={{ color: departmentColor }}
+          />
+        </div>
+        
+        <CardContent className="p-6 relative z-10">
           {/* Department indicator - Simple dot + label */}
           <div className="flex items-center gap-2 mb-4">
             <div 
