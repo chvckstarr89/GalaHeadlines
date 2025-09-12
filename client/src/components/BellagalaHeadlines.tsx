@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
-import VisualHeadlineCard, { type VisualHeadline } from './VisualHeadlineCard';
+import EnhancedVisualCard from './EnhancedVisualCard';
+import { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
 import SalesMetricCard, { type SalesMetric } from './SalesMetricCard';
 import ReviewCard, { type Review } from './ReviewCard';
@@ -302,8 +303,8 @@ export default function BellagalaHeadlines() {
     console.log('Opening comments for:', id);
   };
 
-  const handleCardClick = (id: string) => {
-    console.log('Opening detail view for:', id);
+  const handleCardClick = (headline: VisualHeadline) => {
+    console.log('Opening detail view for:', headline.id);
   };
 
   return (
@@ -400,7 +401,7 @@ export default function BellagalaHeadlines() {
                 key={headline.id}
                 columnSpan={headline.cardSize === 'large' || headline.cardSize === 'extra-large' ? 2 : 1}
               >
-                <VisualHeadlineCard
+                <EnhancedVisualCard
                   headline={headline}
                   onLike={handleLike}
                   onComment={handleComment}
