@@ -68,6 +68,18 @@ function useMasonryItem(rowUnit: number, gap: number) {
 export function MasonryItem({ children, columnSpan = 1, onResize }: MasonryItemProps) {
   const { ref, rowSpan, remeasure } = useMasonryItem(8, 16); // rowUnit=8px, reduced gap for Pinterest density
   
+  // Generate consistent random transform values for each item
+  const [scatterTransform] = useState(() => {
+    // Small random horizontal offset (-8px to +8px)
+    const translateX = (Math.random() - 0.5) * 16;
+    // Small random vertical offset (-4px to +4px) 
+    const translateY = (Math.random() - 0.5) * 8;
+    // Very subtle rotation (-1.5° to +1.5°)
+    const rotate = (Math.random() - 0.5) * 3;
+    
+    return `translate(${translateX}px, ${translateY}px) rotate(${rotate}deg)`;
+  });
+  
   useEffect(() => {
     if (onResize) {
       onResize();
@@ -87,6 +99,7 @@ export function MasonryItem({ children, columnSpan = 1, onResize }: MasonryItemP
         '--column-span': columnSpan,
         gridRowEnd: `span ${rowSpan}`,
         gridColumn: `span ${columnSpan}`,
+        transform: scatterTransform,
       } as React.CSSProperties}
       className="masonry-item"
       initial={{ opacity: 0, y: 20 }}
