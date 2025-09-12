@@ -790,7 +790,18 @@ export function useMixedInfiniteFeed(options?: {
       }
     }
 
-    return mixedContent;
+    // Final deduplication by type:id to ensure no duplicates
+    const seen = new Set<string>();
+    const uniqueContent = mixedContent.filter(item => {
+      const uniqueKey = `${item.type}:${item.item.id}`;
+      if (seen.has(uniqueKey)) {
+        return false;
+      }
+      seen.add(uniqueKey);
+      return true;
+    });
+
+    return uniqueContent;
   }, [allHeadlines, allGalleryImages, allReviews, allMetrics]);
 
   // Load more function that triggers all available next pages
