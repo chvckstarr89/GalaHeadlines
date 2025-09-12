@@ -66,8 +66,8 @@ function useMasonryItem(rowUnit: number, gap: number) {
   return { ref, rowSpan, remeasure };
 }
 
-export function MasonryItem({ children, columnSpan = 1, onResize }: MasonryItemProps) {
-  const { ref, rowSpan, remeasure } = useMasonryItem(6, 12); // Optimized rowUnit and gap for better packing
+export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, gap = 12 }: MasonryItemProps & { rowUnit?: number; gap?: number }) {
+  const { ref, rowSpan, remeasure } = useMasonryItem(rowUnit, gap);
   
   // Generate consistent random transform values for each item
   const [scatterTransform] = useState(() => {
@@ -103,13 +103,10 @@ export function MasonryItem({ children, columnSpan = 1, onResize }: MasonryItemP
         transform: scatterTransform,
       } as React.CSSProperties}
       className="masonry-item"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ 
-        duration: 0.6,
-        ease: [0.22, 1, 0.36, 1] // Custom easing for smooth reveal
-      }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.16, ease: 'easeOut' }}
+      layout
     >
       {childrenWithProps}
     </motion.div>

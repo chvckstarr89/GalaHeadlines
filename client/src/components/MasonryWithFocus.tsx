@@ -5,11 +5,15 @@ import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 interface FocusContextType {
   hoveredCard: string | null;
   setHoveredCard: (id: string | null) => void;
+  gap?: number;
+  rowUnit?: number;
 }
 
 const FocusContext = createContext<FocusContextType>({
   hoveredCard: null,
   setHoveredCard: () => {},
+  gap: 12,
+  rowUnit: 6,
 });
 
 interface MasonryWithFocusProps {
@@ -20,12 +24,12 @@ interface MasonryWithFocusProps {
   minColumnWidth?: number;
 }
 
-export function MasonryWithFocus({ children, ...props }: MasonryWithFocusProps) {
+export function MasonryWithFocus({ children, gap = 12, rowUnit = 6, ...props }: MasonryWithFocusProps) {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
 
   return (
-    <FocusContext.Provider value={{ hoveredCard, setHoveredCard }}>
-      <TrueMasonryGrid {...props}>
+    <FocusContext.Provider value={{ hoveredCard, setHoveredCard, gap, rowUnit }}>
+      <TrueMasonryGrid gap={gap} rowUnit={rowUnit} {...props}>
         {children}
       </TrueMasonryGrid>
     </FocusContext.Provider>
@@ -40,7 +44,7 @@ interface FocusableCardProps {
 }
 
 export function FocusableCard({ cardId, children, columnSpan, onResize }: FocusableCardProps) {
-  const { hoveredCard, setHoveredCard } = useContext(FocusContext);
+  const { hoveredCard, setHoveredCard, gap, rowUnit } = useContext(FocusContext);
   
   const isHovered = hoveredCard === cardId;
   const isSiblingHovered = hoveredCard !== null && hoveredCard !== cardId;
@@ -49,6 +53,8 @@ export function FocusableCard({ cardId, children, columnSpan, onResize }: Focusa
     <MasonryItem 
       columnSpan={columnSpan} 
       onResize={onResize}
+      gap={gap}
+      rowUnit={rowUnit}
     >
       <div
         onMouseEnter={() => setHoveredCard(cardId)}

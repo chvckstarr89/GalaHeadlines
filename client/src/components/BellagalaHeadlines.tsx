@@ -568,12 +568,8 @@ export default function BellagalaHeadlines() {
       <main className="max-w-7xl mx-auto px-4 py-8">
         
         {/* Content Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <MasonryWithFocus className="pb-20">
+        <div>
+          <MasonryWithFocus className="pb-8" gap={12} rowUnit={6}>
             {/* Mixed Content - Headlines and Gallery Images */}
             {filteredContent.mixedContent.map((content) => {
               if (content.type === 'gallery') {
@@ -626,19 +622,13 @@ export default function BellagalaHeadlines() {
 
               return (
                 <FocusableCard key={content.key} cardId={content.key}>
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: 0.05 }}
-                  >
-                    <CleanHeadlineCard
-                      headline={headline}
-                      onLike={handleLike}
-                      onComment={handleComment}
-                      onClick={handleCardClick}
-                      size={Math.random() < 0.3 ? 'compact' : 'normal'}
-                    />
-                  </motion.div>
+                  <CleanHeadlineCard
+                    headline={headline}
+                    onLike={handleLike}
+                    onComment={handleComment}
+                    onClick={handleCardClick}
+                    size={Math.random() < 0.3 ? 'compact' : 'normal'}
+                  />
                 </FocusableCard>
               );
             })}
@@ -657,7 +647,12 @@ export default function BellagalaHeadlines() {
               </FocusableCard>
             ))}
           </MasonryWithFocus>
-        </motion.div>
+          
+          {/* End of Results Indicator */}
+          <div className="text-center py-8 text-muted-foreground">
+            <p className="text-sm">• End of results •</p>
+          </div>
+        </div>
 
         {/* Empty State */}
         {filteredContent.headlines.length === 0 && filteredContent.metrics.length === 0 && filteredContent.reviews.length === 0 && (
