@@ -47,11 +47,11 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
 
   return (
     <div
-      className="cursor-pointer col-span-1 md:col-span-2"
+      className="cursor-pointer col-span-1 row-span-2"
       onClick={() => onClick(headline)}
       data-testid={`card-photo-${headline.id}`}
     >
-      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group h-96">
+      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group h-full min-h-96">
         {/* Full Photo Background */}
         <div 
           className="absolute inset-0 bg-cover bg-center"

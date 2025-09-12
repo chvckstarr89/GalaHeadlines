@@ -349,7 +349,7 @@ export default function BellagalaHeadlines() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-6 pb-20">
             {/* Headlines */}
             {filteredContent.headlines.map((headline, index) => {
               // Check if this headline has a Vimeo video
