@@ -39,6 +39,14 @@ function getVimeoId(url: string): string | null {
   return match ? match[1] : null;
 }
 
+// Card size mapping for video cards
+const cardSizeClasses = {
+  'compact': 'min-h-[280px]',
+  'normal': 'min-h-[350px]', 
+  'large': 'min-h-[450px]',
+  'extra-large': 'min-h-[550px]'
+};
+
 export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [showPlayer, setShowPlayer] = useState(false);
@@ -48,6 +56,9 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const videoMedia = headline.media?.find(m => m.type === 'video' && m.url.includes('vimeo'));
   const vimeoId = videoMedia ? getVimeoId(videoMedia.url) : null;
+  
+  // Get card size class based on cardSize prop
+  const cardSizeClass = cardSizeClasses[headline.cardSize || 'normal'];
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -84,33 +95,34 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
       onClick={handleCardClick}
       data-testid={`card-video-${headline.id}`}
     >
-      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${commentsExpanded ? 'h-auto' : 'aspect-video'}`}>
-        {showPlayer ? (
-          // Full Vimeo Player
-          <iframe
-            src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&title=0&byline=0&portrait=0`}
-            className="w-full h-full"
-            frameBorder="0"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowFullScreen
-            title={headline.title}
-          />
-        ) : (
-          // Video Thumbnail with Overlay
-          <>
-            {/* Vimeo Thumbnail Background */}
-            <div 
-              className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage: `url(https://vumbnail.com/${vimeoId}.jpg)`
-              }}
+      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${cardSizeClass} flex flex-col`}>
+        <div className="flex-1 relative aspect-video">
+          {showPlayer ? (
+            // Full Vimeo Player
+            <iframe
+              src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&title=0&byline=0&portrait=0`}
+              className="w-full h-full"
+              frameBorder="0"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowFullScreen
+              title={headline.title}
             />
-            
-            {/* Dark Overlay for Text Readability */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-            
-            {/* Content Overlay */}
-            <CardContent className="absolute inset-0 p-6 flex flex-col justify-between text-white z-10">
+          ) : (
+            // Video Thumbnail with Overlay
+            <>
+              {/* Vimeo Thumbnail Background */}
+              <div 
+                className="absolute inset-0 bg-cover bg-center"
+                style={{
+                  backgroundImage: `url(https://vumbnail.com/${vimeoId}.jpg)`
+                }}
+              />
+              
+              {/* Dark Overlay for Text Readability */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+              
+              {/* Content Overlay */}
+              <CardContent className="absolute inset-0 p-6 flex flex-col justify-between text-white z-10">
               {/* Center Play Button */}
               <div className="absolute inset-0 flex items-center justify-center">
                 <Button
@@ -179,10 +191,11 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
               </div>
             </CardContent>
           </>
-        )}
+          )}
+        </div>
         
         {/* Inline Comments Section */}
-        <div data-comments-section>
+        <div data-comments-section className="mt-auto">
           <InlineCommentSection
             headlineId={headline.id}
             isExpanded={commentsExpanded}
