@@ -27,8 +27,8 @@ function useMasonryItem(rowUnit: number, gap: number) {
     
     // Use scrollHeight to get intrinsic content size (not constrained by grid)
     const height = ref.current.scrollHeight;
-    // Fix calculation: account for gap between rows  
-    const span = Math.ceil((height + gap) / (rowUnit + gap));
+    // Correct calculation: gap is handled by CSS Grid, just divide height by rowUnit
+    const span = Math.ceil(height / rowUnit);
     setRowSpan(Math.max(1, span)); // Ensure minimum span of 1
   }, [rowUnit, gap]);
 
