@@ -106,15 +106,11 @@ export default function MediaCarousel({
                 loading="lazy"
                 initial={{ scale: 1.08 }}
                 animate={{ 
-                  scale: 1.12,
-                  x: [0, -8, 0],
-                  y: [0, -4, 0]
+                  scale: 1.15
                 }}
                 transition={{
-                  duration: 8,
-                  ease: "linear",
-                  repeat: Infinity,
-                  repeatType: "reverse"
+                  duration: 10,
+                  ease: "easeOut"
                 }}
               />
             ) : currentItem.url.includes('vimeo.com') ? (
