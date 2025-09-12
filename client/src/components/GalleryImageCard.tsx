@@ -94,45 +94,22 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
         
         {/* Content Overlay - Bottom */}
         <CardContent className="absolute inset-x-0 bottom-0 p-4 text-white z-30">
-          <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-            {/* Caption and Details - Constrained Column */}
-            <div className="min-w-0">
-              {image.caption && (
-                <p className="text-sm font-medium leading-5 mb-1 drop-shadow truncate">
-                  {image.caption}
-                </p>
-              )}
-              
-              <div className="flex items-center gap-2 text-xs text-white/80 min-w-0 whitespace-nowrap overflow-hidden">
-                {image.photographer && (
-                  <span className="shrink-0">by {image.photographer}</span>
-                )}
-                {image.location && (
-                  <>
-                    {image.photographer && <span className="shrink-0">•</span>}
-                    <span className="min-w-0 truncate">{image.location}</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Like Button - Fixed Column */}
-            <div className="shrink-0 justify-self-end">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLike}
-                className={`shrink-0 h-8 px-2 text-xs border-0 bg-white/20 hover:bg-white/30 transition-colors ${
-                  isLiked 
-                    ? 'text-red-400 hover:text-red-300' 
-                    : 'text-white hover:text-red-400'
-                }`}
-                data-testid={`button-like-gallery-${image.id}`}
-              >
-                <Heart className={`w-3 h-3 mr-1 ${isLiked ? 'fill-current' : ''}`} />
-                {likes}
-              </Button>
-            </div>
+          <div className="flex items-center justify-end">
+            {/* Like Button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLike}
+              className={`h-8 px-2 text-xs border-0 bg-white/20 hover:bg-white/30 transition-colors ${
+                isLiked 
+                  ? 'text-red-400 hover:text-red-300' 
+                  : 'text-white hover:text-red-400'
+              }`}
+              data-testid={`button-like-gallery-${image.id}`}
+            >
+              <Heart className={`w-3 h-3 mr-1 ${isLiked ? 'fill-current' : ''}`} />
+              {likes}
+            </Button>
           </div>
         </CardContent>
       </Card>
