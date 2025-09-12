@@ -9,6 +9,7 @@ interface VideoHeadlineCardProps {
   headline: VisualHeadline;
   onLike: (id: string) => void;
   onClick: (headline: VisualHeadline) => void;
+  isFullScreen?: boolean;
 }
 
 const departmentColors = {
@@ -40,7 +41,7 @@ function getVimeoId(url: string): string | null {
 }
 
 
-export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHeadlineCardProps) {
+export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScreen = false }: VideoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [showPlayer, setShowPlayer] = useState(false);
   
@@ -51,8 +52,8 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
   
   // Get card size class and column span based on cardSize prop using centralized layout system
   const cardSize: CardSize = headline.cardSize || 'medium';
-  const cardSizeClass = sizeToMinHeight(cardSize);
-  const columnSpanClass = sizeToColClass(cardSize);
+  const cardSizeClass = isFullScreen ? 'min-h-[60vh]' : sizeToMinHeight(cardSize);
+  const columnSpanClass = isFullScreen ? 'col-span-full' : sizeToColClass(cardSize);
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();

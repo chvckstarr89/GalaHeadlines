@@ -296,9 +296,20 @@ export default function BellagalaHeadlines() {
         {/* Content Grid */}
         {!isLoading && !error && (
           <div>
-          <MasonryWithFocus className="pb-8" gap={16} rowUnit={8}>
-            {/* Mixed Content - Headlines, Gallery Images, and Metrics */}
-            {filteredFeedItems.map((content) => {
+          {(() => {
+            // Detect single video scenario for full-screen display
+            const videoCount = activeFilter === 'videography' 
+              ? filteredFeedItems.filter(item => 
+                  item.type === 'headline' && 
+                  item.item.media?.some((m: any) => m.type === 'video' && m.url.includes('vimeo'))
+                ).length 
+              : 0;
+            const isSingleVideoMode = videoCount === 1;
+            
+            return (
+              <MasonryWithFocus className="pb-8" gap={16} rowUnit={8}>
+                {/* Mixed Content - Headlines, Gallery Images, and Metrics */}
+                {filteredFeedItems.map((content) => {
               // Handle gallery images
               if (content.type === 'gallery') {
                 // Gallery card rendering
@@ -345,10 +356,11 @@ export default function BellagalaHeadlines() {
                     <VideoHeadlineCard
                       headline={{
                         ...headline,
-                        cardSize: getPopularitySize(headline.likes)
+                        cardSize: isSingleVideoMode ? 'extra-large' : getPopularitySize(headline.likes)
                       }}
                       onLike={handleLike}
                       onClick={handleCardClick}
+                      isFullScreen={isSingleVideoMode}
                     />
                   </FocusableCard>
                 );
@@ -383,7 +395,9 @@ export default function BellagalaHeadlines() {
                 </FocusableCard>
               );
             })}
-          </MasonryWithFocus>
+            </MasonryWithFocus>
+          );
+        })()}
           
           {/* Infinite Scroll Sentinel */}
           <div ref={sentinelRef} className="h-10" />
