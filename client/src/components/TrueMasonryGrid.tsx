@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, LayoutGroup } from 'framer-motion';
 
 interface TrueMasonryGridProps {
   children: React.ReactNode;
@@ -21,6 +21,7 @@ function useMasonryItem(rowUnit: number, gap: number) {
   const [rowSpan, setRowSpan] = useState(1);
   const resizeObserverRef = useRef<ResizeObserver>();
   const imageListenersRef = useRef<Array<() => void>>([]);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout>();
 
   const measureAndSetRowSpan = useCallback(() => {
     if (!ref.current) return;
@@ -32,6 +33,16 @@ function useMasonryItem(rowUnit: number, gap: number) {
     setRowSpan(Math.max(1, span)); // Ensure minimum span of 1
   }, [rowUnit, gap]);
 
+  // Debounced version of measureAndSetRowSpan
+  const debouncedMeasureAndSetRowSpan = useCallback(() => {
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+    debounceTimeoutRef.current = setTimeout(() => {
+      measureAndSetRowSpan();
+    }, 50);
+  }, [measureAndSetRowSpan]);
+
   // Use layoutEffect for initial measurement before first paint
   useLayoutEffect(() => {
     if (!ref.current) return;
@@ -39,9 +50,9 @@ function useMasonryItem(rowUnit: number, gap: number) {
     // Initial measurement
     measureAndSetRowSpan();
 
-    // Set up ResizeObserver
+    // Set up ResizeObserver with debouncing for smoother performance
     resizeObserverRef.current = new ResizeObserver(() => {
-      measureAndSetRowSpan();
+      debouncedMeasureAndSetRowSpan();
     });
 
     resizeObserverRef.current.observe(ref.current);
@@ -58,8 +69,8 @@ function useMasonryItem(rowUnit: number, gap: number) {
     
     imageListenersRef.current = cleanupFunctions;
 
-    // Also measure on window resize
-    const handleResize = () => measureAndSetRowSpan();
+    // Also measure on window resize with debouncing
+    const handleResize = () => debouncedMeasureAndSetRowSpan();
     window.addEventListener('resize', handleResize);
 
     return () => {
@@ -68,10 +79,15 @@ function useMasonryItem(rowUnit: number, gap: number) {
       }
       window.removeEventListener('resize', handleResize);
       
+      // Clean up debounce timeout
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
+      
       // Clean up image listeners
       imageListenersRef.current.forEach(cleanup => cleanup());
     };
-  }, [measureAndSetRowSpan]);
+  }, [measureAndSetRowSpan, debouncedMeasureAndSetRowSpan]);
 
   // Provide a way for parent to trigger remeasurement
   const remeasure = useCallback(() => {
@@ -121,10 +137,11 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
         // transform: scatterTransform, // Temporarily disabled to fix layout issues
       } as React.CSSProperties}
       className="masonry-item"
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.16, ease: 'easeOut' }}
-      layout
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15, ease: 'easeOut' }}
+      layout="position"
     >
       {childrenWithProps}
     </motion.div>
@@ -149,11 +166,13 @@ export default function TrueMasonryGrid({
         gridTemplateColumns: `repeat(auto-fill, minmax(${minColumnWidth}px, 1fr))`,
         gap: `${gap}px`,
         gridAutoRows: `${rowUnit}px`,
-        gridAutoFlow: 'row dense', // This is key for true masonry packing
+        gridAutoFlow: 'row', // Prevent unpredictable reordering that conflicts with FLIP animations
         overflow: 'visible', // Ensure no clipping of grid items
       }}
     >
-      {children}
+      <LayoutGroup>
+        {children}
+      </LayoutGroup>
     </div>
   );
 }
