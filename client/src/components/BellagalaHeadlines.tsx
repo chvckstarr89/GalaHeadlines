@@ -555,21 +555,15 @@ export default function BellagalaHeadlines() {
         </div>
       </header>
 
-      {/* Filter Bar */}
-      <FilterBar
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onMenuToggle={() => setIsAdminOpen(!isAdminOpen)}
-        isMenuOpen={isAdminOpen}
-      />
-
       {/* Floating Navigation Dock */}
-      <BellagalaFloatingDock 
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-      />
+      <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/40 p-4">
+        <div className="max-w-7xl mx-auto flex justify-center">
+          <BellagalaFloatingDock 
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+          />
+        </div>
+      </div>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">

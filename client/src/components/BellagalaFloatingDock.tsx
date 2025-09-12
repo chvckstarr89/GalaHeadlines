@@ -40,9 +40,7 @@ export default function BellagalaFloatingDock({ activeFilter, onFilterChange }: 
   });
 
   return (
-    <div className="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50">
-      <FloatingDockWithClick items={dockItems} />
-    </div>
+    <FloatingDockWithClick items={dockItems} />
   );
 }
 
@@ -54,7 +52,7 @@ const FloatingDockWithClick = ({
 }) => {
   return (
     <div 
-      className="mx-auto hidden h-16 items-end gap-4 rounded-2xl bg-gray-50/90 backdrop-blur-sm px-4 pb-3 md:flex dark:bg-neutral-900/90 shadow-lg"
+      className="mx-auto flex h-16 items-end gap-4 rounded-2xl bg-gray-50/90 backdrop-blur-sm px-4 pb-3 dark:bg-neutral-900/90 shadow-lg"
       onMouseMove={(e) => {
         // Handle mouse movement for magnification effect
         const dock = e.currentTarget;
