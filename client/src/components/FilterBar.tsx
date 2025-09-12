@@ -64,9 +64,9 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                 >
                   {/* Icon - fades out on hover */}
                   {isMenuOpen ? (
-                    <X className="w-8 h-8 absolute left-6 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-4" />
+                    <X className="w-14 h-14 absolute left-5 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-3" />
                   ) : (
-                    <Menu className="w-8 h-8 absolute left-6 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-4" />
+                    <Menu className="w-14 h-14 absolute left-5 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-3" />
                   )}
                   
                   {/* Text - appears on hover */}
@@ -124,7 +124,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       data-testid={`filter-${dept.id}`}
                     >
                       {/* Icon - slides to left on hover */}
-                      <Icon className="w-8 h-8 absolute left-6 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-4" />
+                      <Icon className="w-14 h-14 absolute left-5 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-3" />
                       
                       {/* Text - appears on hover */}
                       <span className="absolute inset-0 flex items-center justify-center text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-300 delay-150">
