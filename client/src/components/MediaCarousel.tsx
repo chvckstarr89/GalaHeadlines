@@ -171,20 +171,23 @@ export default function MediaCarousel({
           </div>
         )}
 
-        {/* Dots Indicator */}
+        {/* Modern Expanding Progress Indicator */}
         {hasMultipleItems && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1 z-10">
             {media.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goToIndex(index)}
-                className={`w-2 h-2 rounded-full transition-all duration-200 ${
-                  index === currentIndex 
-                    ? 'bg-white scale-125' 
-                    : 'bg-white/50 hover:bg-white/80'
-                }`}
+                className="relative h-1 bg-white/30 rounded-full transition-all duration-300 hover:bg-white/50"
+                style={{
+                  width: index === currentIndex ? '24px' : '8px',
+                }}
                 aria-label={`Go to media ${index + 1}`}
-              />
+              >
+                {index === currentIndex && (
+                  <div className="absolute inset-0 bg-white rounded-full transition-all duration-300" />
+                )}
+              </button>
             ))}
           </div>
         )}
