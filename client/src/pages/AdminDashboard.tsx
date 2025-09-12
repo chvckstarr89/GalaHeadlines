@@ -28,6 +28,7 @@ import GalleryTab from '../components/admin/GalleryTab';
 import ReviewsTab from '../components/admin/ReviewsTab';
 import MetricsTab from '../components/admin/MetricsTab';
 import MediaTab from '../components/admin/MediaTab';
+import AdminToggleButton from '../components/AdminToggleButton';
 
 interface User {
   id: string;
@@ -318,6 +319,9 @@ const AdminDashboard = () => {
           </main>
         </div>
       </div>
+      
+      {/* Admin Toggle Button */}
+      <AdminToggleButton />
     </SidebarProvider>
   );
 };

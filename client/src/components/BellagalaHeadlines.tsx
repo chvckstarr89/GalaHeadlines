@@ -17,6 +17,7 @@ import FloatingActionButton from './FloatingActionButton';
 import AdminModal from './AdminModal';
 import UploadDialog from './UploadDialog';
 import HeadlineDetailModal from './HeadlineDetailModal';
+import AdminToggleButton from './AdminToggleButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
@@ -406,6 +407,9 @@ export default function BellagalaHeadlines() {
         variant="create"
         data-testid="fab-upload"
       />
+      
+      {/* Admin Toggle Button */}
+      <AdminToggleButton />
 
       {/* Upload Dialog */}
       <UploadDialog
