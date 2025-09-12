@@ -57,8 +57,6 @@ import {
   Edit,
   Trash2,
   Search,
-  Eye,
-  EyeOff,
   Calendar,
   User,
   MapPin,
@@ -728,12 +726,6 @@ const ReviewsTab = () => {
                                 Featured
                               </Badge>
                             )}
-                            {!review.visible && (
-                              <Badge variant="outline" className="text-muted-foreground">
-                                <EyeOff className="w-3 h-3 mr-1" />
-                                Hidden
-                              </Badge>
-                            )}
                           </div>
                           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-2">
                             <span className="flex items-center gap-1 font-medium">
@@ -765,19 +757,14 @@ const ReviewsTab = () => {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleToggleVisibility(review)}
-                            disabled={toggleVisibilityMutation.isPending}
-                            data-testid={`button-toggle-visibility-${review.id}`}
-                          >
-                            {review.visible ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={review.visible}
+                              onCheckedChange={(checked) => toggleVisibilityMutation.mutate({ id: review.id, visible: checked })}
+                              disabled={toggleVisibilityMutation.isPending}
+                              data-testid={`switch-visibility-${review.id}`}
+                            />
+                          </div>
                           <Button
                             variant="ghost"
                             size="sm"

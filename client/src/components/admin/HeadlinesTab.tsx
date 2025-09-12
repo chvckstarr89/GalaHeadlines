@@ -59,8 +59,6 @@ import {
   Trash2,
   Search,
   Filter,
-  Eye,
-  EyeOff,
   Star,
   Calendar,
   Heart,
@@ -724,7 +722,7 @@ const HeadlinesTab = () => {
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <Card>
+                  <Card className={`${!headline.visible ? 'opacity-60' : ''}`}>
                     <CardHeader>
                       <div className="flex justify-between items-start gap-4">
                         <div className="flex-1 min-w-0">
@@ -732,9 +730,6 @@ const HeadlinesTab = () => {
                             <CardTitle className="text-lg truncate">{headline.title}</CardTitle>
                             {headline.featured && (
                               <Star className="w-4 h-4 text-yellow-500 flex-shrink-0" />
-                            )}
-                            {!headline.visible && (
-                              <EyeOff className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                             )}
                           </div>
                           {headline.subtitle && (
@@ -764,23 +759,14 @@ const HeadlinesTab = () => {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleToggleVisibility(headline)}
-                            disabled={toggleVisibilityMutation.isPending}
-                            className={`${headline.visible 
-                              ? 'text-black hover:text-gray-700 bg-white hover:bg-gray-50' 
-                              : 'text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200'
-                            }`}
-                            data-testid={`button-toggle-visibility-${headline.id}`}
-                          >
-                            {headline.visible ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={headline.visible}
+                              onCheckedChange={(checked) => handleToggleVisibility({...headline, visible: checked})}
+                              disabled={toggleVisibilityMutation.isPending}
+                              data-testid={`switch-visibility-${headline.id}`}
+                            />
+                          </div>
                           <Button
                             variant="ghost"
                             size="sm"

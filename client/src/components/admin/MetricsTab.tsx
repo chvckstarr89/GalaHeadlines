@@ -58,8 +58,6 @@ import {
   Edit,
   Trash2,
   Search,
-  Eye,
-  EyeOff,
   Calendar,
   TrendingUp,
   TrendingDown,
@@ -755,28 +753,20 @@ const MetricsTab = () => {
                             <div className="flex items-center gap-2 mb-1">
                               <CategoryIcon className="w-5 h-5 text-muted-foreground" />
                               <CardTitle className="text-lg truncate">{metric.title}</CardTitle>
-                              {!metric.visible && (
-                                <EyeOff className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                              )}
                             </div>
                             <Badge className={getCategoryColor(metric.category)}>
                               {categoryOptions.find(c => c.value === metric.category)?.label}
                             </Badge>
                           </div>
                           <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleToggleVisibility(metric)}
-                              disabled={toggleVisibilityMutation.isPending}
-                              data-testid={`button-toggle-visibility-${metric.id}`}
-                            >
-                              {metric.visible ? (
-                                <Eye className="w-4 h-4" />
-                              ) : (
-                                <EyeOff className="w-4 h-4" />
-                              )}
-                            </Button>
+                            <div className="flex items-center gap-2">
+                              <Switch
+                                checked={metric.visible}
+                                onCheckedChange={(checked) => toggleVisibilityMutation.mutate({ id: metric.id, visible: checked })}
+                                disabled={toggleVisibilityMutation.isPending}
+                                data-testid={`switch-visibility-${metric.id}`}
+                              />
+                            </div>
                             <Button
                               variant="ghost"
                               size="sm"

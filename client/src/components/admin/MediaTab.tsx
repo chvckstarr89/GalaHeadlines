@@ -58,8 +58,6 @@ import {
   Edit,
   Trash2,
   Search,
-  Eye,
-  EyeOff,
   Calendar,
   Download,
   ExternalLink,
@@ -785,28 +783,15 @@ const MediaTab = () => {
                           {media.type}
                         </Badge>
                       </div>
-                      {!media.visible && (
-                        <div className="absolute top-2 right-2">
-                          <Badge variant="outline" className="bg-white/90">
-                            <EyeOff className="w-3 h-3 mr-1" />
-                            Hidden
-                          </Badge>
-                        </div>
-                      )}
                       <div className="absolute bottom-2 right-2 flex gap-1">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => handleToggleVisibility(media)}
-                          disabled={toggleVisibilityMutation.isPending}
-                          data-testid={`button-toggle-visibility-${media.id}`}
-                        >
-                          {media.visible ? (
-                            <Eye className="w-3 h-3" />
-                          ) : (
-                            <EyeOff className="w-3 h-3" />
-                          )}
-                        </Button>
+                        <div className="bg-white/90 rounded p-1">
+                          <Switch
+                            checked={media.visible}
+                            onCheckedChange={(checked) => toggleVisibilityMutation.mutate({ id: media.id, visible: checked })}
+                            disabled={toggleVisibilityMutation.isPending}
+                            data-testid={`switch-visibility-${media.id}`}
+                          />
+                        </div>
                         <Button
                           variant="secondary"
                           size="sm"
@@ -873,12 +858,6 @@ const MediaTab = () => {
                             <Badge variant={media.type === 'video' ? 'default' : 'secondary'}>
                               {media.type}
                             </Badge>
-                            {!media.visible && (
-                              <Badge variant="outline">
-                                <EyeOff className="w-3 h-3 mr-1" />
-                                Hidden
-                              </Badge>
-                            )}
                           </div>
                           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                             <span>{media.aspectRatio || 'unknown'} aspect</span>
@@ -904,19 +883,14 @@ const MediaTab = () => {
                           >
                             <ExternalLink className="w-4 h-4" />
                           </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleToggleVisibility(media)}
-                            disabled={toggleVisibilityMutation.isPending}
-                            data-testid={`button-toggle-visibility-${media.id}`}
-                          >
-                            {media.visible ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={media.visible}
+                              onCheckedChange={(checked) => toggleVisibilityMutation.mutate({ id: media.id, visible: checked })}
+                              disabled={toggleVisibilityMutation.isPending}
+                              data-testid={`switch-visibility-${media.id}`}
+                            />
+                          </div>
                           <Button
                             variant="ghost"
                             size="sm"

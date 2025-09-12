@@ -58,8 +58,6 @@ import {
   Edit,
   Trash2,
   Search,
-  Eye,
-  EyeOff,
   Star,
   Calendar,
   Image,
@@ -648,9 +646,6 @@ const GalleryTab = () => {
                             {gallery.featured && (
                               <Star className="w-4 h-4 text-yellow-500 flex-shrink-0" />
                             )}
-                            {!gallery.visible && (
-                              <EyeOff className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                            )}
                           </div>
                           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             {gallery.eventType && (
@@ -673,19 +668,14 @@ const GalleryTab = () => {
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleToggleVisibility(gallery)}
-                            disabled={toggleVisibilityMutation.isPending}
-                            data-testid={`button-toggle-visibility-${gallery.id}`}
-                          >
-                            {gallery.visible ? (
-                              <Eye className="w-4 h-4" />
-                            ) : (
-                              <EyeOff className="w-4 h-4" />
-                            )}
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={gallery.visible}
+                              onCheckedChange={(checked) => toggleVisibilityMutation.mutate({ id: gallery.id, visible: checked })}
+                              disabled={toggleVisibilityMutation.isPending}
+                              data-testid={`switch-visibility-${gallery.id}`}
+                            />
+                          </div>
                           <Button
                             variant="ghost"
                             size="sm"
