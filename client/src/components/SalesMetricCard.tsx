@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { TrendingUp, TrendingDown, DollarSign, Users, Target } from 'lucide-react';
@@ -65,13 +64,8 @@ export default function SalesMetricCard({ metric }: SalesMetricCardProps) {
   const trendColor = metric.trend === 'up' ? 'text-green-600' : 'text-red-600';
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      whileHover={{ y: -4, transition: { duration: 0.2 } }}
-    >
-      <Card className="min-h-[300px] bg-card hover:bg-card/80 border-card-border shadow-md hover:shadow-lg transition-all duration-300">
+    <div>
+      <Card className="min-h-[300px] bg-card hover-elevate border-card-border shadow-md transition-all duration-300">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">
             <div className={`p-3 rounded-lg ${config.gradient} shadow-lg`}>
@@ -121,6 +115,6 @@ export default function SalesMetricCard({ metric }: SalesMetricCardProps) {
           )}
         </CardContent>
       </Card>
-    </motion.div>
+    </div>
   );
 }
