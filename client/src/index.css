@@ -314,16 +314,6 @@
   .masonry-item {
     /* Row and column spans are set via CSS custom properties */
     break-inside: avoid; /* Fallback for non-grid browsers */
-    
-    /* Enhanced card interactions */
-    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    
-    /* Hover effects */
-  }
-  
-  .masonry-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   }
 
   /* Responsive masonry breakpoints */
