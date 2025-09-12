@@ -23,16 +23,13 @@ import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
 import BellagalaFloatingDock from './BellagalaFloatingDock';
 import { 
-  useHeadlines, 
-  useGalleries, 
-  useSalesMetrics, 
-  useReviews, 
+  useMixedInfiniteFeed,
   useLikeHeadline, 
   useUnlikeHeadline,
   useUser,
   type GalleryImage 
 } from '@/hooks/useData';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 // Utility function to determine card size based on popularity (likes)
 const getPopularitySize = (likes: number): 'compact' | 'normal' | 'large' | 'extra-large' => {
@@ -51,38 +48,7 @@ const getCleanCardSize = (likes: number): 'compact' | 'normal' => {
 
 
 
-// Function to scatter gallery images throughout content
-function createMixedContent(headlines: VisualHeadline[], galleryImages: GalleryImage[]) {
-  const mixedContent: Array<{ type: 'headline' | 'gallery'; item: any; key: string }> = [];
-  
-  // Add all headlines
-  headlines.forEach(headline => {
-    mixedContent.push({
-      type: 'headline',
-      item: headline,
-      key: `headline-${headline.id}`
-    });
-  });
-  
-  // Scatter gallery images at calculated positions
-  const totalContent = headlines.length + galleryImages.length;
-  const positions = galleryImages.map((_, index) => 
-    Math.floor((totalContent / (galleryImages.length + 1)) * (index + 1))
-  );
-  
-  // Insert gallery images at calculated positions
-  positions.forEach((position, index) => {
-    if (galleryImages[index]) {
-      mixedContent.splice(position, 0, {
-        type: 'gallery',
-        item: galleryImages[index],
-        key: `gallery-${galleryImages[index].id}`
-      });
-    }
-  });
-  
-  return mixedContent;
-}
+// Remove unused createMixedContent function - now using useMixedInfiniteFeed hook
 
 export default function BellagalaHeadlines() {
   const [activeFilter, setActiveFilter] = useState('all');
@@ -92,14 +58,16 @@ export default function BellagalaHeadlines() {
   const [selectedHeadline, setSelectedHeadline] = useState<VisualHeadline | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
 
-  // React Query hooks for data fetching
+  // Mixed infinite feed hook
   const {
-    data: headlines = [],
-    isLoading: headlinesLoading,
-    error: headlinesError
-  } = useHeadlines({ 
+    feedItems,
+    loadMore,
+    hasMore,
+    isLoading,
+    isFetchingNext,
+    error,
+  } = useMixedInfiniteFeed({
     department: activeFilter === 'all' ? undefined : activeFilter,
-    limit: 50
   });
 
   // Fetch user data for authentication
@@ -121,57 +89,61 @@ export default function BellagalaHeadlines() {
     }
   }, [userLoading, user]);
 
-  const {
-    data: galleryImages = [],
-    isLoading: galleryLoading,
-    error: galleryError
-  } = useGalleries({ limit: 20 });
-
-  const {
-    data: salesMetrics = [],
-    isLoading: metricsLoading,
-    error: metricsError
-  } = useSalesMetrics({ limit: 10 });
-
-  const {
-    data: reviews = [],
-    isLoading: reviewsLoading,
-    error: reviewsError
-  } = useReviews({ limit: 15 });
-
   // Like/unlike mutations
   const likeMutation = useLikeHeadline();
   const unlikeMutation = useUnlikeHeadline();
 
-  // Loading states
-  const isLoading = headlinesLoading || galleryLoading || metricsLoading || reviewsLoading;
-  const hasError = headlinesError || galleryError || metricsError || reviewsError;
+  // Intersection Observer for infinite scroll
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  // Filter and search logic
-  const filteredContent = useMemo(() => {
-    const filteredHeadlines = headlines.filter(headline => {
-      const matchesFilter = activeFilter === 'all' || headline.department === activeFilter;
-      const matchesSearch = searchQuery === '' || 
-        headline.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        headline.content.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesFilter && matchesSearch;
+  // Setup intersection observer for infinite scroll
+  useEffect(() => {
+    if (!sentinelRef.current || !hasMore || isFetchingNext || isLoading) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          loadMore();
+        }
+      },
+      { threshold: 0.1, rootMargin: '100px' }
+    );
+
+    observer.observe(sentinelRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, isFetchingNext, isLoading, loadMore]);
+
+  // Filter and search logic for infinite feed
+  const filteredFeedItems = useMemo(() => {
+    if (!feedItems) return [];
+
+    return feedItems.filter(feedItem => {
+      // Filter by search query if applicable
+      if (searchQuery) {
+        if (feedItem.type === 'headline') {
+          const headline = feedItem.item as VisualHeadline;
+          return headline.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                 headline.content.toLowerCase().includes(searchQuery.toLowerCase());
+        }
+        // For non-headline items, we might not want to filter by search
+        // or we could implement type-specific search logic here
+        return true;
+      }
+
+      // Apply filter logic - department filtering is handled at the API level
+      // but we can add additional client-side filtering here if needed
+      return true;
     });
-
-    // Only show gallery images when "All" filter is active
-    const filteredGalleryImages = activeFilter === 'all' ? galleryImages : [];
-
-    return {
-      headlines: filteredHeadlines,
-      metrics: activeFilter === 'all' || activeFilter === 'sales' ? salesMetrics : [],
-      reviews: activeFilter === 'all' || reviews.length > 0 ? reviews : [],
-      mixedContent: createMixedContent(filteredHeadlines, filteredGalleryImages)
-    };
-  }, [activeFilter, searchQuery, headlines, salesMetrics, reviews, galleryImages]);
+  }, [feedItems, searchQuery]);
 
   const handleLike = (id: string) => {
-    const headline = headlines.find(h => h.id === id);
-    if (!headline) return;
+    // Find the headline in the feed items
+    const headlineItem = feedItems?.find(
+      item => item.type === 'headline' && item.item.id === id
+    );
+    if (!headlineItem) return;
     
+    const headline = headlineItem.item as VisualHeadline;
     if (headline.isLiked) {
       unlikeMutation.mutate(id);
     } else {
@@ -190,9 +162,11 @@ export default function BellagalaHeadlines() {
     handleLike(id);
     // Update the selected headline if it matches
     if (selectedHeadline && selectedHeadline.id === id) {
-      const updated = headlines.find(h => h.id === id);
-      if (updated) {
-        setSelectedHeadline(updated);
+      const headlineItem = feedItems?.find(
+        item => item.type === 'headline' && item.item.id === id
+      );
+      if (headlineItem) {
+        setSelectedHeadline(headlineItem.item as VisualHeadline);
       }
     }
   };
@@ -287,26 +261,36 @@ export default function BellagalaHeadlines() {
         )}
 
         {/* Error State */}
-        {hasError && (
+        {error && (
           <div className="flex items-center justify-center py-16">
-            <div className="flex items-center gap-2 text-destructive">
+            <div className="flex flex-col items-center gap-2 text-destructive">
               <AlertCircle className="w-6 h-6" />
               <span>Failed to load content. Please try again.</span>
+              <button 
+                onClick={() => window.location.reload()} 
+                className="mt-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
+                data-testid="button-retry"
+              >
+                Retry
+              </button>
             </div>
           </div>
         )}
 
-        {/* Customer Reviews Section */}
-        {!isLoading && !hasError && (
-          <BellagalaInfiniteCards reviews={filteredContent.reviews} />
+        {/* Customer Reviews Section - Only show reviews from feed */}
+        {!isLoading && !error && (
+          <BellagalaInfiniteCards 
+            reviews={filteredFeedItems.filter(item => item.type === 'review').map(item => item.item)} 
+          />
         )}
         
         {/* Content Grid */}
-        {!isLoading && !hasError && (
+        {!isLoading && !error && (
           <div>
           <MasonryWithFocus className="pb-8" gap={16} rowUnit={8}>
-            {/* Mixed Content - Headlines and Gallery Images */}
-            {filteredContent.mixedContent.map((content) => {
+            {/* Mixed Content - Headlines, Gallery Images, and Metrics */}
+            {filteredFeedItems.map((content) => {
+              // Handle gallery images
               if (content.type === 'gallery') {
                 return (
                   <FocusableCard key={content.key} cardId={content.key}>
@@ -319,6 +303,22 @@ export default function BellagalaHeadlines() {
                 );
               }
 
+              // Handle metrics
+              if (content.type === 'metric') {
+                return (
+                  <FocusableCard key={content.key} cardId={content.key}>
+                    <SalesMetricCard metric={content.item} />
+                  </FocusableCard>
+                );
+              }
+
+              // Handle reviews - skip as they're shown in the infinite cards section
+              if (content.type === 'review') {
+                return null;
+              }
+
+              // Handle headlines
+              if (content.type !== 'headline') return null;
               // Handle headlines
               const headline = content.item;
               const hasVimeoVideo = headline.media?.some((m: any) => 
@@ -373,24 +373,32 @@ export default function BellagalaHeadlines() {
                 </FocusableCard>
               );
             })}
-
-            {/* Sales Metrics */}
-            {filteredContent.metrics.map((metric, index) => (
-              <FocusableCard key={metric.id} cardId={metric.id}>
-                <SalesMetricCard metric={metric} />
-              </FocusableCard>
-            ))}
           </MasonryWithFocus>
           
+          {/* Infinite Scroll Sentinel */}
+          <div ref={sentinelRef} className="h-10" />
+          
+          {/* Loading More Indicator */}
+          {isFetchingNext && (
+            <div className="flex items-center justify-center py-8">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Loading more content...</span>
+              </div>
+            </div>
+          )}
+          
           {/* End of Results Indicator */}
-          <div className="text-center py-8 text-muted-foreground">
-            <p className="text-sm">• End of results •</p>
-          </div>
+          {!hasMore && filteredFeedItems.length > 0 && (
+            <div className="text-center py-8 text-muted-foreground">
+              <p className="text-sm">• End of results •</p>
+            </div>
+          )}
         </div>
         )}
 
         {/* Empty State */}
-        {!isLoading && !hasError && filteredContent.headlines.length === 0 && filteredContent.metrics.length === 0 && filteredContent.reviews.length === 0 && (
+        {!isLoading && !error && filteredFeedItems.length === 0 && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -1,4 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useCallback } from 'react';
 import { apiRequest } from '@/lib/queryClient';
 import type { 
   HeadlineWithMedia, 
@@ -157,6 +158,40 @@ export function useHeadline(id: string) {
   });
 }
 
+// Infinite headlines hook - 20 per page
+export function useInfiniteHeadlines(options?: {
+  department?: string;
+  featured?: boolean;
+}) {
+  return useInfiniteQuery({
+    queryKey: ['/api/headlines', 'infinite', options],
+    queryFn: async ({ pageParam = 0 }) => {
+      const queryParams = new URLSearchParams();
+      queryParams.set('limit', '20');
+      queryParams.set('offset', pageParam.toString());
+      if (options?.department) queryParams.set('department', options.department);
+      if (options?.featured !== undefined) queryParams.set('featured', options.featured.toString());
+      
+      const url = `/api/headlines?${queryParams.toString()}`;
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch headlines: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    getNextPageParam: (lastPage: HeadlineWithMedia[], allPages) => {
+      const currentOffset = allPages.length * 20;
+      return lastPage.length === 20 ? currentOffset : undefined;
+    },
+    select: (data) => ({
+      pages: data.pages.map(page => page.map(transformHeadlineToVisual)),
+      pageParams: data.pageParams,
+    }),
+    initialPageParam: 0,
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 // Gallery hooks
 export function useGalleries(options?: {
   featured?: boolean;
@@ -226,6 +261,38 @@ export function useGallery(id: string) {
   });
 }
 
+// Infinite gallery hook - 8 per page
+export function useInfiniteGallery(options?: {
+  featured?: boolean;
+}) {
+  return useInfiniteQuery({
+    queryKey: ['/api/gallery', 'infinite', options],
+    queryFn: async ({ pageParam = 0 }) => {
+      const queryParams = new URLSearchParams();
+      queryParams.set('limit', '8');
+      queryParams.set('offset', pageParam.toString());
+      if (options?.featured !== undefined) queryParams.set('featured', options.featured.toString());
+      
+      const url = `/api/gallery?${queryParams.toString()}`;
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch galleries: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    getNextPageParam: (lastPage: GalleryWithMedia[], allPages) => {
+      const currentOffset = allPages.length * 8;
+      return lastPage.length === 8 ? currentOffset : undefined;
+    },
+    select: (data) => ({
+      pages: data.pages.map(page => transformGalleryToImages(page)),
+      pageParams: data.pageParams,
+    }),
+    initialPageParam: 0,
+    staleTime: 10 * 60 * 1000,
+  });
+}
+
 // Sales metrics hooks
 export function useSalesMetrics(options?: {
   category?: string;
@@ -268,6 +335,40 @@ export function useSalesMetric(id: string) {
     },
     select: (data: SalesMetric) => transformSalesMetric(data),
     enabled: !!id,
+  });
+}
+
+// Infinite metrics hook - 6 per page
+export function useInfiniteMetrics(options?: {
+  category?: string;
+  period?: string;
+}) {
+  return useInfiniteQuery({
+    queryKey: ['/api/metrics', 'infinite', options],
+    queryFn: async ({ pageParam = 0 }) => {
+      const queryParams = new URLSearchParams();
+      queryParams.set('limit', '6');
+      queryParams.set('offset', pageParam.toString());
+      if (options?.category) queryParams.set('category', options.category);
+      if (options?.period) queryParams.set('period', options.period);
+      
+      const url = `/api/metrics?${queryParams.toString()}`;
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch metrics: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    getNextPageParam: (lastPage: SalesMetric[], allPages) => {
+      const currentOffset = allPages.length * 6;
+      return lastPage.length === 6 ? currentOffset : undefined;
+    },
+    select: (data) => ({
+      pages: data.pages.map(page => page.map(transformSalesMetric)),
+      pageParams: data.pageParams,
+    }),
+    initialPageParam: 0,
+    staleTime: 2 * 60 * 1000,
   });
 }
 
@@ -315,6 +416,42 @@ export function useReview(id: string) {
     },
     select: (data: Review) => transformReview(data),
     enabled: !!id,
+  });
+}
+
+// Infinite reviews hook - 8 per page
+export function useInfiniteReviews(options?: {
+  featured?: boolean;
+  artistDivision?: string;
+  rating?: number;
+}) {
+  return useInfiniteQuery({
+    queryKey: ['/api/reviews', 'infinite', options],
+    queryFn: async ({ pageParam = 0 }) => {
+      const queryParams = new URLSearchParams();
+      queryParams.set('limit', '8');
+      queryParams.set('offset', pageParam.toString());
+      if (options?.featured !== undefined) queryParams.set('featured', options.featured.toString());
+      if (options?.artistDivision) queryParams.set('artistDivision', options.artistDivision);
+      if (options?.rating) queryParams.set('rating', options.rating.toString());
+      
+      const url = `/api/reviews?${queryParams.toString()}`;
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch reviews: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    getNextPageParam: (lastPage: Review[], allPages) => {
+      const currentOffset = allPages.length * 8;
+      return lastPage.length === 8 ? currentOffset : undefined;
+    },
+    select: (data) => ({
+      pages: data.pages.map(page => page.map(transformReview)),
+      pageParams: data.pageParams,
+    }),
+    initialPageParam: 0,
+    staleTime: 15 * 60 * 1000,
   });
 }
 
@@ -543,6 +680,158 @@ export function useMediaAsset(id: string) {
     },
     enabled: !!id,
   });
+}
+
+// Mixed infinite feed hook for unified infinite scroll
+export function useMixedInfiniteFeed(options?: {
+  department?: string;
+  featured?: boolean;
+}) {
+  // Use all four infinite hooks
+  const headlinesQuery = useInfiniteHeadlines({
+    department: options?.department,
+    featured: options?.featured,
+  });
+  
+  const galleryQuery = useInfiniteGallery({
+    featured: options?.featured,
+  });
+  
+  const reviewsQuery = useInfiniteReviews({
+    featured: options?.featured,
+  });
+  
+  const metricsQuery = useInfiniteMetrics();
+
+  // Calculate overall loading states
+  const isLoading = headlinesQuery.isLoading || galleryQuery.isLoading || 
+                   reviewsQuery.isLoading || metricsQuery.isLoading;
+  
+  const isFetchingNext = headlinesQuery.isFetchingNextPage || galleryQuery.isFetchingNextPage || 
+                        reviewsQuery.isFetchingNextPage || metricsQuery.isFetchingNextPage;
+  
+  const hasMore = headlinesQuery.hasNextPage || galleryQuery.hasNextPage || 
+                 reviewsQuery.hasNextPage || metricsQuery.hasNextPage;
+  
+  // Collect errors from all queries
+  const error = headlinesQuery.error || galleryQuery.error || 
+               reviewsQuery.error || metricsQuery.error;
+
+  // Merge all pages of data from all queries
+  const allHeadlines = headlinesQuery.data?.pages.flat() || [];
+  const allGalleryImages = galleryQuery.data?.pages.flat() || [];
+  const allReviews = reviewsQuery.data?.pages.flat() || [];
+  const allMetrics = metricsQuery.data?.pages.flat() || [];
+
+  // Mixed content using ratio-based interleaving (H:G:R:M = 3:1:1:1)
+  const feedItems = useMemo(() => {
+    const mixedContent: Array<{ 
+      type: 'headline' | 'gallery' | 'review' | 'metric'; 
+      item: any; 
+      key: string; 
+    }> = [];
+
+    // Calculate how many items to show based on ratios
+    const totalItems = allHeadlines.length + allGalleryImages.length + allReviews.length + allMetrics.length;
+    if (totalItems === 0) return [];
+
+    // Ratio H:G:R:M = 3:1:1:1 (out of 6 parts total)
+    const ratio = { headlines: 3, gallery: 1, reviews: 1, metrics: 1 };
+    const totalRatioParts = 6;
+
+    // Calculate indices for interleaving
+    let hIndex = 0, gIndex = 0, rIndex = 0, mIndex = 0;
+    
+    // Continue until we've processed all available items
+    while (hIndex < allHeadlines.length || gIndex < allGalleryImages.length || 
+           rIndex < allReviews.length || mIndex < allMetrics.length) {
+      
+      // Add headlines (3 parts out of 6)
+      for (let i = 0; i < ratio.headlines && hIndex < allHeadlines.length; i++) {
+        mixedContent.push({
+          type: 'headline',
+          item: allHeadlines[hIndex],
+          key: `headline-${allHeadlines[hIndex].id}`,
+        });
+        hIndex++;
+      }
+
+      // Add gallery image (1 part out of 6)
+      if (gIndex < allGalleryImages.length) {
+        mixedContent.push({
+          type: 'gallery',
+          item: allGalleryImages[gIndex],
+          key: `gallery-${allGalleryImages[gIndex].id}`,
+        });
+        gIndex++;
+      }
+
+      // Add review (1 part out of 6)
+      if (rIndex < allReviews.length) {
+        mixedContent.push({
+          type: 'review',
+          item: allReviews[rIndex],
+          key: `review-${allReviews[rIndex].id}`,
+        });
+        rIndex++;
+      }
+
+      // Add metric (1 part out of 6)
+      if (mIndex < allMetrics.length) {
+        mixedContent.push({
+          type: 'metric',
+          item: allMetrics[mIndex],
+          key: `metric-${allMetrics[mIndex].id}`,
+        });
+        mIndex++;
+      }
+    }
+
+    return mixedContent;
+  }, [allHeadlines, allGalleryImages, allReviews, allMetrics]);
+
+  // Load more function that triggers all available next pages
+  const loadMore = useCallback(async () => {
+    const promises: Promise<any>[] = [];
+
+    if (headlinesQuery.hasNextPage && !headlinesQuery.isFetchingNextPage) {
+      promises.push(headlinesQuery.fetchNextPage());
+    }
+    if (galleryQuery.hasNextPage && !galleryQuery.isFetchingNextPage) {
+      promises.push(galleryQuery.fetchNextPage());
+    }
+    if (reviewsQuery.hasNextPage && !reviewsQuery.isFetchingNextPage) {
+      promises.push(reviewsQuery.fetchNextPage());
+    }
+    if (metricsQuery.hasNextPage && !metricsQuery.isFetchingNextPage) {
+      promises.push(metricsQuery.fetchNextPage());
+    }
+
+    if (promises.length > 0) {
+      await Promise.allSettled(promises);
+    }
+  }, [
+    headlinesQuery.hasNextPage, headlinesQuery.isFetchingNextPage, headlinesQuery.fetchNextPage,
+    galleryQuery.hasNextPage, galleryQuery.isFetchingNextPage, galleryQuery.fetchNextPage,
+    reviewsQuery.hasNextPage, reviewsQuery.isFetchingNextPage, reviewsQuery.fetchNextPage,
+    metricsQuery.hasNextPage, metricsQuery.isFetchingNextPage, metricsQuery.fetchNextPage,
+  ]);
+
+  return {
+    feedItems,
+    loadMore,
+    hasMore,
+    isLoading,
+    isFetchingNext,
+    error,
+    // Individual query access for debugging
+    queries: {
+      headlines: headlinesQuery,
+      gallery: galleryQuery,
+      reviews: reviewsQuery,
+      metrics: metricsQuery,
+    }
+  };
 }
 
 // Export types for use in components
