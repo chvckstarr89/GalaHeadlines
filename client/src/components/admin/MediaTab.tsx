@@ -66,12 +66,15 @@ import {
   Upload,
   FileType,
   Info,
+  Link,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useMedia } from '@/hooks/useData';
 import { insertMediaAssetSchema } from '@shared/schema';
 import { z } from 'zod';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import UploadDialog from '../UploadDialog';
 
 // Form validation schema extending the base insert schema
 const mediaFormSchema = insertMediaAssetSchema.extend({
@@ -107,6 +110,7 @@ const MediaTab = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<MediaAsset | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const { toast } = useToast();
 
   // Fetch media assets with admin visibility (includes hidden items)
@@ -321,6 +325,16 @@ const MediaTab = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const handleUploadComplete = (mediaAssets: any[]) => {
+    // Refresh media query to show new assets
+    queryClient.invalidateQueries({ queryKey: ['/api/media'] });
+    setIsUploadDialogOpen(false);
+    toast({
+      title: "Success",
+      description: `${mediaAssets.length} media asset(s) uploaded successfully.`,
+    });
+  };
+
   const MediaForm = ({ form, onSubmit, submitText }: {
     form: any;
     onSubmit: (data: MediaFormData) => void;
@@ -328,6 +342,38 @@ const MediaTab = () => {
   }) => (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <Tabs defaultValue="url" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upload" className="flex items-center gap-2">
+              <Upload className="w-4 h-4" />
+              Upload File
+            </TabsTrigger>
+            <TabsTrigger value="url" className="flex items-center gap-2">
+              <Link className="w-4 h-4" />
+              Enter URL
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="upload" className="mt-6">
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+              <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium mb-2">Upload Files</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Drag and drop your images or videos here, or click to browse
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsUploadDialogOpen(true)}
+                data-testid="button-open-upload"
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Choose Files
+              </Button>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="url" className="mt-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
@@ -376,45 +422,47 @@ const MediaTab = () => {
           />
         </div>
 
-        <FormField
-          control={form.control}
-          name="url"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Media URL *</FormLabel>
-              <FormControl>
-                <Input 
-                  type="url"
-                  placeholder="https://example.com/media.jpg" 
-                  {...field}
-                  data-testid="input-media-url"
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="url"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Media URL *</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="url"
+                      placeholder="https://example.com/media.jpg" 
+                      {...field}
+                      data-testid="input-media-url"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        {form.watch('type') === 'video' && (
-          <FormField
-            control={form.control}
-            name="thumbnail"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Thumbnail URL</FormLabel>
-                <FormControl>
-                  <Input 
-                    type="url"
-                    placeholder="https://example.com/thumbnail.jpg" 
-                    {...field}
-                    data-testid="input-media-thumbnail"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            {form.watch('type') === 'video' && (
+              <FormField
+                control={form.control}
+                name="thumbnail"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Thumbnail URL</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="url"
+                        placeholder="https://example.com/thumbnail.jpg" 
+                        {...field}
+                        data-testid="input-media-thumbnail"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             )}
-          />
-        )}
+          </TabsContent>
+        </Tabs>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
@@ -606,13 +654,23 @@ const MediaTab = () => {
               </SelectContent>
             </Select>
           </div>
-          <Button 
-            onClick={() => setIsCreateDialogOpen(true)}
-            data-testid="button-create-media"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Media
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setIsUploadDialogOpen(true)}
+              data-testid="button-upload-media"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Upload Files
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setIsCreateDialogOpen(true)}
+              data-testid="button-create-media"
+            >
+              <Link className="w-4 h-4 mr-2" />
+              Add URL
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -946,6 +1004,14 @@ const MediaTab = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Upload Dialog */}
+      <UploadDialog
+        open={isUploadDialogOpen}
+        onOpenChange={setIsUploadDialogOpen}
+        onUploadComplete={handleUploadComplete}
+      />
+
     </div>
   );
 };

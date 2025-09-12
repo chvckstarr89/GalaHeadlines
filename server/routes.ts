@@ -929,14 +929,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { filename, publicUrl, contentType, fileSize, alt, caption, aspectRatio, photographer, location } = result.data;
 
+      // Determine media type from content type
+      const mediaType = contentType?.startsWith('video/') ? 'video' : 'image';
+      
       // Create media asset record
       const mediaAsset = await storage.createMediaAsset({
-        type: 'image',
+        type: mediaType,
         url: publicUrl,
         alt: alt,
         caption: caption || '',
         aspectRatio: aspectRatio,
         fileSize: fileSize || null,
+        duration: mediaType === 'video' ? 0 : null, // Will be updated later if provided
         photographer: photographer || null,
         location: location || null,
         visible: true,
