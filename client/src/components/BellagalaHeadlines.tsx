@@ -356,6 +356,8 @@ export default function BellagalaHeadlines() {
                 m.type === 'video' && m.url.includes('vimeo')
               );
 
+              console.log(`Headline ${headline.id}: hasVimeoVideo = ${hasVimeoVideo}`, headline.media);
+
               if (hasVimeoVideo) {
                 return (
                   <VideoHeadlineCard
