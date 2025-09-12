@@ -76,20 +76,20 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
         
         {/* Gallery Watermark */}
         <div className="absolute top-4 right-4 pointer-events-none z-20">
-          <Camera className="w-6 h-6 text-white/40" />
+          <Camera className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 text-white/40" />
         </div>
 
         {/* Gallery Badge - Clean and Simple */}
         <div className="absolute top-4 left-4 z-20">
           <div className="bg-black/30 rounded-full px-3 py-1">
-            <span className="text-xs text-white font-medium">
+            <span className="text-xs sm:text-sm lg:text-base text-white font-medium">
               {hasMultipleImages ? `${totalImages} Photos` : 'Gallery'}
             </span>
           </div>
         </div>
         
         {/* Content Overlay - Bottom */}
-        <CardContent className="absolute inset-x-0 bottom-0 p-4 text-white z-30">
+        <CardContent className="absolute inset-x-0 bottom-0 p-3 sm:p-4 lg:p-6 text-white z-30">
           <div className="flex items-center justify-end">
             {/* Like Button */}
             <Button

@@ -85,13 +85,21 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
           />
         </div>
         
-        <CardContent className={`relative z-10 ${size === 'compact' ? 'p-4' : 'p-6'}`}>
+        <CardContent className={`relative z-10 ${
+          size === 'compact' 
+            ? 'p-4' 
+            : 'p-4 sm:p-6 lg:p-8'
+        }`}>
           {/* Content Area */}
           <div className="flex gap-4">
             {/* Text Content */}
             <div className="flex-1">
               {/* Headline - Make it POP! */}
-              <h3 className={`font-bold leading-tight line-clamp-2 mb-3 ${size === 'compact' ? 'text-lg' : 'text-2xl'}`} style={{ color: 'hsl(var(--text-headline))' }}>
+              <h3 className={`font-bold leading-tight line-clamp-2 mb-3 ${
+                size === 'compact' 
+                  ? 'text-lg' 
+                  : 'text-xl sm:text-2xl lg:text-3xl'
+              }`} style={{ color: 'hsl(var(--text-headline))' }}>
                 {headline.title}
               </h3>
               

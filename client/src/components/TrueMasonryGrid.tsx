@@ -151,19 +151,19 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
 export default function TrueMasonryGrid({ 
   children, 
   className = "", 
-  gap = 12, // Reduced from 20px for tighter packing
+  gap = 12, // Base gap, will be overridden by responsive CSS
   rowUnit = 6, // Reduced from 8px for more precise positioning
-  minColumnWidth = 280 // Slightly increased for better proportions
+  minColumnWidth = 280 // Base column width, will be responsive
 }: TrueMasonryGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
     <div
       ref={containerRef}
-      className={`true-masonry-grid ${className}`}
+      className={`true-masonry-grid responsive-masonry ${className}`}
       style={{
         display: 'grid',
-        gridTemplateColumns: `repeat(auto-fill, minmax(${minColumnWidth}px, 1fr))`,
+        gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minColumnWidth}px), 1fr))`,
         gap: `${gap}px`,
         gridAutoRows: `${rowUnit}px`,
         gridAutoFlow: 'row', // Prevent unpredictable reordering that conflicts with FLIP animations

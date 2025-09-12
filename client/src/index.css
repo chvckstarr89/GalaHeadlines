@@ -345,9 +345,30 @@
     break-inside: avoid; /* Fallback for non-grid browsers */
   }
 
-  /* Responsive masonry breakpoints */
+  /* Responsive masonry breakpoints with gaps */
+  .responsive-masonry {
+    /* Mobile: tighter spacing */
+    gap: 12px;
+  }
+
+  @media (min-width: 640px) {
+    .responsive-masonry {
+      /* Tablet: increased spacing */
+      gap: 16px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .responsive-masonry {
+      /* Desktop: generous spacing */
+      gap: 20px;
+    }
+  }
+
   @media (min-width: 1280px) {
-    .true-masonry-grid {
+    .responsive-masonry {
+      /* Large desktop: maximum spacing */
+      gap: 24px;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
     }
   }
