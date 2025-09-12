@@ -247,6 +247,21 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  eventDate: z.union([
+    z.string().optional(),
+    z.date().optional(),
+    z.null()
+  ]).optional().transform((val) => {
+    if (!val || val === "" || val === null) {
+      return null;
+    }
+    if (typeof val === "string") {
+      const date = new Date(val);
+      return isNaN(date.getTime()) ? null : date;
+    }
+    return val;
+  }),
 });
 
 export const insertUserLikeSchema = createInsertSchema(userLikes).omit({

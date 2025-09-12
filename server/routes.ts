@@ -640,9 +640,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch('/api/reviews/:id', isAdmin, async (req, res) => {
     try {
       const { id } = req.params;
-      const updates = req.body;
+      
+      // Validate updates using the same schema (make it partial)
+      const updateSchema = insertReviewSchema.partial();
+      const result = updateSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
 
-      const review = await storage.updateReview(id, updates);
+      const review = await storage.updateReview(id, result.data);
       if (!review) {
         return res.status(404).json({ message: "Review not found" });
       }
