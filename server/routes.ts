@@ -47,8 +47,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // HEADLINES ROUTES
-  // GET /api/headlines - Public route to fetch headlines
-  app.get('/api/headlines', async (req, res) => {
+  // GET /api/headlines - Public route to fetch headlines (admin sees all)
+  app.get('/api/headlines', async (req: any, res) => {
     try {
       const {
         department,
@@ -59,10 +59,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } = req.query;
 
       const options: any = {
-        visible: true, // Only show visible headlines to public
         limit: parseInt(limit as string),
         offset: parseInt(offset as string),
       };
+
+      // Only filter by visible for non-admin users
+      if (!req.user || !req.user.claims.isAdmin) {
+        options.visible = true; // Only show visible headlines to public
+      }
 
       if (department) options.department = department;
       if (featured !== undefined) options.featured = featured === 'true';
