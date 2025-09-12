@@ -147,7 +147,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
                 </div>
 
                 {/* Engagement Footer */}
-                <div className="flex items-center justify-end">
+                <div className="flex items-center justify-end pt-4 border-t border-white/10 min-h-12">
                   <div className="flex items-center gap-3">
                     <Button
                       variant="ghost"
