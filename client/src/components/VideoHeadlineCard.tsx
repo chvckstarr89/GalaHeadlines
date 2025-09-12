@@ -52,8 +52,8 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
   
   // Get card size class and column span based on cardSize prop using centralized layout system
   const cardSize: CardSize = headline.cardSize || 'medium';
-  const cardSizeClass = isFullScreen ? 'aspect-video min-h-[50vh]' : sizeToMinHeight(cardSize);
-  const columnSpanClass = isFullScreen ? 'col-span-full' : sizeToColClass(cardSize);
+  const cardSizeClass = isFullScreen ? 'aspect-video min-h-[50vh] lg:min-h-[60vh]' : sizeToMinHeight(cardSize);
+  const columnSpanClass = isFullScreen ? 'w-full' : sizeToColClass(cardSize);
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();

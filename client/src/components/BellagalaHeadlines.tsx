@@ -306,6 +306,32 @@ export default function BellagalaHeadlines() {
               : 0;
             const isSingleVideoMode = videoCount === 1;
             
+            // If single video mode, render video outside of grid for full-width responsive layout
+            if (isSingleVideoMode) {
+              const videoContent = filteredFeedItems.find(item => 
+                item.type === 'headline' && 
+                item.item.media?.some((m: any) => m.type === 'video' && m.url.includes('vimeo'))
+              );
+              
+              if (videoContent) {
+                return (
+                  <div className="px-4 sm:px-6 lg:px-8 pb-8">
+                    <div className="max-w-7xl mx-auto">
+                      <VideoHeadlineCard
+                        headline={{
+                          ...videoContent.item,
+                          cardSize: 'extra-large'
+                        }}
+                        onLike={handleLike}
+                        onClick={handleCardClick}
+                        isFullScreen={true}
+                      />
+                    </div>
+                  </div>
+                );
+              }
+            }
+            
             return (
               <MasonryWithFocus className="pb-8" gap={16} rowUnit={8}>
                 {/* Mixed Content - Headlines, Gallery Images, and Metrics */}
