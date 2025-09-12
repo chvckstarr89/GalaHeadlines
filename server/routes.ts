@@ -864,6 +864,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Generate signed URL for public upload
         const { signedUrl, publicUrl, objectPath } = await objectStorageService.getPublicUploadURL(filename);
         
+        // Debug logging
+        console.log('Sign response for public upload:', { signedUrl: signedUrl ? '[present]' : '[missing]', publicUrl, filename, objectPath });
+        
         res.json({
           signedUrl,
           publicUrl,
@@ -890,8 +893,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/upload/complete - Complete upload and create media asset record
   app.post('/api/upload/complete', isAdmin, async (req, res) => {
     try {
+      // Debug logging to see what's being received
+      console.log('Upload complete request body:', JSON.stringify(req.body, null, 2));
+      
       const result = uploadCompleteRequestSchema.safeParse(req.body);
       if (!result.success) {
+        console.log('Validation errors:', JSON.stringify(result.error.errors, null, 2));
         return res.status(400).json({ 
           message: "Invalid request data",
           errors: result.error.errors 

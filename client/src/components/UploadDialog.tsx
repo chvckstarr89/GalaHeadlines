@@ -263,6 +263,13 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
         filename: uploadFile.file.name,
         contentType: uploadFile.file.type
       });
+      
+      // Debug logging
+      console.log('Sign response received:', { 
+        publicUrl: signResponse.publicUrl,
+        filename: signResponse.filename,
+        hasSignedUrl: !!signResponse.signedUrl 
+      });
 
       // Update progress to 20% after getting signed URL
       setFiles(prev => prev.map(f => 
