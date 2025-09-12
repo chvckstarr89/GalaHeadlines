@@ -80,7 +80,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
 
   return (
     <div
-      className="cursor-pointer col-span-1 md:col-span-2"
+      className={`cursor-pointer col-span-1 md:col-span-2 transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'}`}
       onClick={handleCardClick}
       data-testid={`card-video-${headline.id}`}
     >

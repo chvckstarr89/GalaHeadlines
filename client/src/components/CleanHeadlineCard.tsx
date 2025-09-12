@@ -67,7 +67,7 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
 
   return (
     <div
-      className="cursor-pointer"
+      className={`cursor-pointer transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'}`}
       onClick={handleCardClick}
       data-testid={`card-headline-${headline.id}`}
     >

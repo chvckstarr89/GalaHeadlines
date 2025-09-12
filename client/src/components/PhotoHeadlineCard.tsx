@@ -69,7 +69,7 @@ export default function PhotoHeadlineCard({ headline, onLike, onClick }: PhotoHe
 
   return (
     <div
-      className="cursor-pointer col-span-1"
+      className={`cursor-pointer col-span-1 transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'}`}
       onClick={handleCardClick}
       data-testid={`card-photo-${headline.id}`}
     >
