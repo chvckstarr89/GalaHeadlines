@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Heart, MessageCircle, Share2, Calendar, User, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -62,18 +62,18 @@ export default function HeadlineDetailModal({
     }
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'ArrowLeft') handlePrevMedia();
     if (e.key === 'ArrowRight') handleNextMedia();
     if (e.key === 'Escape') onOpenChange(false);
-  };
+  }, [currentMediaIndex, onOpenChange]);
 
   useEffect(() => {
-    if (open) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
-    }
-  }, [open, currentMediaIndex]);
+    if (!open) return;
+    
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, handleKeyDown]);
 
   const departmentConfig: Record<string, { color: string; bgColor: string }> = {
     photography: { color: 'text-purple-600', bgColor: 'bg-purple-100' },
