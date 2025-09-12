@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, MessageCircle, Sparkles, Camera } from 'lucide-react';
+import { Heart, MessageCircle, Camera, Video, Settings, TrendingUp, Megaphone, Users, Building2, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type VisualHeadline } from './VisualHeadlineCard';
@@ -22,10 +22,22 @@ const departmentColors = {
   company: '#8b5cf6'
 } as const;
 
+const departmentIcons = {
+  photography: Camera,
+  videography: Video,
+  'wow-factors': Star,
+  sales: TrendingUp,
+  marketing: Megaphone,
+  operations: Settings,
+  hr: Users,
+  company: Building2
+} as const;
+
 export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick }: PhotoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
+  const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const portraitPhoto = headline.media?.find(m => 
     m.type === 'image' && (m.aspectRatio === 'portrait' || m.aspectRatio === 'square')
   );
@@ -69,26 +81,9 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
         </div>
         
         {/* Content Overlay */}
-        <CardContent className="absolute inset-0 p-0 flex flex-col justify-between text-white z-10">
-          {/* Top Section - Department & Featured */}
-          <div className="flex items-start justify-between p-6 pb-0">
-            <div className="flex items-center gap-2">
-              <div 
-                className="w-2 h-2 rounded-full"
-                style={{ backgroundColor: departmentColor }}
-              />
-              <span className="text-xs text-white/80 font-medium uppercase tracking-wider">
-                {headline.department.replace('-', ' ')}
-              </span>
-            </div>
-            
-            {headline.featured && (
-              <Sparkles className="w-5 h-5" style={{ color: departmentColor }} />
-            )}
-          </div>
-
+        <CardContent className="absolute inset-0 p-0 flex flex-col justify-end text-white z-10">
           {/* Bottom Section - Content & Engagement */}
-          <div className="p-6 pt-0">
+          <div className="p-6">
             <div className="mb-4">
               <h3 className="text-2xl font-bold leading-tight mb-2 text-white drop-shadow-lg">
                 {headline.title}
@@ -106,11 +101,12 @@ export default function PhotoHeadlineCard({ headline, onLike, onComment, onClick
                 dangerouslySetInnerHTML={{ __html: headline.content }}
               />
               
-              <div className="text-xs text-white/60">
+              <div className="flex items-center gap-2 text-xs text-white/60">
+                <DepartmentIcon className="w-3 h-3" />
                 {headline.createdAt.toLocaleDateString('en-US', { 
                   month: 'short', 
                   day: 'numeric' 
-                })} • Photography
+                })} • {headline.department.replace('-', ' ')}
               </div>
             </div>
 

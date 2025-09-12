@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, MessageCircle, Sparkles, Play } from 'lucide-react';
+import { Heart, MessageCircle, Play, Camera, Video, Settings, TrendingUp, Megaphone, Users, Building2, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type VisualHeadline } from './VisualHeadlineCard';
@@ -22,6 +22,17 @@ const departmentColors = {
   company: '#8b5cf6'
 } as const;
 
+const departmentIcons = {
+  photography: Camera,
+  videography: Video,
+  'wow-factors': Star,
+  sales: TrendingUp,
+  marketing: Megaphone,
+  operations: Settings,
+  hr: Users,
+  company: Building2
+} as const;
+
 // Extract Vimeo video ID from URL
 function getVimeoId(url: string): string | null {
   const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
@@ -33,6 +44,7 @@ export default function VideoHeadlineCard({ headline, onLike, onComment, onClick
   const [showPlayer, setShowPlayer] = useState(false);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
+  const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const videoMedia = headline.media?.find(m => m.type === 'video' && m.url.includes('vimeo'));
   const vimeoId = videoMedia ? getVimeoId(videoMedia.url) : null;
 
@@ -89,22 +101,6 @@ export default function VideoHeadlineCard({ headline, onLike, onComment, onClick
             
             {/* Content Overlay */}
             <CardContent className="absolute inset-0 p-6 flex flex-col justify-between text-white z-10">
-              {/* Top Section - Department & Featured */}
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                  <div 
-                    className="w-2 h-2 rounded-full bg-white/70"
-                  />
-                  <span className="text-xs text-white/70 font-medium uppercase">
-                    {headline.department.replace('-', ' ')}
-                  </span>
-                </div>
-                
-                {headline.featured && (
-                  <Sparkles className="w-5 h-5" style={{ color: departmentColor }} />
-                )}
-              </div>
-
               {/* Center Play Button */}
               <div className="absolute inset-0 flex items-center justify-center">
                 <Button
@@ -131,11 +127,12 @@ export default function VideoHeadlineCard({ headline, onLike, onComment, onClick
                     </p>
                   )}
                   
-                  <div className="text-xs text-white/60 mt-2">
+                  <div className="flex items-center gap-2 text-xs text-white/60 mt-2">
+                    <DepartmentIcon className="w-3 h-3" />
                     {headline.createdAt.toLocaleDateString('en-US', { 
                       month: 'short', 
                       day: 'numeric' 
-                    })} • Video
+                    })} • {headline.department.replace('-', ' ')}
                   </div>
                 </div>
 

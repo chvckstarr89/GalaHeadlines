@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, MessageCircle, Sparkles, Camera, Video, Star, TrendingUp, Megaphone, Settings, Users, Building2 } from 'lucide-react';
+import { Heart, MessageCircle, Camera, Video, Star, TrendingUp, Megaphone, Settings, Users, Building2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -69,32 +69,18 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
         </div>
         
         <CardContent className={`relative z-10 ${size === 'compact' ? 'p-4' : 'p-6'}`}>
-          {/* Department indicator - Simple dot + label */}
-          <div className="flex items-center gap-2 mb-4">
-            <div 
-              className={`w-2 h-2 rounded-full bg-current ${departmentColorClass}`}
-            />
-            <span className="text-xs text-gray-500 font-medium">
-              {headline.department.replace('-', ' ').toUpperCase()}
-            </span>
-          </div>
-
           {/* Content Area */}
           <div className="flex gap-4">
             {/* Text Content */}
             <div className="flex-1">
               {/* Headline - Make it POP! */}
-              <div className="flex items-start gap-2 mb-3">
-                <h3 className={`font-bold leading-tight line-clamp-2 flex-1 ${size === 'compact' ? 'text-lg' : 'text-2xl'}`} style={{ color: 'hsl(var(--text-headline))' }}>
-                  {headline.title}
-                </h3>
-                {headline.featured && (
-                  <Sparkles className={`w-5 h-5 mt-1 flex-shrink-0 ${departmentColorClass}`} />
-                )}
-              </div>
+              <h3 className={`font-bold leading-tight line-clamp-2 mb-3 ${size === 'compact' ? 'text-lg' : 'text-2xl'}`} style={{ color: 'hsl(var(--text-headline))' }}>
+                {headline.title}
+              </h3>
               
-              {/* Simplified metadata - no icons */}
-              <div className="text-xs mb-3" style={{ color: 'hsl(var(--text-meta))' }}>
+              {/* Simplified metadata with department icon */}
+              <div className="flex items-center gap-2 text-xs mb-3" style={{ color: 'hsl(var(--text-meta))' }}>
+                <DepartmentIcon className="w-3 h-3" />
                 {headline.createdAt.toLocaleDateString('en-US', { 
                   month: 'short', 
                   day: 'numeric' 
