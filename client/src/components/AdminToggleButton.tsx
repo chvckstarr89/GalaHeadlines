@@ -23,7 +23,8 @@ export default function AdminToggleButton({ className = '' }: AdminToggleButtonP
     <Button
       onClick={handleToggle}
       size="icon"
-      className={`fixed bottom-4 left-4 z-50 h-12 w-12 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white shadow-lg hover:shadow-xl transition-all duration-200 ${className}`}
+      className={`fixed bottom-4 left-4 z-[9999] h-12 w-12 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white shadow-lg hover:shadow-xl transition-all duration-200 ${className}`}
+      style={{ position: 'fixed' }}
       title={isInAdmin ? 'Back to Headlines' : 'Admin Panel'}
       data-testid="button-admin-toggle"
     >
