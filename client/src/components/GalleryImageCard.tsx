@@ -75,31 +75,25 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
           />
         )}
         
-        {/* Subtle Dark Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+        {/* Clean Text Readability Overlay - Only at bottom */}
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 to-transparent" />
         
         {/* Gallery Watermark */}
-        <div className="absolute top-4 right-4 pointer-events-none opacity-30">
-          <Camera className="w-8 h-8 text-white" />
+        <div className="absolute top-4 right-4 pointer-events-none z-20">
+          <Camera className="w-6 h-6 text-white/40" />
         </div>
 
-        {/* Gallery Badge with Image Count */}
-        <div className="absolute top-4 left-4 flex gap-2">
-          <div className="bg-white/20 backdrop-blur-md rounded-full px-3 py-1 border border-white/30">
-            <span className="text-xs text-white font-medium uppercase tracking-wider">
-              Gallery
+        {/* Gallery Badge - Clean and Simple */}
+        <div className="absolute top-4 left-4 z-20">
+          <div className="bg-black/30 rounded-full px-3 py-1">
+            <span className="text-xs text-white font-medium">
+              {hasMultipleImages ? `${totalImages} Photos` : 'Gallery'}
             </span>
           </div>
-          {hasMultipleImages && (
-            <Badge className="bg-white/20 text-white border-white/30 backdrop-blur-md">
-              <Images className="w-3 h-3 mr-1" />
-              {totalImages}
-            </Badge>
-          )}
         </div>
         
         {/* Content Overlay - Bottom */}
-        <CardContent className="absolute inset-x-0 bottom-0 p-4 text-white z-10">
+        <CardContent className="absolute inset-x-0 bottom-0 p-4 text-white z-30">
           <div className="flex items-end justify-between">
             {/* Caption and Details */}
             <div className="flex-1">
@@ -125,10 +119,10 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
                 variant="ghost"
                 size="sm"
                 onClick={handleLike}
-                className={`h-8 px-2 text-xs border-0 bg-white/10 backdrop-blur-sm hover:bg-white/20 ${
+                className={`h-8 px-2 text-xs border-0 bg-white/20 hover:bg-white/30 transition-colors ${
                   isLiked 
                     ? 'text-red-400 hover:text-red-300' 
-                    : 'text-white/80 hover:text-red-400'
+                    : 'text-white hover:text-red-400'
                 }`}
                 data-testid={`button-like-gallery-${image.id}`}
               >
