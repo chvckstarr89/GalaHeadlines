@@ -114,22 +114,38 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                   variant="ghost"
                   size="icon"
                   onClick={handlePlayClick}
-                  className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30 hover:scale-110 transition-all"
+                  className={`rounded-full bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30 hover:scale-110 transition-all ${
+                    isFullScreen 
+                      ? 'w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28' 
+                      : 'w-16 h-16'
+                  }`}
                   data-testid={`button-play-${headline.id}`}
                 >
-                  <Play className="w-8 h-8 text-white ml-1" />
+                  <Play className={`text-white ml-1 ${
+                    isFullScreen 
+                      ? 'w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14' 
+                      : 'w-8 h-8'
+                  }`} />
                 </Button>
               </div>
 
               {/* Bottom Section - Content & Engagement */}
               <div className="mb-8">
                 <div className="mb-4">
-                  <h3 className="text-2xl font-bold leading-tight mb-2 text-white">
+                  <h3 className={`font-bold leading-tight mb-2 text-white ${
+                    isFullScreen 
+                      ? 'text-3xl sm:text-4xl lg:text-5xl xl:text-6xl' 
+                      : 'text-2xl'
+                  }`}>
                     {headline.title}
                   </h3>
                   
                   {headline.subtitle && (
-                    <p className="text-sm text-white/80 line-clamp-2">
+                    <p className={`text-white/80 line-clamp-2 ${
+                      isFullScreen 
+                        ? 'text-base sm:text-lg lg:text-xl' 
+                        : 'text-sm'
+                    }`}>
                       {headline.subtitle}
                     </p>
                   )}
