@@ -4,6 +4,7 @@ import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 import CleanHeadlineCard from './CleanHeadlineCard';
 import VideoHeadlineCard from './VideoHeadlineCard';
 import PhotoHeadlineCard from './PhotoHeadlineCard';
+import GalleryImageCard from './GalleryImageCard';
 import FloatingSidebar from './FloatingSidebar';
 import { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
@@ -267,6 +268,97 @@ const mockReviews: Review[] = [
   }
 ];
 
+// Gallery of the Week - Curated photos that get scattered throughout
+const weeklyGallery = [
+  {
+    id: 'gallery-1',
+    url: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600&h=800&fit=crop',
+    alt: 'Romantic couple portrait during golden hour',
+    caption: 'Golden Hour Magic',
+    aspectRatio: 'portrait' as const,
+    photographer: 'Sarah M.',
+    location: 'Minneapolis'
+  },
+  {
+    id: 'gallery-2', 
+    url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800&h=600&fit=crop',
+    alt: 'Wedding ceremony with stunning natural lighting',
+    caption: 'Ceremony Elegance',
+    aspectRatio: 'landscape' as const,
+    photographer: 'Mike C.',
+    location: 'Aria Minneapolis'
+  },
+  {
+    id: 'gallery-3',
+    url: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=800&h=800&fit=crop',
+    alt: 'Intimate moment captured in natural light',
+    caption: 'Pure Joy',
+    aspectRatio: 'square' as const,
+    photographer: 'Emma L.',
+    location: 'Stone Arch Bridge'
+  },
+  {
+    id: 'gallery-4',
+    url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=600&h=800&fit=crop', 
+    alt: 'Urban engagement photos downtown',
+    caption: 'City Romance',
+    aspectRatio: 'portrait' as const,
+    photographer: 'David R.',
+    location: 'Downtown Minneapolis'
+  },
+  {
+    id: 'gallery-5',
+    url: 'https://images.unsplash.com/photo-1606216794074-735e91aa2c92?w=800&h=450&fit=crop',
+    alt: 'Elegant reception details',
+    caption: 'Reception Details',
+    aspectRatio: 'landscape' as const,
+    photographer: 'Lisa K.',
+    location: 'The Depot'
+  },
+  {
+    id: 'gallery-6',
+    url: 'https://images.unsplash.com/photo-1529636798458-92182e662485?w=800&h=600&fit=crop',
+    alt: 'Happy couple celebration',
+    caption: 'Celebration Moment',
+    aspectRatio: 'landscape' as const,
+    photographer: 'Tom B.',
+    location: 'Gale Mansion'
+  }
+];
+
+// Function to scatter gallery images throughout content
+function createMixedContent(headlines: VisualHeadline[], galleryImages: typeof weeklyGallery) {
+  const mixedContent: Array<{ type: 'headline' | 'gallery'; item: any; key: string }> = [];
+  
+  // Add all headlines
+  headlines.forEach(headline => {
+    mixedContent.push({
+      type: 'headline',
+      item: headline,
+      key: `headline-${headline.id}`
+    });
+  });
+  
+  // Scatter gallery images at calculated positions
+  const totalContent = headlines.length + galleryImages.length;
+  const positions = galleryImages.map((_, index) => 
+    Math.floor((totalContent / (galleryImages.length + 1)) * (index + 1))
+  );
+  
+  // Insert gallery images at calculated positions
+  positions.forEach((position, index) => {
+    if (galleryImages[index]) {
+      mixedContent.splice(position, 0, {
+        type: 'gallery',
+        item: galleryImages[index],
+        key: `gallery-${galleryImages[index].id}`
+      });
+    }
+  });
+  
+  return mixedContent;
+}
+
 export default function BellagalaHeadlines() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -286,7 +378,8 @@ export default function BellagalaHeadlines() {
     return {
       headlines: filteredHeadlines,
       metrics: activeFilter === 'all' || activeFilter === 'sales' ? mockSalesMetrics : [],
-      reviews: activeFilter === 'all' || mockReviews.length > 0 ? mockReviews : []
+      reviews: activeFilter === 'all' || mockReviews.length > 0 ? mockReviews : [],
+      mixedContent: createMixedContent(filteredHeadlines, weeklyGallery)
     };
   }, [activeFilter, searchQuery, headlines]);
 
@@ -350,22 +443,33 @@ export default function BellagalaHeadlines() {
           transition={{ duration: 0.6, delay: 0.2 }}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-6 pb-20">
-            {/* Headlines */}
-            {filteredContent.headlines.map((headline, index) => {
-              // Check if this headline has a Vimeo video
-              const hasVimeoVideo = headline.media?.some(m => 
+            {/* Mixed Content - Headlines and Gallery Images */}
+            {filteredContent.mixedContent.map((content) => {
+              if (content.type === 'gallery') {
+                return (
+                  <GalleryImageCard
+                    key={content.key}
+                    image={content.item}
+                    onLike={(id) => console.log('Gallery image liked:', id)}
+                    onClick={(image) => console.log('Gallery image clicked:', image)}
+                  />
+                );
+              }
+
+              // Handle headlines
+              const headline = content.item;
+              const hasVimeoVideo = headline.media?.some((m: any) => 
                 m.type === 'video' && m.url.includes('vimeo')
               );
 
-              // Check if this headline has portrait/square photos
-              const hasPortraitPhoto = headline.media?.some(m => 
+              const hasPortraitPhoto = headline.media?.some((m: any) => 
                 m.type === 'image' && (m.aspectRatio === 'portrait' || m.aspectRatio === 'square')
               );
 
               if (hasVimeoVideo) {
                 return (
                   <VideoHeadlineCard
-                    key={headline.id}
+                    key={content.key}
                     headline={headline}
                     onLike={handleLike}
                     onComment={handleComment}
@@ -377,7 +481,7 @@ export default function BellagalaHeadlines() {
               if (hasPortraitPhoto && headline.department === 'photography') {
                 return (
                   <PhotoHeadlineCard
-                    key={headline.id}
+                    key={content.key}
                     headline={headline}
                     onLike={handleLike}
                     onComment={handleComment}
@@ -388,10 +492,10 @@ export default function BellagalaHeadlines() {
 
               return (
                 <motion.div
-                  key={headline.id}
+                  key={content.key}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  transition={{ duration: 0.3, delay: 0.05 }}
                   className={headline.featured ? 'md:col-span-2' : ''}
                 >
                   <CleanHeadlineCard
