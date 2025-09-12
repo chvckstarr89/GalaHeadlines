@@ -59,20 +59,15 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                   variant="outline"
                   size="icon"
                   onClick={onMenuToggle}
-                  className="w-24 h-24 group-hover:w-32 transition-all duration-500 ease-out relative overflow-hidden bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
+                  className="w-24 h-24 transition-colors bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
                   data-testid="button-menu-toggle"
                 >
-                  {/* Icon - fades out on hover */}
                   {isMenuOpen ? (
-                    <X className="w-20 h-20 absolute left-2 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-0" />
+                    <X className="w-16 h-16" strokeWidth={2} />
                   ) : (
-                    <Menu className="w-20 h-20 absolute left-2 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-0" />
+                    <Menu className="w-16 h-16" strokeWidth={2} />
                   )}
-                  
-                  {/* Text - appears on hover */}
-                  <span className="absolute inset-0 flex items-center justify-center text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-300 delay-150">
-                    {isMenuOpen ? 'Close' : 'Menu'}
-                  </span>
+                  <span className="sr-only">{isMenuOpen ? 'Close Menu' : 'Open Menu'}</span>
                 </Button>
                 
                 {/* Tooltip */}
@@ -106,16 +101,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       size="icon"
                       onClick={() => onFilterChange(dept.id)}
                       className={`
-                        w-24 h-24 transition-all duration-500 ease-out relative overflow-hidden
-                        ${dept.label === 'All' ? 'group-hover:w-20' : 
-                          dept.label === 'Photography' ? 'group-hover:w-44' :
-                          dept.label === 'Videography' ? 'group-hover:w-44' :
-                          dept.label === 'Wow Factors' ? 'group-hover:w-40' :
-                          dept.label === 'Sales' ? 'group-hover:w-24' :
-                          dept.label === 'Marketing' ? 'group-hover:w-36' :
-                          dept.label === 'Operations' ? 'group-hover:w-40' :
-                          dept.label === 'HR' ? 'group-hover:w-16' :
-                          dept.label === 'Company' ? 'group-hover:w-36' : 'group-hover:w-32'}
+                        w-24 h-24 transition-colors
                         ${isActive 
                           ? dept.color + ' shadow-lg ring-2 ring-primary/20' 
                           : 'bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground'
@@ -123,13 +109,8 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       `}
                       data-testid={`filter-${dept.id}`}
                     >
-                      {/* Icon - slides to left on hover */}
-                      <Icon className="w-20 h-20 absolute left-2 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-0" />
-                      
-                      {/* Text - appears on hover */}
-                      <span className="absolute inset-0 flex items-center justify-center text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-300 delay-150">
-                        {dept.label}
-                      </span>
+                      <Icon className="w-16 h-16" strokeWidth={2} />
+                      <span className="sr-only">{dept.label}</span>
                     </Button>
                     
                     {/* Tooltip for better accessibility */}
