@@ -20,6 +20,19 @@ import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
 import BellagalaFloatingDock from './BellagalaFloatingDock';
 
+// Utility function to determine card size based on popularity (likes)
+const getPopularitySize = (likes: number): 'compact' | 'normal' | 'large' | 'extra-large' => {
+  if (likes >= 25) return 'extra-large'; // Super viral content
+  if (likes >= 15) return 'large';       // Highly popular content
+  if (likes >= 8) return 'normal';       // Moderately popular content
+  return 'compact';                      // Standard content
+};
+
+// Convert popularity size to CleanHeadlineCard size format
+const getCleanCardSize = (likes: number): 'compact' | 'normal' => {
+  return likes >= 8 ? 'normal' : 'compact';
+};
+
 // TODO: Remove mock data functionality
 const mockVisualHeadlines: VisualHeadline[] = [
   {
@@ -585,7 +598,10 @@ export default function BellagalaHeadlines() {
                 return (
                   <FocusableCard key={content.key} cardId={content.key}>
                     <VideoHeadlineCard
-                      headline={headline}
+                      headline={{
+                        ...headline,
+                        cardSize: getPopularitySize(headline.likes)
+                      }}
                       onLike={handleLike}
                       onComment={handleComment}
                       onClick={handleCardClick}
@@ -598,7 +614,10 @@ export default function BellagalaHeadlines() {
                 return (
                   <FocusableCard key={content.key} cardId={content.key}>
                     <PhotoHeadlineCard
-                      headline={headline}
+                      headline={{
+                        ...headline,
+                        cardSize: getPopularitySize(headline.likes)
+                      }}
                       onLike={handleLike}
                       onComment={handleComment}
                       onClick={handleCardClick}
@@ -610,11 +629,14 @@ export default function BellagalaHeadlines() {
               return (
                 <FocusableCard key={content.key} cardId={content.key}>
                   <CleanHeadlineCard
-                    headline={headline}
+                    headline={{
+                      ...headline,
+                      cardSize: getPopularitySize(headline.likes)
+                    }}
                     onLike={handleLike}
                     onComment={handleComment}
                     onClick={handleCardClick}
-                    size={Math.random() < 0.3 ? 'compact' : 'normal'}
+                    size={getCleanCardSize(headline.likes)}
                   />
                 </FocusableCard>
               );
