@@ -519,7 +519,7 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
             </TabsTrigger>
           </TabsList>
 
-          <div className="max-h-[60vh] overflow-y-auto">
+          <div>
             <TabsContent value="files" className="space-y-4">
               {/* File Upload Area */}
               <div
@@ -582,7 +582,7 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
                       </Button>
                     </div>
 
-                    <div className="grid gap-3 max-h-60 overflow-y-auto">
+                    <div className="grid gap-3">
                       {files.map((file) => (
                         <motion.div
                           key={file.id}
