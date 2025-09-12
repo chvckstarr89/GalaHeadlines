@@ -88,9 +88,9 @@ export default function MediaCarousel({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ 
-              duration: 1.2, 
+              duration: 2.4, 
               ease: [0.25, 0.46, 0.45, 0.94],
-              opacity: { duration: 1.2 }
+              opacity: { duration: 2.4 }
             }}
             className="absolute inset-0"
             drag={hasMultipleItems ? "x" : false}
@@ -104,11 +104,11 @@ export default function MediaCarousel({
                 alt={currentItem.alt}
                 className="w-full h-full object-cover"
                 loading="lazy"
-                initial={{ scale: 1 }}
+                initial={{ scale: 1.08 }}
                 animate={{ 
-                  scale: 1.05,
-                  x: [0, -10, 0],
-                  y: [0, -5, 0]
+                  scale: 1.12,
+                  x: [0, -8, 0],
+                  y: [0, -4, 0]
                 }}
                 transition={{
                   duration: 8,
