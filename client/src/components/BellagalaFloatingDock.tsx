@@ -50,34 +50,71 @@ const FloatingDockWithClick = ({
 }: {
   items: { title: string; icon: React.ReactNode; href: string; onClick?: () => void }[];
 }) => {
+  let iconCenters: number[] = [];
+  let dockLeft = 0;
+  let icons: HTMLElement[] = [];
+  let animationId: number | null = null;
+  let currentScales: number[] = [];
+
+  const initializeDock = (dock: HTMLDivElement) => {
+    const dockRect = dock.getBoundingClientRect();
+    dockLeft = dockRect.left;
+    icons = Array.from(dock.querySelectorAll('.dock-icon')) as HTMLElement[];
+    
+    // Cache icon centers using offsetLeft (not affected by transforms)
+    iconCenters = icons.map((icon) => icon.offsetLeft + icon.offsetWidth / 2);
+    currentScales = new Array(icons.length).fill(1);
+    
+    // Set transform origin for smooth scaling
+    icons.forEach(icon => {
+      icon.style.transformOrigin = 'bottom center';
+      icon.style.willChange = 'transform';
+    });
+  };
+
+  const updateScales = (mouseX: number) => {
+    if (animationId) return; // Already animating
+    
+    animationId = requestAnimationFrame(() => {
+      icons.forEach((icon, index) => {
+        const distance = Math.abs(mouseX - iconCenters[index]);
+        const sigma = 110;
+        const amplitude = 0.35;
+        
+        // Gaussian falloff for smooth scaling
+        const targetScale = 1 + amplitude * Math.exp(-(distance * distance) / (2 * sigma * sigma));
+        
+        // Smooth interpolation for buttery animation
+        currentScales[index] += (targetScale - currentScales[index]) * 0.2;
+        
+        icon.style.transform = `scale(${currentScales[index]})`;
+      });
+      
+      animationId = null;
+    });
+  };
+
   return (
     <div 
       className="mx-auto flex h-20 items-end gap-6 px-6 pb-4"
-      onMouseMove={(e) => {
-        // Handle mouse movement for magnification effect
-        const dock = e.currentTarget;
-        const rect = dock.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        
-        // Apply magnification to each icon based on distance
-        const icons = dock.querySelectorAll('.dock-icon');
-        icons.forEach((icon, index) => {
-          const iconRect = (icon as HTMLElement).getBoundingClientRect();
-          const iconCenterX = iconRect.left + iconRect.width / 2 - rect.left;
-          const distance = Math.abs(mouseX - iconCenterX);
-          const maxDistance = 180;
-          const scale = Math.max(1, 1.4 - (distance / maxDistance) * 0.4);
-          (icon as HTMLElement).style.transform = `scale(${scale})`;
-          (icon as HTMLElement).style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-        });
+      onPointerEnter={(e) => {
+        initializeDock(e.currentTarget);
       }}
-      onMouseLeave={(e) => {
-        // Reset all icons to normal size
-        const dock = e.currentTarget;
-        const icons = dock.querySelectorAll('.dock-icon');
-        icons.forEach((icon) => {
-          (icon as HTMLElement).style.transform = 'scale(1)';
-          (icon as HTMLElement).style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+      onPointerMove={(e) => {
+        if (iconCenters.length === 0) return;
+        const mouseX = e.clientX - dockLeft;
+        updateScales(mouseX);
+      }}
+      onPointerLeave={(e) => {
+        // Smooth reset to normal size
+        if (animationId) {
+          cancelAnimationFrame(animationId);
+          animationId = null;
+        }
+        
+        icons.forEach((icon, index) => {
+          icon.style.transform = 'scale(1)';
+          currentScales[index] = 1;
         });
       }}
     >
@@ -85,7 +122,8 @@ const FloatingDockWithClick = ({
         <button
           key={item.title}
           onClick={item.onClick}
-          className="dock-icon relative flex h-12 w-12 items-center justify-center rounded-full bg-gray-200 dark:bg-neutral-800 transition-all duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-neutral-700 group"
+          className="dock-icon relative flex h-12 w-12 items-center justify-center rounded-full bg-gray-200 dark:bg-neutral-800 transition-colors duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-neutral-700 group"
+          style={{ transformOrigin: 'bottom center' }}
           title={item.title}
         >
           <div className="h-6 w-6">{item.icon}</div>
