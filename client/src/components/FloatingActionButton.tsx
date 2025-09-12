@@ -11,18 +11,18 @@ interface FloatingActionButtonProps {
 const variantConfig = {
   create: {
     icon: Plus,
-    bg: 'bg-gradient-to-r from-brand-purple to-brand-purple-light',
-    hover: 'hover:from-brand-purple-light hover:to-brand-pink'
+    bg: 'bg-gradient-to-r from-brand-primary to-brand-secondary',
+    hover: 'hover:from-brand-secondary hover:to-brand-accent'
   },
   edit: {
     icon: Edit3,
-    bg: 'bg-gradient-to-r from-brand-blue to-brand-pink',
-    hover: 'hover:from-brand-pink hover:to-brand-purple-light'
+    bg: 'bg-gradient-to-r from-brand-neutral to-brand-accent',
+    hover: 'hover:from-brand-accent hover:to-brand-secondary'
   },
   admin: {
     icon: Settings,
-    bg: 'bg-gradient-to-r from-brand-purple-light to-brand-pink',
-    hover: 'hover:from-brand-purple hover:to-brand-purple-light'
+    bg: 'bg-gradient-to-r from-brand-secondary to-brand-accent',
+    hover: 'hover:from-brand-primary hover:to-brand-secondary'
   }
 };
 

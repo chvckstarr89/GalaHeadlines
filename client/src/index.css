@@ -58,11 +58,20 @@
   --chart-4: 200 85% 40%;
   --chart-5: 240 60% 35%;
 
-  /* Brand Colors - Ready for Bellagala Brand Kit */
-  --brand-primary: 270 80% 25%;
+  /* Bellagala Brand Colors - Semantic Design Tokens */
+  --brand-primary: 270 80% 25%;          /* Deep Purple - Primary brand color */
   --brand-primary-foreground: 280 90% 95%;
-  --brand-accent: 280 20% 88%;
-  --brand-accent-foreground: 270 60% 20%;
+  --brand-secondary: 280 90% 65%;        /* Bright Purple - Interactive elements */
+  --brand-secondary-foreground: 270 80% 15%;
+  --brand-accent: 320 85% 70%;           /* Pink - Highlights and accents */
+  --brand-accent-foreground: 320 60% 15%;
+  --brand-neutral: 200 85% 75%;          /* Sky Blue - Secondary accents */
+  --brand-neutral-foreground: 200 60% 15%;
+  
+  /* Wow Factors Department - Premium Purple Gradient */
+  --wow-primary: 270 80% 25%;
+  --wow-secondary: 280 90% 65%;
+  --wow-accent: 320 85% 70%;
   
   /* Typography Hierarchy */
   --text-headline: 240 6% 10%;
@@ -70,13 +79,19 @@
   --text-body: 240 4% 60%;
   --text-meta: 240 5% 55%;
   
-  /* Department Colors - Simplified */
-  --department-indicator: 240 6% 60%;
-  --department-accent: 270 80% 25%;
+  /* Department Colors - Semantic Tokens */
+  --dept-photography: 41 100% 58%;       /* Amber - Photography */
+  --dept-videography: 217 91% 60%;       /* Blue - Videography */
+  --dept-sales: 142 76% 47%;             /* Green - Sales success */
+  --dept-marketing: 188 86% 53%;         /* Cyan - Marketing */
+  --dept-operations: 220 9% 46%;         /* Gray - Operations */
+  --dept-hr: 330 81% 60%;                /* Pink - HR */
+  --dept-company: 270 80% 25%;           /* Brand Purple - Company */
 
-  --font-sans: Open Sans, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-primary: "Playfair Display", Georgia, serif;
+  --font-secondary: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", Menlo, monospace;
   --radius: .5rem; /* 8px */
   --shadow-2xs: 0px 2px 0px 0px hsl(240 6% 10% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(240 6% 10% / 0.00);
@@ -191,7 +206,21 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    font-family: var(--font-body);
+    @apply antialiased bg-background text-foreground;
+  }
+
+  /* Typography Hierarchy - Bellagala Brand Standards */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary);
+    font-weight: 600;
+  }
+
+  /* Secondary typography for CTAs and subheaders with 100 tracking */
+  .font-secondary {
+    font-family: var(--font-secondary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 }
 
@@ -364,12 +393,26 @@
   }
 
   /* Gradient backgrounds for Bellagala brand */
+  /* Bellagala Brand Gradients - Using Semantic Tokens */
   .gradient-brand-primary {
-    background: linear-gradient(135deg, hsl(270 80% 25%) 0%, hsl(280 90% 65%) 50%, hsl(320 85% 70%) 100%);
+    background: linear-gradient(135deg, hsl(var(--brand-primary)) 0%, hsl(var(--brand-secondary)) 50%, hsl(var(--brand-accent)) 100%);
   }
 
   .gradient-brand-wow {
-    background: linear-gradient(135deg, hsl(270 80% 25%) 0%, hsl(280 90% 65%) 30%, hsl(320 85% 70%) 70%, hsl(200 85% 75%) 100%);
+    background: linear-gradient(135deg, hsl(var(--wow-primary)) 0%, hsl(var(--wow-secondary)) 30%, hsl(var(--wow-accent)) 70%, hsl(var(--brand-neutral)) 100%);
+  }
+
+  /* Department Gradients */
+  .gradient-dept-photography {
+    background: linear-gradient(135deg, hsl(var(--dept-photography) / 0.2) 0%, hsl(var(--dept-photography) / 0.1) 100%);
+  }
+
+  .gradient-dept-videography {
+    background: linear-gradient(135deg, hsl(var(--dept-videography) / 0.2) 0%, hsl(var(--dept-videography) / 0.1) 100%);
+  }
+
+  .gradient-dept-hr {
+    background: linear-gradient(135deg, hsl(var(--dept-hr) / 0.2) 0%, hsl(var(--dept-hr) / 0.1) 100%);
   }
 
   /* Infinite Moving Cards Animation */

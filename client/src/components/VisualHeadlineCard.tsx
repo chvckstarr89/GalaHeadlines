@@ -32,58 +32,58 @@ interface VisualHeadlineCardProps {
 
 const departmentConfig = {
   'photography': {
-    bg: 'bg-gradient-to-br from-amber-50 to-orange-100',
+    bg: 'gradient-dept-photography',
     text: 'text-gray-900',
-    badge: 'bg-amber-100 text-amber-800 border-amber-200',
+    badge: 'bg-dept-photography/10 text-dept-photography border-dept-photography/20 font-secondary',
     icon: Camera,
     minHeight: 'min-h-[400px]'
   },
   'videography': {
-    bg: 'bg-gradient-to-br from-blue-50 to-indigo-100',
+    bg: 'gradient-dept-videography',
     text: 'text-gray-900',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
+    badge: 'bg-dept-videography/10 text-dept-videography border-dept-videography/20 font-secondary',
     icon: Video,
     minHeight: 'min-h-[450px]'
   },
   'wow-factors': {
-    bg: 'bg-gradient-to-br from-brand-purple via-brand-purple-light to-brand-pink',
+    bg: 'gradient-brand-wow',
     text: 'text-white',
-    badge: 'bg-white/20 text-white border-white/30',
+    badge: 'bg-white/20 text-white border-white/30 font-secondary',
     icon: Sparkles,
     minHeight: 'min-h-[500px]'
   },
   'sales': {
     bg: 'bg-card hover:bg-card/80',
     text: 'text-card-foreground',
-    badge: 'bg-green-100 text-green-800 border-green-200',
+    badge: 'bg-dept-sales/10 text-dept-sales border-dept-sales/20 font-secondary',
     icon: null,
     minHeight: 'min-h-[300px]'
   },
   'marketing': {
-    bg: 'bg-gradient-to-br from-brand-blue/20 to-brand-blue/10',
+    bg: 'gradient-dept-marketing',
     text: 'text-card-foreground',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
+    badge: 'bg-dept-marketing/10 text-dept-marketing border-dept-marketing/20 font-secondary',
     icon: null,
     minHeight: 'min-h-[250px]'
   },
   'operations': {
     bg: 'bg-card hover:bg-card/80',
     text: 'text-card-foreground',
-    badge: 'bg-gray-100 text-gray-800 border-gray-200',
+    badge: 'bg-dept-operations/10 text-dept-operations border-dept-operations/20 font-secondary',
     icon: null,
     minHeight: 'min-h-[200px]'
   },
   'hr': {
-    bg: 'bg-gradient-to-br from-brand-pink/20 to-brand-pink/10',
+    bg: 'gradient-dept-hr',
     text: 'text-card-foreground',
-    badge: 'bg-pink-100 text-pink-800 border-pink-200',
+    badge: 'bg-dept-hr/10 text-dept-hr border-dept-hr/20 font-secondary',
     icon: null,
     minHeight: 'min-h-[250px]'
   },
   'company': {
     bg: 'bg-card hover:bg-card/80',
     text: 'text-card-foreground',
-    badge: 'bg-purple-100 text-purple-800 border-purple-200',
+    badge: 'bg-dept-company/10 text-dept-company border-dept-company/20 font-secondary',
     icon: null,
     minHeight: 'min-h-[280px]'
   }
@@ -167,13 +167,13 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                 {headline.department.replace('-', ' ').toUpperCase()}
               </Badge>
               {headline.featured && (
-                <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                <Badge className="bg-brand-accent/10 text-brand-accent border-brand-accent/20 font-secondary">
                   <Sparkles className="w-3 h-3 mr-1" />
                   WOW FACTOR
                 </Badge>
               )}
               {isNew(headline.createdAt) && (
-                <Badge className="bg-red-100 text-red-800 border-red-200">
+                <Badge className="bg-destructive/10 text-destructive border-destructive/20 font-secondary">
                   NEW
                 </Badge>
               )}
@@ -201,7 +201,7 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
               <Button 
                 variant="outline" 
                 size="sm" 
-                className="mt-4 self-start"
+                className="mt-4 self-start font-secondary"
                 onClick={(e) => {
                   e.stopPropagation();
                   window.open(headline.ctaUrl, '_blank');

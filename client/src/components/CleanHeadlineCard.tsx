@@ -13,15 +13,16 @@ interface CleanHeadlineCardProps {
   size?: 'normal' | 'compact';
 }
 
-const departmentColors = {
-  photography: '#f59e0b',
-  videography: '#3b82f6', 
-  'wow-factors': '#8b5cf6',
-  sales: '#10b981',
-  marketing: '#06b6d4',
-  operations: '#6b7280',
-  hr: '#ec4899',
-  company: '#8b5cf6'
+// Using semantic design tokens for department colors
+const departmentColorClasses = {
+  photography: 'text-dept-photography',
+  videography: 'text-dept-videography', 
+  'wow-factors': 'text-brand-primary',
+  sales: 'text-dept-sales',
+  marketing: 'text-dept-marketing',
+  operations: 'text-dept-operations',
+  hr: 'text-dept-hr',
+  company: 'text-dept-company'
 } as const;
 
 const departmentIcons = {
@@ -38,7 +39,7 @@ const departmentIcons = {
 export default function CleanHeadlineCard({ headline, onLike, onComment, onClick, size = 'normal' }: CleanHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   
-  const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
+  const departmentColorClass = departmentColorClasses[headline.department as keyof typeof departmentColorClasses] || departmentColorClasses.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const primaryMedia = headline.media && headline.media.length > 0 ? headline.media[0] : null;
 
@@ -63,8 +64,7 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
         {/* Background Watermark Icon */}
         <div className="absolute bottom-4 right-4 pointer-events-none">
           <DepartmentIcon 
-            className="w-24 h-24 opacity-5"
-            style={{ color: departmentColor }}
+            className={`w-24 h-24 opacity-5 ${departmentColorClass}`}
           />
         </div>
         
@@ -72,8 +72,7 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
           {/* Department indicator - Simple dot + label */}
           <div className="flex items-center gap-2 mb-4">
             <div 
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: departmentColor }}
+              className={`w-2 h-2 rounded-full bg-current ${departmentColorClass}`}
             />
             <span className="text-xs text-gray-500 font-medium">
               {headline.department.replace('-', ' ').toUpperCase()}
@@ -90,7 +89,7 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
                   {headline.title}
                 </h3>
                 {headline.featured && (
-                  <Sparkles className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: departmentColor }} />
+                  <Sparkles className={`w-5 h-5 mt-1 flex-shrink-0 ${departmentColorClass}`} />
                 )}
               </div>
               

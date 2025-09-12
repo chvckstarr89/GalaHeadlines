@@ -11,13 +11,38 @@ export default {
         sm: ".1875rem", /* 3px */
       },
       colors: {
-        // Bellagala Brand Colors
-        'brand-purple': {
-          DEFAULT: 'hsl(270 80% 25%)', // Deep Purple
-          light: 'hsl(280 90% 65%)',   // Bright Purple
+        // Bellagala Brand Colors - Semantic Design Tokens
+        'brand-primary': {
+          DEFAULT: 'hsl(var(--brand-primary) / <alpha-value>)',
+          foreground: 'hsl(var(--brand-primary-foreground) / <alpha-value>)',
         },
-        'brand-pink': 'hsl(320 85% 70%)',  // Pink Accent
-        'brand-blue': 'hsl(200 85% 75%)',  // Sky Blue
+        'brand-secondary': {
+          DEFAULT: 'hsl(var(--brand-secondary) / <alpha-value>)',
+          foreground: 'hsl(var(--brand-secondary-foreground) / <alpha-value>)',
+        },
+        'brand-accent': {
+          DEFAULT: 'hsl(var(--brand-accent) / <alpha-value>)',
+          foreground: 'hsl(var(--brand-accent-foreground) / <alpha-value>)',
+        },
+        'brand-neutral': {
+          DEFAULT: 'hsl(var(--brand-neutral) / <alpha-value>)',
+          foreground: 'hsl(var(--brand-neutral-foreground) / <alpha-value>)',
+        },
+        // Department Colors
+        'dept-photography': 'hsl(var(--dept-photography) / <alpha-value>)',
+        'dept-videography': 'hsl(var(--dept-videography) / <alpha-value>)',
+        'dept-sales': 'hsl(var(--dept-sales) / <alpha-value>)',
+        'dept-marketing': 'hsl(var(--dept-marketing) / <alpha-value>)',
+        'dept-operations': 'hsl(var(--dept-operations) / <alpha-value>)',
+        'dept-hr': 'hsl(var(--dept-hr) / <alpha-value>)',
+        'dept-company': 'hsl(var(--dept-company) / <alpha-value>)',
+        // Legacy support - will be deprecated
+        'brand-purple': {
+          DEFAULT: 'hsl(var(--brand-primary) / <alpha-value>)',
+          light: 'hsl(var(--brand-secondary) / <alpha-value>)',
+        },
+        'brand-pink': 'hsl(var(--brand-accent) / <alpha-value>)',
+        'brand-blue': 'hsl(var(--brand-neutral) / <alpha-value>)',
         // Flat / base colors (regular buttons)
         background: "hsl(var(--background) / <alpha-value>)",
         foreground: "hsl(var(--foreground) / <alpha-value>)",
@@ -90,9 +115,12 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
+        primary: ["var(--font-primary)"],
+        secondary: ["var(--font-secondary)"],
+        body: ["var(--font-body)"],
         mono: ["var(--font-mono)"],
+        sans: ["var(--font-body)"], // Default fallback
+        serif: ["var(--font-primary)"], // Default fallback
       },
       keyframes: {
         "accordion-down": {

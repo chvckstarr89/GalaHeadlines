@@ -90,7 +90,7 @@ const AdminDashboard = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-primary mx-auto mb-4"></div>
           <p className="text-muted-foreground">Checking authentication...</p>
         </div>
       </div>
@@ -212,21 +212,21 @@ const AdminDashboard = () => {
         <Sidebar>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel className="text-lg font-bold text-purple-600 mb-2">
+              <SidebarGroupLabel className="text-lg font-bold text-brand-primary mb-2 font-secondary">
                 Admin Dashboard
               </SidebarGroupLabel>
               <div className="px-3 mb-4">
-                <div className="flex items-center gap-3 p-2 rounded-lg bg-purple-50">
-                  <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white text-sm font-semibold">
+                <div className="flex items-center gap-3 p-2 rounded-lg bg-brand-primary/5">
+                  <div className="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center text-white text-sm font-semibold">
                     {user.firstName?.charAt(0) || user.email.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-purple-900 truncate">
+                    <p className="text-sm font-medium text-brand-primary truncate">
                       {user.firstName} {user.lastName}
                     </p>
-                    <p className="text-xs text-purple-600 truncate">{user.email}</p>
+                    <p className="text-xs text-brand-primary/70 truncate">{user.email}</p>
                   </div>
-                  <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
+                  <Badge variant="secondary" className="bg-brand-primary/10 text-brand-primary text-xs font-secondary">
                     <Shield className="w-3 h-3 mr-1" />
                     Admin
                   </Badge>
@@ -243,12 +243,12 @@ const AdminDashboard = () => {
                       <SidebarMenuItem key={item.id}>
                         <SidebarMenuButton 
                           onClick={() => handleTabChange(item.id)}
-                          className={`w-full ${isActive ? 'bg-purple-100 text-purple-900 border-r-2 border-purple-600' : 'hover-elevate'}`}
+                          className={`w-full ${isActive ? 'bg-brand-primary/10 text-brand-primary border-r-2 border-brand-primary' : 'hover-elevate'}`}
                           data-testid={`button-tab-${item.id}`}
                         >
-                          <Icon className={`w-5 h-5 ${isActive ? 'text-purple-600' : 'text-muted-foreground'}`} />
+                          <Icon className={`w-5 h-5 ${isActive ? 'text-brand-primary' : 'text-muted-foreground'}`} />
                           <div className="flex-1 text-left">
-                            <p className={`font-medium ${isActive ? 'text-purple-900' : 'text-foreground'}`}>
+                            <p className={`font-medium ${isActive ? 'text-brand-primary' : 'text-foreground'}`}>
                               {item.title}
                             </p>
                             <p className="text-xs text-muted-foreground">

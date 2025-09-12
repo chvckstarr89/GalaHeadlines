@@ -349,16 +349,16 @@ const HeadlinesTab = () => {
 
   const getDepartmentBadgeColor = (department: string) => {
     const colors = {
-      'photography': 'bg-blue-100 text-blue-800',
-      'videography': 'bg-purple-100 text-purple-800',
-      'wow-factors': 'bg-yellow-100 text-yellow-800',
-      'sales': 'bg-green-100 text-green-800',
-      'marketing': 'bg-pink-100 text-pink-800',
-      'operations': 'bg-orange-100 text-orange-800',
-      'hr': 'bg-indigo-100 text-indigo-800',
-      'company': 'bg-gray-100 text-gray-800',
+      'photography': 'bg-dept-photography/10 text-dept-photography border-dept-photography/20 font-secondary',
+      'videography': 'bg-dept-videography/10 text-dept-videography border-dept-videography/20 font-secondary',
+      'wow-factors': 'bg-brand-accent/10 text-brand-accent border-brand-accent/20 font-secondary',
+      'sales': 'bg-dept-sales/10 text-dept-sales border-dept-sales/20 font-secondary',
+      'marketing': 'bg-dept-marketing/10 text-dept-marketing border-dept-marketing/20 font-secondary',
+      'operations': 'bg-dept-operations/10 text-dept-operations border-dept-operations/20 font-secondary',
+      'hr': 'bg-dept-hr/10 text-dept-hr border-dept-hr/20 font-secondary',
+      'company': 'bg-dept-company/10 text-dept-company border-dept-company/20 font-secondary',
     };
-    return colors[department as keyof typeof colors] || 'bg-gray-100 text-gray-800';
+    return colors[department as keyof typeof colors] || 'bg-dept-company/10 text-dept-company border-dept-company/20 font-secondary';
   };
 
   const HeadlineForm = ({ form, onSubmit, submitText, selectedMediaIds, onMediaSelection }: {

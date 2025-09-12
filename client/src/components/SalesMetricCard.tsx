@@ -21,27 +21,27 @@ interface SalesMetricCardProps {
 const categoryConfig = {
   revenue: {
     icon: DollarSign,
-    gradient: 'bg-gradient-to-br from-green-500 to-emerald-600',
-    bgLight: 'bg-green-50',
-    textColor: 'text-green-900'
+    gradient: 'bg-gradient-to-br from-dept-sales to-emerald-600',
+    bgLight: 'bg-dept-sales/5',
+    textColor: 'text-dept-sales'
   },
   bookings: {
     icon: Target,
-    gradient: 'bg-gradient-to-br from-blue-500 to-cyan-600',
-    bgLight: 'bg-blue-50',
-    textColor: 'text-blue-900'
+    gradient: 'bg-gradient-to-br from-dept-marketing to-cyan-600',
+    bgLight: 'bg-dept-marketing/5',
+    textColor: 'text-dept-marketing'
   },
   leads: {
     icon: Users,
-    gradient: 'bg-gradient-to-br from-purple-500 to-violet-600',
-    bgLight: 'bg-purple-50',
-    textColor: 'text-purple-900'
+    gradient: 'bg-gradient-to-br from-brand-secondary to-violet-600',
+    bgLight: 'bg-brand-secondary/5',
+    textColor: 'text-brand-secondary'
   },
   performance: {
     icon: TrendingUp,
-    gradient: 'bg-gradient-to-br from-orange-500 to-red-600',
-    bgLight: 'bg-orange-50',
-    textColor: 'text-orange-900'
+    gradient: 'bg-gradient-to-br from-brand-accent to-red-600',
+    bgLight: 'bg-brand-accent/5',
+    textColor: 'text-brand-accent'
   }
 };
 
