@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Users, BarChart3, Calendar } from 'lucide-react';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
+import { MasonryWithFocus, FocusableCard } from './MasonryWithFocus';
 import CleanHeadlineCard from './CleanHeadlineCard';
 import VideoHeadlineCard from './VideoHeadlineCard';
 import PhotoHeadlineCard from './PhotoHeadlineCard';
@@ -16,7 +17,6 @@ import AdminModal from './AdminModal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
-import BellagalaFocusCards from './BellagalaFocusCards';
 
 // TODO: Remove mock data functionality
 const mockVisualHeadlines: VisualHeadline[] = [
@@ -567,36 +567,24 @@ export default function BellagalaHeadlines() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         
-        {/* Featured Work Showcase - Using actual content */}
-        {activeFilter === 'all' && (
-          <div className="mb-12">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Featured Work</h2>
-              <p className="text-gray-600">Our latest photography and videography highlights</p>
-            </div>
-            <BellagalaFocusCards 
-              headlines={filteredContent.headlines} 
-              galleryImages={weeklyGallery} 
-            />
-          </div>
-        )}
         {/* Content Grid */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-6 pb-20">
+          <MasonryWithFocus className="pb-20">
             {/* Mixed Content - Headlines and Gallery Images */}
             {filteredContent.mixedContent.map((content) => {
               if (content.type === 'gallery') {
                 return (
-                  <GalleryImageCard
-                    key={content.key}
-                    image={content.item}
-                    onLike={(id) => console.log('Gallery image liked:', id)}
-                    onClick={(image) => console.log('Gallery image clicked:', image)}
-                  />
+                  <FocusableCard key={content.key} cardId={content.key}>
+                    <GalleryImageCard
+                      image={content.item}
+                      onLike={(id) => console.log('Gallery image liked:', id)}
+                      onClick={(image) => console.log('Gallery image clicked:', image)}
+                    />
+                  </FocusableCard>
                 );
               }
 
@@ -612,61 +600,63 @@ export default function BellagalaHeadlines() {
 
               if (hasVimeoVideo) {
                 return (
-                  <VideoHeadlineCard
-                    key={content.key}
-                    headline={headline}
-                    onLike={handleLike}
-                    onComment={handleComment}
-                    onClick={handleCardClick}
-                  />
+                  <FocusableCard key={content.key} cardId={content.key}>
+                    <VideoHeadlineCard
+                      headline={headline}
+                      onLike={handleLike}
+                      onComment={handleComment}
+                      onClick={handleCardClick}
+                    />
+                  </FocusableCard>
                 );
               }
 
               if (hasPortraitPhoto && headline.department === 'photography') {
                 return (
-                  <PhotoHeadlineCard
-                    key={content.key}
-                    headline={headline}
-                    onLike={handleLike}
-                    onComment={handleComment}
-                    onClick={handleCardClick}
-                  />
+                  <FocusableCard key={content.key} cardId={content.key}>
+                    <PhotoHeadlineCard
+                      headline={headline}
+                      onLike={handleLike}
+                      onComment={handleComment}
+                      onClick={handleCardClick}
+                    />
+                  </FocusableCard>
                 );
               }
 
               return (
-                <motion.div
-                  key={content.key}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.05 }}
-                  className={headline.featured ? 'md:col-span-2' : ''}
-                >
-                  <CleanHeadlineCard
-                    headline={headline}
-                    onLike={handleLike}
-                    onComment={handleComment}
-                    onClick={handleCardClick}
-                    size={Math.random() < 0.3 ? 'compact' : 'normal'}
-                  />
-                </motion.div>
+                <FocusableCard key={content.key} cardId={content.key}>
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.05 }}
+                  >
+                    <CleanHeadlineCard
+                      headline={headline}
+                      onLike={handleLike}
+                      onComment={handleComment}
+                      onClick={handleCardClick}
+                      size={Math.random() < 0.3 ? 'compact' : 'normal'}
+                    />
+                  </motion.div>
+                </FocusableCard>
               );
             })}
 
             {/* Sales Metrics */}
             {filteredContent.metrics.map((metric, index) => (
-              <div key={metric.id}>
+              <FocusableCard key={metric.id} cardId={metric.id}>
                 <SalesMetricCard metric={metric} />
-              </div>
+              </FocusableCard>
             ))}
 
             {/* Reviews */}
             {filteredContent.reviews.map((review, index) => (
-              <div key={review.id}>
+              <FocusableCard key={review.id} cardId={review.id}>
                 <ReviewCard review={review} />
-              </div>
+              </FocusableCard>
             ))}
-          </div>
+          </MasonryWithFocus>
         </motion.div>
 
         {/* Empty State */}

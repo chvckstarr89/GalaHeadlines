@@ -1,0 +1,66 @@
+import { useState, createContext, useContext } from 'react';
+import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
+
+// Context to manage focus state across all masonry items
+interface FocusContextType {
+  hoveredCard: string | null;
+  setHoveredCard: (id: string | null) => void;
+}
+
+const FocusContext = createContext<FocusContextType>({
+  hoveredCard: null,
+  setHoveredCard: () => {},
+});
+
+interface MasonryWithFocusProps {
+  children: React.ReactNode;
+  className?: string;
+  gap?: number;
+  rowUnit?: number;
+  minColumnWidth?: number;
+}
+
+export function MasonryWithFocus({ children, ...props }: MasonryWithFocusProps) {
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+
+  return (
+    <FocusContext.Provider value={{ hoveredCard, setHoveredCard }}>
+      <TrueMasonryGrid {...props}>
+        {children}
+      </TrueMasonryGrid>
+    </FocusContext.Provider>
+  );
+}
+
+interface FocusableCardProps {
+  cardId: string;
+  children: React.ReactNode;
+  columnSpan?: 1 | 2;
+  onResize?: () => void;
+}
+
+export function FocusableCard({ cardId, children, columnSpan, onResize }: FocusableCardProps) {
+  const { hoveredCard, setHoveredCard } = useContext(FocusContext);
+  
+  const isHovered = hoveredCard === cardId;
+  const isSiblingHovered = hoveredCard !== null && hoveredCard !== cardId;
+
+  return (
+    <MasonryItem 
+      columnSpan={columnSpan} 
+      onResize={onResize}
+    >
+      <div
+        onMouseEnter={() => setHoveredCard(cardId)}
+        onMouseLeave={() => setHoveredCard(null)}
+        className={`transition-all duration-300 ease-out ${
+          isSiblingHovered ? 'blur-sm scale-[0.98] opacity-75' : ''
+        } ${
+          isHovered ? 'scale-[1.02] z-10 relative' : ''
+        }`}
+      >
+        {children}
+      </div>
+    </MasonryItem>
+  );
+}
