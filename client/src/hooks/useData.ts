@@ -37,7 +37,8 @@ function transformHeadlineToVisual(headline: HeadlineWithMedia): VisualHeadline 
     createdAt: new Date(headline.createdAt),
     ctaText: headline.ctaText || undefined,
     ctaUrl: headline.ctaUrl || undefined,
-    cardSize: headline.cardSize || 'medium'
+    cardSize: headline.cardSize || 'medium',
+    visible: headline.visible
   };
 }
 

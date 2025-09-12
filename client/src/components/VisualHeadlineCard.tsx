@@ -21,6 +21,7 @@ export interface VisualHeadline {
   ctaText?: string;
   ctaUrl?: string;
   cardSize?: 'small' | 'medium' | 'large' | 'extra-large';
+  visible: boolean;
 }
 
 interface VisualHeadlineCardProps {
