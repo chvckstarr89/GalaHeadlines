@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 
 interface TrueMasonryGridProps {
@@ -25,15 +25,15 @@ function useMasonryItem(rowUnit: number, gap: number) {
   const measureAndSetRowSpan = useCallback(() => {
     if (!ref.current) return;
     
-    // Use scrollHeight to get intrinsic content size (not constrained by grid)
-    const height = ref.current.scrollHeight;
-    // Correct calculation: gap is handled by CSS Grid, just divide height by rowUnit
-    const span = Math.ceil(height / rowUnit);
+    // Use getBoundingClientRect for more reliable height measurement
+    const height = ref.current.getBoundingClientRect().height;
+    // Include gap in span calculation for proper grid sizing
+    const span = Math.ceil((height + gap) / rowUnit);
     setRowSpan(Math.max(1, span)); // Ensure minimum span of 1
   }, [rowUnit, gap]);
 
   // Use layoutEffect for initial measurement before first paint
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ref.current) return;
 
     // Initial measurement
@@ -118,7 +118,7 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
         '--column-span': columnSpan,
         gridRowEnd: `span ${rowSpan}`,
         gridColumn: `span ${columnSpan}`,
-        transform: scatterTransform,
+        // transform: scatterTransform, // Temporarily disabled to fix layout issues
       } as React.CSSProperties}
       className="masonry-item"
       initial={{ opacity: 0, scale: 0.98 }}
@@ -150,6 +150,7 @@ export default function TrueMasonryGrid({
         gap: `${gap}px`,
         gridAutoRows: `${rowUnit}px`,
         gridAutoFlow: 'row dense', // This is key for true masonry packing
+        overflow: 'visible', // Ensure no clipping of grid items
       }}
     >
       {children}
