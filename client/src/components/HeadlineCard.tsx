@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Heart, MessageSquare, ExternalLink, Sparkles, Star } from 'lucide-react';
+import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
 
 export interface Headline {
   id: string;
@@ -21,6 +22,7 @@ export interface Headline {
   createdAt: Date;
   ctaText?: string;
   ctaUrl?: string;
+  cardSize?: CardSize;
 }
 
 interface HeadlineCardProps {
@@ -78,6 +80,11 @@ const isNew = (date: Date) => {
 export default function HeadlineCard({ headline, onLike, onComment, onClick }: HeadlineCardProps) {
   const [lastTap, setLastTap] = useState(0);
   const config = departmentConfig[headline.department];
+  
+  // Get card size based on headline cardSize property, defaulting to 'medium'
+  const cardSize: CardSize = headline.cardSize || 'medium';
+  const columnSpanClass = sizeToColClass(cardSize);
+  const minHeightClass = sizeToMinHeight(cardSize);
 
   const handleDoubleTap = () => {
     const now = Date.now();
@@ -93,11 +100,11 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       whileHover={{ y: -8, transition: { duration: 0.2 } }}
-      className="cursor-pointer"
+      className={`cursor-pointer ${columnSpanClass}`}
       onClick={() => onClick?.(headline.id)}
       onTouchEnd={handleDoubleTap}
     >
-      <Card className={`${config.bg} ${config.text} ${config.minHeight} border border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden`}>
+      <Card className={`${config.bg} ${config.text} ${minHeightClass} border border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden`}>
         {/* Media Content */}
         {headline.mediaUrl && headline.contentType === 'image' && (
           <div className="aspect-video overflow-hidden">

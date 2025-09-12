@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Heart, MessageSquare, ExternalLink, Sparkles, Play, Camera, Video } from 'lucide-react';
 import MediaCarousel, { type MediaItem } from './MediaCarousel';
+import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
 
 export interface VisualHeadline {
   id: string;
@@ -90,12 +91,6 @@ const departmentConfig = {
   }
 };
 
-const cardSizes = {
-  'small': 'min-h-[250px]',
-  'medium': 'min-h-[350px]',
-  'large': 'min-h-[450px]',
-  'extra-large': 'min-h-[550px]'
-};
 
 const isNew = (date: Date) => {
   const now = new Date();
@@ -107,7 +102,11 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
   const [lastTap, setLastTap] = useState(0);
   const config = departmentConfig[headline.department];
   const Icon = config.icon;
-  const cardHeight = cardSizes[headline.cardSize || 'medium'];
+  
+  // Get card size based on headline cardSize property, defaulting to 'medium'
+  const cardSize: CardSize = headline.cardSize || 'medium';
+  const columnSpanClass = sizeToColClass(cardSize);
+  const cardHeight = sizeToMinHeight(cardSize);
   
   const hasVideo = headline.media.some(item => item.type === 'video');
   const hasImages = headline.media.some(item => item.type === 'image');
@@ -126,7 +125,7 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       whileHover={{ y: -8, transition: { duration: 0.2 } }}
-      className="cursor-pointer"
+      className={`cursor-pointer ${columnSpanClass}`}
       onClick={() => onClick?.(headline.id)}
       onTouchEnd={handleDoubleTap}
     >

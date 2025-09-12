@@ -3,6 +3,7 @@ import { Heart, Play, Camera, Video, Settings, TrendingUp, Megaphone, Users, Bui
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type VisualHeadline } from './VisualHeadlineCard';
+import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
 
 interface VideoHeadlineCardProps {
   headline: VisualHeadline;
@@ -38,23 +39,6 @@ function getVimeoId(url: string): string | null {
   return match ? match[1] : null;
 }
 
-// Card size mapping for video cards
-const cardSizeClasses = {
-  'small': 'min-h-[280px]',
-  'medium': 'min-h-[350px]', 
-  'normal': 'min-h-[350px]', 
-  'large': 'min-h-[450px]',
-  'extra-large': 'min-h-[550px]'
-};
-
-// Column span mapping based on card size
-const cardSizeColumnSpan = {
-  'small': 'col-span-1',
-  'medium': 'col-span-1 md:col-span-2', 
-  'normal': 'col-span-1 md:col-span-2', 
-  'large': 'col-span-1 md:col-span-2',
-  'extra-large': 'col-span-1 md:col-span-2 lg:col-span-2'
-};
 
 export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
@@ -65,9 +49,10 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
   const videoMedia = headline.media?.find(m => m.type === 'video' && m.url.includes('vimeo'));
   const vimeoId = videoMedia ? getVimeoId(videoMedia.url) : null;
   
-  // Get card size class and column span based on cardSize prop  
-  const cardSizeClass = cardSizeClasses[headline.cardSize || 'medium'];
-  const columnSpanClass = cardSizeColumnSpan[headline.cardSize || 'medium'];
+  // Get card size class and column span based on cardSize prop using centralized layout system
+  const cardSize: CardSize = headline.cardSize || 'medium';
+  const cardSizeClass = sizeToMinHeight(cardSize);
+  const columnSpanClass = sizeToColClass(cardSize);
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -90,7 +75,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
 
   return (
     <div
-      className={`cursor-pointer ${columnSpanClass} transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'}`}
+      className={`cursor-pointer transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'} ${columnSpanClass}`}
       onClick={handleCardClick}
       data-testid={`card-video-${headline.id}`}
     >

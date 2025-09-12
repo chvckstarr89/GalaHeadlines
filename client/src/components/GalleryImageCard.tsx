@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import MediaCarousel, { MediaItem } from './MediaCarousel';
+import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
 
 interface GalleryImage {
   id: string;
@@ -14,6 +15,7 @@ interface GalleryImage {
   photographer?: string;
   location?: string;
   media?: MediaItem[]; // Array of images for carousel
+  cardSize?: CardSize; // For dynamic column spanning
 }
 
 interface GalleryImageCardProps {
@@ -37,27 +39,21 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
   const hasMultipleImages = image.media && image.media.length > 1;
   const totalImages = image.media?.length || 1;
 
-  // Determine card size based on aspect ratio
-  const getCardClasses = () => {
-    switch (image.aspectRatio) {
-      case 'portrait':
-        return 'col-span-1 row-span-2'; // 1 wide, 2 tall
-      case 'landscape':
-        return 'col-span-2 row-span-1'; // 2 wide, 1 tall
-      case 'square':
-        return 'col-span-1 row-span-1'; // 1 wide, 1 tall
-      default:
-        return 'col-span-1 row-span-1';
-    }
-  };
+  // Prioritize cardSize over aspectRatio for column spanning
+  const cardSize: CardSize = image.cardSize || 'medium';
+  const columnSpanClass = sizeToColClass(cardSize);
+  const minHeightClass = sizeToMinHeight(cardSize);
+  
+  // aspectRatio can still be used for other layout decisions if needed in the future
+  // but column spanning is now controlled by cardSize through the centralized layout system
 
   return (
     <div
-      className={`cursor-pointer ${getCardClasses()}`}
+      className={`cursor-pointer ${columnSpanClass}`}
       onClick={() => onClick?.(image)}
       data-testid={`gallery-image-${image.id}`}
     >
-      <Card className="bg-white border-0 shadow-lg hover-elevate transition-all duration-300 overflow-hidden relative group h-full">
+      <Card className={`bg-white border-0 shadow-lg hover-elevate transition-all duration-300 overflow-hidden relative group h-full ${minHeightClass}`}>
         {/* MediaCarousel for multiple images, or single image background */}
         {hasMultipleImages ? (
           <MediaCarousel 
