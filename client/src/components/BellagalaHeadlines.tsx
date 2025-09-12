@@ -16,7 +16,7 @@ import AdminModal from './AdminModal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
-import FocusCardsDemo from './focus-cards-demo';
+import BellagalaFocusCards from './BellagalaFocusCards';
 
 // TODO: Remove mock data functionality
 const mockVisualHeadlines: VisualHeadline[] = [
@@ -567,14 +567,17 @@ export default function BellagalaHeadlines() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         
-        {/* Focus Cards Demo Section - Temporary showcase */}
+        {/* Featured Work Showcase - Using actual content */}
         {activeFilter === 'all' && (
           <div className="mb-12">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Featured Gallery Showcase</h2>
-              <p className="text-gray-600">Interactive focus cards with hover effects</p>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Featured Work</h2>
+              <p className="text-gray-600">Our latest photography and videography highlights</p>
             </div>
-            <FocusCardsDemo />
+            <BellagalaFocusCards 
+              headlines={filteredContent.headlines} 
+              galleryImages={weeklyGallery} 
+            />
           </div>
         )}
         {/* Content Grid */}
