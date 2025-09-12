@@ -63,9 +63,9 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                   data-testid="button-menu-toggle"
                 >
                   {isMenuOpen ? (
-                    <X className="w-16 h-16" strokeWidth={2} />
+                    <X className="w-32 h-32" strokeWidth={2} />
                   ) : (
-                    <Menu className="w-16 h-16" strokeWidth={2} />
+                    <Menu className="w-32 h-32" strokeWidth={2} />
                   )}
                   <span className="sr-only">{isMenuOpen ? 'Close Menu' : 'Open Menu'}</span>
                 </Button>
@@ -109,7 +109,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       `}
                       data-testid={`filter-${dept.id}`}
                     >
-                      <Icon className="w-16 h-16" strokeWidth={2} />
+                      <Icon className="w-32 h-32" strokeWidth={2} />
                       <span className="sr-only">{dept.label}</span>
                     </Button>
                     
