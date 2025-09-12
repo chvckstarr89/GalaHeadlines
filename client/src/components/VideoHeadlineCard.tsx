@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Heart, MessageCircle, Play, Camera, Video, Settings, TrendingUp, Megaphone, Users, Building2, Star } from 'lucide-react';
+import { Heart, Play, Camera, Video, Settings, TrendingUp, Megaphone, Users, Building2, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { type VisualHeadline } from './VisualHeadlineCard';
-import InlineCommentSection from './InlineCommentSection';
 
 interface VideoHeadlineCardProps {
   headline: VisualHeadline;
@@ -41,7 +40,8 @@ function getVimeoId(url: string): string | null {
 
 // Card size mapping for video cards
 const cardSizeClasses = {
-  'compact': 'min-h-[280px]',
+  'small': 'min-h-[280px]',
+  'medium': 'min-h-[350px]', 
   'normal': 'min-h-[350px]', 
   'large': 'min-h-[450px]',
   'extra-large': 'min-h-[550px]'
@@ -50,15 +50,14 @@ const cardSizeClasses = {
 export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [showPlayer, setShowPlayer] = useState(false);
-  const [commentsExpanded, setCommentsExpanded] = useState(false);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const videoMedia = headline.media?.find(m => m.type === 'video' && m.url.includes('vimeo'));
   const vimeoId = videoMedia ? getVimeoId(videoMedia.url) : null;
   
-  // Get card size class based on cardSize prop
-  const cardSizeClass = cardSizeClasses[headline.cardSize || 'normal'];
+  // Get card size class based on cardSize prop  
+  const cardSizeClass = cardSizeClasses[headline.cardSize || 'medium'];
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -66,17 +65,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
     onLike(headline.id);
   };
 
-  const handleComment = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setCommentsExpanded(!commentsExpanded);
-  };
-
   const handleCardClick = (e: React.MouseEvent) => {
-    // Prevent main card click when interacting with comments section
-    const target = e.target as HTMLElement;
-    if (target.closest('[data-comments-section]')) {
-      return;
-    }
     onClick(headline);
   };
 
@@ -157,51 +146,28 @@ export default function VideoHeadlineCard({ headline, onLike, onClick }: VideoHe
                     })} • {headline.department.replace('-', ' ')}
                   </div>
                 </div>
-
-                {/* Engagement Footer */}
-                <div className="flex items-center justify-end pt-4 border-t border-white/10 min-h-12">
-                  <div className="flex items-center gap-3">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleLike}
-                      className={`h-8 px-2 text-xs border-0 ${
-                        isLiked 
-                          ? 'text-red-400 hover:text-red-300' 
-                          : 'text-white/60 hover:text-red-400'
-                      }`}
-                      data-testid={`button-like-${headline.id}`}
-                    >
-                      <Heart className={`w-3 h-3 mr-1.5 ${isLiked ? 'fill-current' : ''}`} />
-                      {headline.likes}
-                    </Button>
-                    
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleComment}
-                      className="h-8 px-2 text-xs text-white/60 hover:text-blue-400 border-0"
-                      data-testid={`button-comment-${headline.id}`}
-                    >
-                      <MessageCircle className="w-3 h-3 mr-1.5" />
-                      {headline.commentCount}
-                    </Button>
-                  </div>
-                </div>
+              </div>
+              
+              {/* Like Button - Bottom Right */}
+              <div className="absolute bottom-4 right-4">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLike}
+                  className={`h-8 px-2 text-xs border-0 bg-black/40 backdrop-blur-sm rounded-full ${
+                    isLiked 
+                      ? 'text-red-400 hover:text-red-300' 
+                      : 'text-white/80 hover:text-red-400'
+                  }`}
+                  data-testid={`button-like-${headline.id}`}
+                >
+                  <Heart className={`w-3 h-3 mr-1.5 ${isLiked ? 'fill-current' : ''}`} />
+                  {headline.likes}
+                </Button>
               </div>
             </CardContent>
           </>
           )}
-        </div>
-        
-        {/* Inline Comments Section */}
-        <div data-comments-section className="mt-auto">
-          <InlineCommentSection
-            headlineId={headline.id}
-            isExpanded={commentsExpanded}
-            onToggle={() => setCommentsExpanded(!commentsExpanded)}
-            commentCount={headline.commentCount}
-          />
         </div>
       </Card>
     </div>
