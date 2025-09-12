@@ -92,8 +92,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const { mediaIds, ...headlineData } = req.body;
-      const headline = await storage.createHeadline(result.data, mediaIds);
+      const { mediaIds, ...headlineData } = result.data;
+      const headline = await storage.createHeadline(headlineData, mediaIds);
       res.status(201).json(headline);
     } catch (error) {
       console.error("Error creating headline:", error);

@@ -201,6 +201,8 @@ export const insertHeadlineSchema = createInsertSchema(headlines).omit({
   commentCount: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  mediaIds: z.array(z.string()).optional(),
 });
 
 export const insertHeadlineMediaSchema = createInsertSchema(headlineMedia).omit({
