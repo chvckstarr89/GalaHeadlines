@@ -157,11 +157,14 @@ export default function BellagalaHeadlines() {
       return matchesFilter && matchesSearch;
     });
 
+    // Only show gallery images when "All" filter is active
+    const filteredGalleryImages = activeFilter === 'all' ? galleryImages : [];
+
     return {
       headlines: filteredHeadlines,
       metrics: activeFilter === 'all' || activeFilter === 'sales' ? salesMetrics : [],
       reviews: activeFilter === 'all' || reviews.length > 0 ? reviews : [],
-      mixedContent: createMixedContent(filteredHeadlines, galleryImages)
+      mixedContent: createMixedContent(filteredHeadlines, filteredGalleryImages)
     };
   }, [activeFilter, searchQuery, headlines, salesMetrics, reviews, galleryImages]);
 
