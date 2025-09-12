@@ -569,7 +569,7 @@ export default function BellagalaHeadlines() {
         
         {/* Content Grid */}
         <div>
-          <MasonryWithFocus className="pb-8" gap={12} rowUnit={6}>
+          <MasonryWithFocus className="pb-8" gap={16} rowUnit={8}>
             {/* Mixed Content - Headlines and Gallery Images */}
             {filteredContent.mixedContent.map((content) => {
               if (content.type === 'gallery') {
