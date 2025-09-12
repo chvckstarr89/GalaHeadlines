@@ -357,6 +357,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST /api/gallery/bulk-create - Admin only route to create gallery with media assets
+  app.post('/api/gallery/bulk-create', isAdmin, async (req, res) => {
+    try {
+      const { mediaAssets, ...galleryData } = req.body;
+      
+      // Validate gallery data
+      const galleryResult = insertGalleryCollectionSchema.safeParse(galleryData);
+      if (!galleryResult.success) {
+        return res.status(400).json({ 
+          message: "Invalid gallery data",
+          errors: galleryResult.error.errors 
+        });
+      }
+
+      // Validate media assets if provided
+      if (!mediaAssets || !Array.isArray(mediaAssets) || mediaAssets.length === 0) {
+        return res.status(400).json({ 
+          message: "At least one media asset is required for gallery creation" 
+        });
+      }
+
+      // First create all media assets (they should already be uploaded to storage)
+      const createdMediaIds: string[] = [];
+      for (const mediaAsset of mediaAssets) {
+        const mediaResult = insertMediaAssetSchema.safeParse(mediaAsset);
+        if (!mediaResult.success) {
+          return res.status(400).json({ 
+            message: "Invalid media asset data",
+            errors: mediaResult.error.errors 
+          });
+        }
+        
+        // Create the media asset record since it's already uploaded to object storage
+        const createdMedia = await storage.createMediaAsset(mediaResult.data);
+        createdMediaIds.push(createdMedia.id);
+      }
+
+      // Then create the gallery collection with all media assets
+      const gallery = await storage.createGalleryCollection(galleryResult.data, createdMediaIds);
+      res.status(201).json(gallery);
+    } catch (error) {
+      console.error("Error creating gallery with media:", error);
+      res.status(500).json({ message: "Failed to create gallery with media" });
+    }
+  });
+
   // PATCH /api/gallery/:id - Admin only route to update gallery
   app.patch('/api/gallery/:id', isAdmin, async (req, res) => {
     try {

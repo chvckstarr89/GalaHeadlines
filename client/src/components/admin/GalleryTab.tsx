@@ -54,6 +54,7 @@ import { Separator } from '@/components/ui/separator';
 import {
   FolderOpen,
   Plus,
+  Upload,
   Edit,
   Trash2,
   Search,
@@ -69,9 +70,10 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
-import { useGalleries, useMedia } from '@/hooks/useData';
+import { useGalleriesAdmin, useMedia } from '@/hooks/useData';
 import { insertGalleryCollectionSchema } from '@shared/schema';
 import { z } from 'zod';
+import UploadDialog from '@/components/UploadDialog';
 
 // Form validation schema extending the base insert schema
 const galleryFormSchema = insertGalleryCollectionSchema.extend({
@@ -80,39 +82,25 @@ const galleryFormSchema = insertGalleryCollectionSchema.extend({
 
 type GalleryFormData = z.infer<typeof galleryFormSchema>;
 
-interface GalleryCollection {
-  id: string;
-  name: string;
-  description?: string;
-  photographer?: string;
-  location?: string;
-  eventType?: string;
-  featured: boolean;
-  visible: boolean;
-  orderIndex: number;
-  createdAt: string;
-  updatedAt: string;
-  media: Array<{
-    id: string;
-    type: 'image' | 'video';
-    url: string;
-    thumbnail?: string;
-    alt: string;
-    caption?: string;
-    aspectRatio?: 'square' | 'landscape' | 'portrait' | 'wide';
-  }>;
-}
+import type { GalleryWithMedia } from '@shared/schema';
+type GalleryCollection = GalleryWithMedia;
 
 interface MediaAsset {
   id: string;
   type: 'image' | 'video';
   url: string;
-  thumbnail?: string;
+  thumbnail: string | null;
   alt: string;
-  caption?: string;
-  aspectRatio?: 'square' | 'landscape' | 'portrait' | 'wide';
+  caption: string | null;
+  aspectRatio: 'square' | 'landscape' | 'portrait' | 'wide' | null;
+  fileSize: number | null;
+  duration: number | null;
+  photographer: string | null;
+  location: string | null;
   visible: boolean;
-  createdAt: string;
+  orderIndex: number | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 const GalleryTab = () => {
@@ -121,19 +109,20 @@ const GalleryTab = () => {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [selectedGallery, setSelectedGallery] = useState<GalleryCollection | null>(null);
   const [selectedMediaIds, setSelectedMediaIds] = useState<string[]>([]);
   const { toast } = useToast();
 
   // Fetch gallery collections with admin visibility (includes hidden items)
-  const { data: galleries = [], isLoading } = useGalleries({ limit: 100 });
+  const { data: galleries = [], isLoading } = useGalleriesAdmin({ limit: 100 });
 
   // Fetch media assets for attachment
   const { data: mediaAssets = [] } = useMedia({ limit: 200 });
 
   // Filter galleries based on search and event type
   const filteredGalleries = useMemo(() => {
-    return galleries.filter(gallery => {
+    return galleries.filter((gallery: GalleryCollection) => {
       const matchesSearch = searchQuery === '' || 
         gallery.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (gallery.description && gallery.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
@@ -146,10 +135,7 @@ const GalleryTab = () => {
 
   // Create gallery mutation
   const createMutation = useMutation({
-    mutationFn: (data: GalleryFormData) => apiRequest('/api/gallery', {
-      method: 'POST',
-      body: data,
-    }),
+    mutationFn: (data: GalleryFormData) => apiRequest('POST', '/api/gallery', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
       setIsCreateDialogOpen(false);
@@ -170,10 +156,7 @@ const GalleryTab = () => {
   // Update gallery mutation
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<GalleryFormData> }) => 
-      apiRequest(`/api/gallery/${id}`, {
-        method: 'PATCH',
-        body: data,
-      }),
+      apiRequest('PATCH', `/api/gallery/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
       setIsEditDialogOpen(false);
@@ -194,9 +177,7 @@ const GalleryTab = () => {
 
   // Delete gallery mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/gallery/${id}`, {
-      method: 'DELETE',
-    }),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/gallery/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
       setIsDeleteDialogOpen(false);
@@ -218,10 +199,7 @@ const GalleryTab = () => {
   // Toggle visibility mutation
   const toggleVisibilityMutation = useMutation({
     mutationFn: ({ id, visible }: { id: string; visible: boolean }) => 
-      apiRequest(`/api/gallery/${id}`, {
-        method: 'PATCH',
-        body: { visible },
-      }),
+      apiRequest('PATCH', `/api/gallery/${id}`, { visible }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
       toast({
@@ -494,7 +472,7 @@ const GalleryTab = () => {
             </p>
             <div className="border rounded-lg p-4 max-h-60 overflow-y-auto">
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {mediaAssets.map((media) => (
+                {mediaAssets.map((media: MediaAsset) => (
                   <div key={media.id} className="relative">
                     <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-purple-300 transition-colors">
                       <img
@@ -565,14 +543,23 @@ const GalleryTab = () => {
             Organize photo galleries and portfolio collections
           </p>
         </div>
-        <Button 
-          onClick={() => setIsCreateDialogOpen(true)}
-          className="self-start"
-          data-testid="button-create-gallery"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Create Gallery
-        </Button>
+        <div className="flex gap-3 self-start">
+          <Button 
+            onClick={() => setIsCreateDialogOpen(true)}
+            data-testid="button-create-gallery"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Create Gallery
+          </Button>
+          <Button 
+            onClick={() => setIsUploadDialogOpen(true)}
+            variant="outline"
+            data-testid="button-upload-gallery"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Upload for Gallery
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -644,7 +631,7 @@ const GalleryTab = () => {
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence>
-              {filteredGalleries.map((gallery) => (
+              {filteredGalleries.map((gallery: GalleryCollection) => (
                 <motion.div
                   key={gallery.id}
                   initial={{ opacity: 0, scale: 0.95 }}
@@ -728,7 +715,7 @@ const GalleryTab = () => {
                       {gallery.media.length > 0 ? (
                         <div>
                           <div className="grid grid-cols-3 gap-1 mb-3">
-                            {gallery.media.slice(0, 6).map((media) => (
+                            {gallery.media.slice(0, 6).map((media: MediaAsset) => (
                               <div key={media.id} className="aspect-square relative rounded overflow-hidden">
                                 <img
                                   src={media.type === 'video' ? media.thumbnail || media.url : media.url}
@@ -843,6 +830,22 @@ const GalleryTab = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Upload Dialog for Gallery Creation */}
+      <UploadDialog 
+        open={isUploadDialogOpen}
+        onOpenChange={setIsUploadDialogOpen}
+        galleryMode={true}
+        onUploadComplete={() => {
+          // Refresh galleries list after successful creation
+          queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
+          setIsUploadDialogOpen(false);
+          toast({
+            title: "Success",
+            description: "Gallery created successfully with uploaded media.",
+          });
+        }}
+      />
     </div>
   );
 };

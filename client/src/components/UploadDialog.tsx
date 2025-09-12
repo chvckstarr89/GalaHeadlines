@@ -27,6 +27,7 @@ interface UploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUploadComplete?: (mediaAssets: any[]) => void;
+  galleryMode?: boolean;
 }
 
 interface UploadFile {
@@ -49,7 +50,7 @@ interface VimeoUpload {
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
-export default function UploadDialog({ open, onOpenChange, onUploadComplete }: UploadDialogProps) {
+export default function UploadDialog({ open, onOpenChange, onUploadComplete, galleryMode = false }: UploadDialogProps) {
   const [files, setFiles] = useState<UploadFile[]>([]);
   const [vimeoUrl, setVimeoUrl] = useState('');
   const [vimeoUpload, setVimeoUpload] = useState<VimeoUpload | null>(null);
@@ -62,6 +63,11 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
   const [photographer, setPhotographer] = useState('');
   const [location, setLocation] = useState('');
   const [aspectRatio, setAspectRatio] = useState<'square' | 'landscape' | 'portrait' | 'wide'>('landscape');
+
+  // Gallery mode form fields
+  const [galleryName, setGalleryName] = useState('');
+  const [galleryDescription, setGalleryDescription] = useState('');
+  const [galleryEventType, setGalleryEventType] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -86,6 +92,31 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
     mutationFn: async (data: { vimeoUrl: string; alt?: string; caption?: string }) => {
       const response = await apiRequest('POST', '/api/upload/vimeo', data);
       return response.json();
+    }
+  });
+
+  // Bulk gallery creation mutation for gallery mode
+  const bulkGalleryMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/gallery/bulk-create', data);
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate both gallery and media queries to refresh UI
+      queryClient.invalidateQueries({ queryKey: ['/api/gallery'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/media'] });
+      
+      toast({
+        title: "Success",
+        description: `Gallery "${galleryName}" created successfully with uploaded media.`
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error", 
+        description: error.message || "Failed to create gallery with media.",
+        variant: "destructive"
+      });
     }
   });
 
@@ -380,27 +411,82 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
     }
   };
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
     const successfulUploads = files.filter(f => f.status === 'success').map(f => f.result);
     const vimeoSuccess = vimeoUpload?.status === 'success' ? [vimeoUpload.result] : [];
     const allResults = [...successfulUploads, ...vimeoSuccess];
     
-    if (allResults.length > 0) {
-      onUploadComplete?.(allResults);
-      queryClient.invalidateQueries({ queryKey: ['/api/media'] });
+    if (allResults.length === 0) {
+      toast({
+        title: "No Media",
+        description: "Please upload at least one image or video.",
+        variant: "destructive"
+      });
+      return;
     }
-    
-    // Reset state
-    setFiles([]);
-    setVimeoUrl('');
-    setVimeoUpload(null);
-    setAlt('');
-    setCaption('');
-    setPhotographer('');
-    setLocation('');
-    setAspectRatio('landscape');
-    
-    onOpenChange(false);
+
+    if (galleryMode) {
+      // Validate required gallery fields
+      if (!galleryName.trim()) {
+        toast({
+          title: "Gallery Name Required",
+          description: "Please enter a name for the gallery collection.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Create gallery with uploaded media using bulk endpoint
+      try {
+        await bulkGalleryMutation.mutateAsync({
+          name: galleryName.trim(),
+          description: galleryDescription.trim() || null,
+          photographer: photographer.trim() || null,
+          location: location.trim() || null,
+          eventType: galleryEventType || null,
+          featured: false,
+          visible: true,
+          orderIndex: 0,
+          mediaAssets: allResults
+        });
+
+        // Reset state
+        setFiles([]);
+        setVimeoUrl('');
+        setVimeoUpload(null);
+        setAlt('');
+        setCaption('');
+        setPhotographer('');
+        setLocation('');
+        setAspectRatio('landscape');
+        setGalleryName('');
+        setGalleryDescription('');
+        setGalleryEventType('');
+        
+        onUploadComplete?.(allResults);
+        onOpenChange(false);
+      } catch (error) {
+        // Error handled by mutation
+      }
+    } else {
+      // Normal mode - just upload media assets
+      if (allResults.length > 0) {
+        onUploadComplete?.(allResults);
+        queryClient.invalidateQueries({ queryKey: ['/api/media'] });
+      }
+      
+      // Reset state
+      setFiles([]);
+      setVimeoUrl('');
+      setVimeoUpload(null);
+      setAlt('');
+      setCaption('');
+      setPhotographer('');
+      setLocation('');
+      setAspectRatio('landscape');
+      
+      onOpenChange(false);
+    }
   };
 
   return (
@@ -408,10 +494,13 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-            Upload Media
+            {galleryMode ? 'Upload Gallery Collection' : 'Upload Media'}
           </DialogTitle>
           <DialogDescription>
-            Upload images or add videos from Vimeo to your media library
+            {galleryMode 
+              ? 'Create a new gallery collection by uploading images and filling in details'
+              : 'Upload images or add videos from Vimeo to your media library'
+            }
           </DialogDescription>
         </DialogHeader>
 
@@ -606,9 +695,59 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
             </TabsContent>
           </div>
 
+          {/* Gallery Form - Only shown in gallery mode */}
+          {galleryMode && (
+            <div className="border-t pt-4 space-y-4">
+              <h4 className="font-medium">Gallery Collection Details</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="md:col-span-2">
+                  <Label htmlFor="gallery-name">Gallery Name *</Label>
+                  <Input
+                    id="gallery-name"
+                    placeholder="Enter gallery collection name"
+                    value={galleryName}
+                    onChange={(e) => setGalleryName(e.target.value)}
+                    data-testid="input-gallery-name"
+                    className={!galleryName.trim() ? 'border-red-300 focus:border-red-500' : ''}
+                  />
+                  {!galleryName.trim() && (
+                    <p className="text-sm text-red-600 mt-1">Gallery name is required</p>
+                  )}
+                </div>
+                <div>
+                  <Label htmlFor="gallery-event-type">Event Type</Label>
+                  <Select value={galleryEventType} onValueChange={setGalleryEventType}>
+                    <SelectTrigger data-testid="select-gallery-event-type">
+                      <SelectValue placeholder="Select event type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Wedding">Wedding</SelectItem>
+                      <SelectItem value="Engagement">Engagement</SelectItem>
+                      <SelectItem value="Corporate">Corporate</SelectItem>
+                      <SelectItem value="Family">Family</SelectItem>
+                      <SelectItem value="Portrait">Portrait</SelectItem>
+                      <SelectItem value="Event">Event</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="md:col-span-2">
+                  <Label htmlFor="gallery-description">Description</Label>
+                  <Textarea
+                    id="gallery-description"
+                    placeholder="Describe this gallery collection..."
+                    value={galleryDescription}
+                    onChange={(e) => setGalleryDescription(e.target.value)}
+                    rows={3}
+                    data-testid="textarea-gallery-description"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Metadata Form */}
           <div className="border-t pt-4 space-y-4">
-            <h4 className="font-medium">Media Details (Optional)</h4>
+            <h4 className="font-medium">{galleryMode ? 'Media Details (Optional)' : 'Media Details (Optional)'}</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="alt">Alt Text</Label>
@@ -660,12 +799,21 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete }: U
             <Button 
               onClick={handleComplete}
               disabled={
-                !files.some(f => f.status === 'success') && 
-                vimeoUpload?.status !== 'success'
+                (!files.some(f => f.status === 'success') && 
+                vimeoUpload?.status !== 'success') ||
+                (galleryMode && !galleryName.trim()) ||
+                bulkGalleryMutation.isPending
               }
               data-testid="button-complete"
             >
-              Complete Upload
+              {bulkGalleryMutation.isPending ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                  Creating Gallery...
+                </>
+              ) : (
+                galleryMode ? 'Create Gallery' : 'Complete Upload'
+              )}
             </Button>
           </div>
         </Tabs>

@@ -185,6 +185,33 @@ export function useGalleries(options?: {
   });
 }
 
+// Admin-specific hook that returns raw gallery data without transformation
+export function useGalleriesAdmin(options?: {
+  featured?: boolean;
+  limit?: number;
+  offset?: number;
+}) {
+  const queryParams = new URLSearchParams();
+  if (options?.featured !== undefined) queryParams.set('featured', options.featured.toString());
+  if (options?.limit) queryParams.set('limit', options.limit.toString());
+  if (options?.offset) queryParams.set('offset', options.offset.toString());
+  
+  const queryString = queryParams.toString();
+  const url = `/api/gallery${queryString ? `?${queryString}` : ''}`;
+
+  return useQuery({
+    queryKey: ['/api/gallery', 'admin', options],
+    queryFn: async () => {
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch galleries: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    staleTime: 10 * 60 * 1000, // 10 minutes for gallery data
+  });
+}
+
 export function useGallery(id: string) {
   return useQuery({
     queryKey: ['/api/gallery/single', id],
