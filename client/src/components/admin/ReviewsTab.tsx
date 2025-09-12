@@ -71,7 +71,9 @@ import { insertReviewSchema } from '@shared/schema';
 import { z } from 'zod';
 
 // Form validation schema extending the base insert schema
-const reviewFormSchema = insertReviewSchema.extend({
+const reviewFormSchema = insertReviewSchema.omit({
+  eventDate: true,
+}).extend({
   eventDate: z.string().optional(),
 });
 
