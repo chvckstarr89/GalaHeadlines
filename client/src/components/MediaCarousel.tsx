@@ -99,7 +99,18 @@ export default function MediaCarousel({
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
+            ) : currentItem.url.includes('vimeo.com') ? (
+              // Vimeo iframe embed
+              <iframe
+                src={`https://player.vimeo.com/video/${currentItem.url.match(/vimeo\.com\/(?:video\/)?(\d+)/)?.[1]}?autoplay=${isPlaying ? 1 : 0}&muted=${isMuted ? 1 : 0}&title=0&byline=0&portrait=0`}
+                className="w-full h-full"
+                frameBorder="0"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowFullScreen
+                loading="lazy"
+              />
             ) : (
+              // Regular HTML5 video
               <video
                 src={currentItem.url}
                 poster={currentItem.thumbnail}
