@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 import CleanHeadlineCard from './CleanHeadlineCard';
+import VideoHeadlineCard from './VideoHeadlineCard';
 import FloatingSidebar from './FloatingSidebar';
 import { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
@@ -66,7 +67,7 @@ const mockVisualHeadlines: VisualHeadline[] = [
       {
         id: '1',
         type: 'video',
-        url: 'https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4',
+        url: 'https://vimeo.com/76979871',
         thumbnail: 'https://images.unsplash.com/photo-1465495976277-4387d4b0e4a6?w=800&h=450&fit=crop',
         alt: 'Wedding highlight video',
         caption: 'Cinematic highlights from the celebration',
@@ -349,22 +350,41 @@ export default function BellagalaHeadlines() {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
             {/* Headlines */}
-            {filteredContent.headlines.map((headline, index) => (
-              <motion.div
-                key={headline.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-                className={headline.featured ? 'md:col-span-2' : ''}
-              >
-                <CleanHeadlineCard
-                  headline={headline}
-                  onLike={handleLike}
-                  onComment={handleComment}
-                  onClick={handleCardClick}
-                />
-              </motion.div>
-            ))}
+            {filteredContent.headlines.map((headline, index) => {
+              // Check if this headline has a Vimeo video
+              const hasVimeoVideo = headline.media?.some(m => 
+                m.type === 'video' && m.url.includes('vimeo')
+              );
+
+              if (hasVimeoVideo) {
+                return (
+                  <VideoHeadlineCard
+                    key={headline.id}
+                    headline={headline}
+                    onLike={handleLike}
+                    onComment={handleComment}
+                    onClick={handleCardClick}
+                  />
+                );
+              }
+
+              return (
+                <motion.div
+                  key={headline.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  className={headline.featured ? 'md:col-span-2' : ''}
+                >
+                  <CleanHeadlineCard
+                    headline={headline}
+                    onLike={handleLike}
+                    onComment={handleComment}
+                    onClick={handleCardClick}
+                  />
+                </motion.div>
+              );
+            })}
 
             {/* Sales Metrics */}
             {filteredContent.metrics.map((metric, index) => (
