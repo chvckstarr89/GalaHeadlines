@@ -10,6 +10,7 @@ interface CleanHeadlineCardProps {
   onLike: (id: string) => void;
   onComment: (id: string) => void;
   onClick: (headline: VisualHeadline) => void;
+  size?: 'normal' | 'compact';
 }
 
 const departmentColors = {
@@ -34,7 +35,7 @@ const departmentIcons = {
   company: Building2
 } as const;
 
-export default function CleanHeadlineCard({ headline, onLike, onComment, onClick }: CleanHeadlineCardProps) {
+export default function CleanHeadlineCard({ headline, onLike, onComment, onClick, size = 'normal' }: CleanHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
@@ -58,7 +59,7 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
       onClick={() => onClick(headline)}
       data-testid={`card-headline-${headline.id}`}
     >
-      <Card className="bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden min-h-64 relative">
+      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative ${size === 'compact' ? 'min-h-40' : 'min-h-64'}`}>
         {/* Background Watermark Icon */}
         <div className="absolute bottom-4 right-4 pointer-events-none">
           <DepartmentIcon 
@@ -67,7 +68,7 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
           />
         </div>
         
-        <CardContent className="p-6 relative z-10">
+        <CardContent className={`relative z-10 ${size === 'compact' ? 'p-4' : 'p-6'}`}>
           {/* Department indicator - Simple dot + label */}
           <div className="flex items-center gap-2 mb-4">
             <div 
@@ -85,7 +86,7 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
             <div className="flex-1">
               {/* Headline - Make it POP! */}
               <div className="flex items-start gap-2 mb-3">
-                <h3 className="text-2xl font-bold leading-tight line-clamp-2 flex-1" style={{ color: 'hsl(var(--text-headline))' }}>
+                <h3 className={`font-bold leading-tight line-clamp-2 flex-1 ${size === 'compact' ? 'text-lg' : 'text-2xl'}`} style={{ color: 'hsl(var(--text-headline))' }}>
                   {headline.title}
                 </h3>
                 {headline.featured && (
@@ -109,15 +110,17 @@ export default function CleanHeadlineCard({ headline, onLike, onComment, onClick
               )}
 
               {/* Content preview - condensed */}
-              <div 
-                className="text-sm line-clamp-2 leading-relaxed mb-4 hidden md:block"
-                style={{ color: 'hsl(var(--text-body))' }}
-                dangerouslySetInnerHTML={{ __html: headline.content }}
-              />
+              {size !== 'compact' && (
+                <div 
+                  className="text-sm line-clamp-2 leading-relaxed mb-4 hidden md:block"
+                  style={{ color: 'hsl(var(--text-body))' }}
+                  dangerouslySetInnerHTML={{ __html: headline.content }}
+                />
+              )}
             </div>
 
             {/* Thumbnail Image - slightly larger */}
-            {primaryMedia && (
+            {primaryMedia && size !== 'compact' && (
               <div className="flex-shrink-0">
                 <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100">
                   {primaryMedia.type === 'image' ? (

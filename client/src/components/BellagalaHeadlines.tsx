@@ -557,6 +557,7 @@ export default function BellagalaHeadlines() {
                     onLike={handleLike}
                     onComment={handleComment}
                     onClick={handleCardClick}
+                    size={Math.random() < 0.3 ? 'compact' : 'normal'}
                   />
                 </motion.div>
               );
