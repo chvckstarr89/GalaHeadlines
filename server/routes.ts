@@ -8,6 +8,7 @@ import {
   insertSalesMetricSchema,
   insertReviewSchema,
   insertMediaAssetSchema,
+  insertHeadlineCommentSchema,
   uploadSignRequestSchema,
   uploadCompleteRequestSchema,
   vimeoUploadRequestSchema,
@@ -168,6 +169,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error unliking headline:", error);
       res.status(500).json({ message: "Failed to unlike headline" });
+    }
+  });
+
+  // COMMENT ROUTES
+  // GET /api/headlines/:id/comments - Public route to fetch comments
+  app.get('/api/headlines/:id/comments', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const {
+        limit = 50,
+        offset = 0
+      } = req.query;
+
+      const options = {
+        visible: true, // Only show visible comments to public
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      const comments = await storage.getHeadlineComments(id, options);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ message: "Failed to fetch comments" });
+    }
+  });
+
+  // POST /api/headlines/:id/comments - Authenticated route to create comment
+  app.post('/api/headlines/:id/comments', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      // Create the comment data with userName from user profile
+      const commentData = {
+        headlineId: id,
+        userName: user.firstName && user.lastName 
+          ? `${user.firstName} ${user.lastName}` 
+          : user.email?.split('@')[0] || 'Anonymous',
+        content: req.body.content,
+        visible: true
+      };
+
+      const result = insertHeadlineCommentSchema.safeParse(commentData);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid comment data",
+          errors: result.error.errors 
+        });
+      }
+
+      const comment = await storage.createHeadlineComment(userId, result.data);
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ message: "Failed to create comment" });
+    }
+  });
+
+  // PATCH /api/comments/:id - Authenticated route to update comment
+  app.patch('/api/comments/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const isAdminUser = user?.isAdmin || false;
+
+      const updates = req.body;
+
+      const comment = await storage.updateHeadlineComment(id, updates, userId, isAdminUser);
+      if (!comment) {
+        return res.status(404).json({ message: "Comment not found or access denied" });
+      }
+
+      res.json(comment);
+    } catch (error) {
+      console.error("Error updating comment:", error);
+      res.status(500).json({ message: "Failed to update comment" });
+    }
+  });
+
+  // DELETE /api/comments/:id - Authenticated route to delete comment
+  app.delete('/api/comments/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      const isAdminUser = user?.isAdmin || false;
+
+      const success = await storage.deleteHeadlineComment(id, userId, isAdminUser);
+      if (!success) {
+        return res.status(404).json({ message: "Comment not found or access denied" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting comment:", error);
+      res.status(500).json({ message: "Failed to delete comment" });
     }
   });
 

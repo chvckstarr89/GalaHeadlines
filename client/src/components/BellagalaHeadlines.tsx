@@ -16,6 +16,7 @@ import ReviewCard, { type Review } from './ReviewCard';
 import FloatingActionButton from './FloatingActionButton';
 import AdminModal from './AdminModal';
 import UploadDialog from './UploadDialog';
+import CommentDialog from './CommentDialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
@@ -27,6 +28,7 @@ import {
   useReviews, 
   useLikeHeadline, 
   useUnlikeHeadline,
+  useUser,
   type GalleryImage 
 } from '@/hooks/useData';
 
@@ -85,6 +87,15 @@ export default function BellagalaHeadlines() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [commentModalState, setCommentModalState] = useState<{
+    open: boolean;
+    headlineId: string;
+    headlineTitle: string;
+  }>({
+    open: false,
+    headlineId: '',
+    headlineTitle: ''
+  });
 
   // React Query hooks for data fetching
   const {
@@ -95,6 +106,9 @@ export default function BellagalaHeadlines() {
     department: activeFilter === 'all' ? undefined : activeFilter,
     limit: 50
   });
+
+  // Fetch user data for authentication
+  const { data: user } = useUser();
 
   const {
     data: galleryImages = [],
@@ -152,7 +166,14 @@ export default function BellagalaHeadlines() {
   };
 
   const handleComment = (id: string) => {
-    console.log('Opening comments for:', id);
+    const headline = headlines.find(h => h.id === id);
+    if (headline) {
+      setCommentModalState({
+        open: true,
+        headlineId: id,
+        headlineTitle: headline.title
+      });
+    }
   };
 
   const handleCardClick = (headline: VisualHeadline) => {

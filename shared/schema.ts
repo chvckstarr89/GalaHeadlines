@@ -175,6 +175,22 @@ export const userLikes = pgTable("user_likes", {
   headlineIdIdx: index("user_likes_headline_id_idx").on(table.headlineId),
 }));
 
+// Headline comments table - user comments on headlines
+export const headlineComments = pgTable("headline_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  headlineId: varchar("headline_id").notNull().references(() => headlines.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "set null" }), // nullable for anonymous comments
+  userName: text("user_name").notNull(), // stored name for display
+  content: text("content").notNull(),
+  visible: boolean("visible").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  headlineIdIdx: index("headline_comments_headline_id_idx").on(table.headlineId),
+  createdAtIdx: index("headline_comments_created_at_idx").on(table.createdAt),
+  visibleIdx: index("headline_comments_visible_idx").on(table.visible),
+}));
+
 // Insert schemas using drizzle-zod
 export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
@@ -238,6 +254,12 @@ export const insertUserLikeSchema = createInsertSchema(userLikes).omit({
   createdAt: true,
 });
 
+export const insertHeadlineCommentSchema = createInsertSchema(headlineComments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Insert types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
@@ -249,6 +271,7 @@ export type InsertGalleryCollectionMedia = z.infer<typeof insertGalleryCollectio
 export type InsertSalesMetric = z.infer<typeof insertSalesMetricSchema>;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type InsertUserLike = z.infer<typeof insertUserLikeSchema>;
+export type InsertHeadlineComment = z.infer<typeof insertHeadlineCommentSchema>;
 
 // Select types
 export type User = typeof users.$inferSelect;
@@ -260,6 +283,7 @@ export type GalleryCollectionMedia = typeof galleryCollectionMedia.$inferSelect;
 export type SalesMetric = typeof salesMetrics.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
 export type UserLike = typeof userLikes.$inferSelect;
+export type HeadlineComment = typeof headlineComments.$inferSelect;
 
 // Extended types for frontend use (with related data)
 export type HeadlineWithMedia = Headline & {

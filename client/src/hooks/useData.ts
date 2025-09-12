@@ -5,7 +5,8 @@ import type {
   GalleryWithMedia, 
   SalesMetric, 
   Review, 
-  MediaAsset 
+  MediaAsset,
+  HeadlineComment 
 } from '@shared/schema';
 import type { VisualHeadline } from '@/components/VisualHeadlineCard';
 import type { SalesMetric as ComponentSalesMetric } from '@/components/SalesMetricCard';
@@ -320,6 +321,130 @@ export function useUnlikeHeadline() {
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
       queryClient.invalidateQueries({ queryKey: ['/api/headlines', headlineId] });
     },
+  });
+}
+
+// Comment hooks
+export function useHeadlineComments(headlineId: string, options?: {
+  limit?: number;
+  offset?: number;
+}) {
+  const queryParams = new URLSearchParams();
+  if (options?.limit) queryParams.set('limit', options.limit.toString());
+  if (options?.offset) queryParams.set('offset', options.offset.toString());
+  
+  const queryString = queryParams.toString();
+  const url = `/api/headlines/${headlineId}/comments${queryString ? `?${queryString}` : ''}`;
+
+  return useQuery({
+    queryKey: ['/api/headlines', headlineId, 'comments', options],
+    queryFn: async () => {
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch comments: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    enabled: !!headlineId,
+    staleTime: 2 * 60 * 1000, // 2 minutes for comments
+  });
+}
+
+export function useCreateComment() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ headlineId, content }: { headlineId: string; content: string }) => {
+      const response = await apiRequest('POST', `/api/headlines/${headlineId}/comments`, { 
+        content 
+      });
+      return response.json();
+    },
+    onSuccess: (_, { headlineId }) => {
+      // Invalidate both comments and headlines to update counts
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines', headlineId, 'comments'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines', headlineId] });
+    },
+  });
+}
+
+export function useUpdateComment() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ commentId, updates }: { commentId: string; updates: { content?: string; visible?: boolean } }) => {
+      const response = await apiRequest('PATCH', `/api/comments/${commentId}`, updates);
+      return response.json();
+    },
+    onSuccess: (data: HeadlineComment) => {
+      // Invalidate comments for the specific headline
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines', data.headlineId, 'comments'] });
+    },
+  });
+}
+
+export function useDeleteComment() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (commentId: string) => {
+      await apiRequest('DELETE', `/api/comments/${commentId}`);
+      return commentId;
+    },
+    onMutate: async (commentId) => {
+      // Optimistically get the comment data before deletion to know which headline to invalidate
+      const commentQueries = queryClient.getQueriesData({ 
+        queryKey: ['/api/headlines'], 
+        type: 'active' 
+      });
+      
+      // Find the comment across all comment queries to get the headlineId
+      let headlineId: string | null = null;
+      for (const [queryKey, data] of commentQueries) {
+        if (Array.isArray(queryKey) && queryKey[2] === 'comments' && Array.isArray(data)) {
+          const comment = data.find((c: any) => c.id === commentId);
+          if (comment) {
+            headlineId = comment.headlineId;
+            break;
+          }
+        }
+      }
+      
+      return { headlineId };
+    },
+    onSuccess: (_, __, context) => {
+      if (context?.headlineId) {
+        // Invalidate comments and headlines to update counts
+        queryClient.invalidateQueries({ queryKey: ['/api/headlines', context.headlineId, 'comments'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+        queryClient.invalidateQueries({ queryKey: ['/api/headlines', context.headlineId] });
+      } else {
+        // Fallback: invalidate all comment queries
+        queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+      }
+    },
+  });
+}
+
+// User hooks
+export function useUser() {
+  return useQuery({
+    queryKey: ['/api/auth/user'],
+    queryFn: async () => {
+      try {
+        const response = await fetch('/api/auth/user', { credentials: 'include' });
+        if (!response.ok) {
+          if (response.status === 401) return null;
+          throw new Error('Failed to fetch user');
+        }
+        return response.json();
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    retry: false
   });
 }
 

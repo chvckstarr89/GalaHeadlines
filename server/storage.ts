@@ -19,6 +19,8 @@ import {
   type Review,
   type InsertReview,
   type InsertUserLike,
+  type HeadlineComment,
+  type InsertHeadlineComment,
   users,
   mediaAssets,
   headlines,
@@ -28,6 +30,7 @@ import {
   salesMetrics,
   reviews,
   userLikes,
+  headlineComments,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -90,6 +93,12 @@ export interface IStorage {
   createReview(review: InsertReview): Promise<Review>;
   updateReview(id: string, updates: Partial<InsertReview>): Promise<Review | undefined>;
   deleteReview(id: string): Promise<boolean>;
+
+  // Comment operations
+  getHeadlineComments(headlineId: string, options?: { visible?: boolean; limit?: number; offset?: number }): Promise<HeadlineComment[]>;
+  createHeadlineComment(userId: string | null, comment: InsertHeadlineComment): Promise<HeadlineComment>;
+  updateHeadlineComment(id: string, updates: Partial<InsertHeadlineComment>, actorId: string, isAdmin?: boolean): Promise<HeadlineComment | undefined>;
+  deleteHeadlineComment(id: string, actorId: string, isAdmin?: boolean): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -541,6 +550,105 @@ export class DatabaseStorage implements IStorage {
   async deleteReview(id: string): Promise<boolean> {
     const result = await db.delete(reviews).where(eq(reviews.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  // Comment operations
+  async getHeadlineComments(headlineId: string, options?: { visible?: boolean; limit?: number; offset?: number }): Promise<HeadlineComment[]> {
+    const conditions = [eq(headlineComments.headlineId, headlineId)];
+    
+    if (options?.visible !== undefined) {
+      conditions.push(eq(headlineComments.visible, options.visible));
+    }
+    
+    const baseQuery = db.select().from(headlineComments);
+    const whereQuery = baseQuery.where(and(...conditions));
+    const orderedQuery = whereQuery.orderBy(desc(headlineComments.createdAt));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    return await offsetQuery;
+  }
+
+  async createHeadlineComment(userId: string | null, comment: InsertHeadlineComment): Promise<HeadlineComment> {
+    // Use a transaction to create comment and increment counter
+    const result = await db.transaction(async (tx) => {
+      const [newComment] = await tx.insert(headlineComments).values({
+        ...comment,
+        userId
+      } as any).returning();
+      
+      // Increment the comment count on the headline
+      await tx.update(headlines)
+        .set({ 
+          commentCount: sql`${headlines.commentCount} + 1`,
+          updatedAt: new Date()
+        })
+        .where(eq(headlines.id, comment.headlineId));
+      
+      return newComment;
+    });
+    
+    return result;
+  }
+
+  async updateHeadlineComment(id: string, updates: Partial<InsertHeadlineComment>, actorId: string, isAdmin?: boolean): Promise<HeadlineComment | undefined> {
+    // First check if the comment exists and if user has permission
+    const existingComment = await db.select().from(headlineComments).where(eq(headlineComments.id, id));
+    if (!existingComment.length) {
+      return undefined;
+    }
+    
+    const comment = existingComment[0];
+    
+    // Check ownership - only comment owner or admin can update
+    if (!isAdmin && comment.userId !== actorId) {
+      return undefined;
+    }
+    
+    const result = await db.update(headlineComments)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      } as any)
+      .where(eq(headlineComments.id, id))
+      .returning();
+      
+    return result[0];
+  }
+
+  async deleteHeadlineComment(id: string, actorId: string, isAdmin?: boolean): Promise<boolean> {
+    // First check if the comment exists and get its headlineId
+    const existingComment = await db.select().from(headlineComments).where(eq(headlineComments.id, id));
+    if (!existingComment.length) {
+      return false;
+    }
+    
+    const comment = existingComment[0];
+    
+    // Check ownership - only comment owner or admin can delete
+    if (!isAdmin && comment.userId !== actorId) {
+      return false;
+    }
+    
+    // Use transaction to delete comment and decrement counter
+    const success = await db.transaction(async (tx) => {
+      const deleteResult = await tx.delete(headlineComments).where(eq(headlineComments.id, id));
+      
+      if ((deleteResult.rowCount ?? 0) > 0) {
+        // Decrement the comment count on the headline
+        await tx.update(headlines)
+          .set({ 
+            commentCount: sql`GREATEST(${headlines.commentCount} - 1, 0)`, // Ensure count doesn't go negative
+            updatedAt: new Date()
+          })
+          .where(eq(headlines.id, comment.headlineId));
+        
+        return true;
+      }
+      return false;
+    });
+    
+    return success;
   }
 }
 
