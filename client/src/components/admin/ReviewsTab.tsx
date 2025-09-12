@@ -182,9 +182,7 @@ const ReviewsTab = () => {
 
   // Delete review mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/reviews/${id}`, {
-      method: 'DELETE',
-    }),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/reviews/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/reviews'] });
       setIsDeleteDialogOpen(false);
@@ -206,10 +204,7 @@ const ReviewsTab = () => {
   // Toggle visibility mutation
   const toggleVisibilityMutation = useMutation({
     mutationFn: ({ id, visible }: { id: string; visible: boolean }) => 
-      apiRequest(`/api/reviews/${id}`, {
-        method: 'PATCH',
-        body: { visible },
-      }),
+      apiRequest('PATCH', `/api/reviews/${id}`, { visible }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/reviews'] });
       toast({
