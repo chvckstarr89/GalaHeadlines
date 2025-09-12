@@ -59,14 +59,14 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                   variant="outline"
                   size="icon"
                   onClick={onMenuToggle}
-                  className="w-24 h-24 group-hover:w-32 transition-all duration-500 ease-out relative overflow-hidden bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
+                  className="w-24 h-16 group-hover:w-32 transition-all duration-500 ease-out relative overflow-hidden bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
                   data-testid="button-menu-toggle"
                 >
                   {/* Icon - fades out on hover */}
                   {isMenuOpen ? (
-                    <X className="w-14 h-14 absolute left-5 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-3" />
+                    <X className="w-12 h-12 absolute left-6 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-4" />
                   ) : (
-                    <Menu className="w-14 h-14 absolute left-5 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-3" />
+                    <Menu className="w-12 h-12 absolute left-6 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-4" />
                   )}
                   
                   {/* Text - appears on hover */}
@@ -85,7 +85,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
             )}
 
             {/* Divider */}
-            {onMenuToggle && <div className="w-px h-16 bg-border/40" />}
+            {onMenuToggle && <div className="w-px h-12 bg-border/40" />}
 
             {/* Department Filters - Square Icon Buttons with Hover Text */}
             <AnimatePresence>
@@ -106,7 +106,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       size="icon"
                       onClick={() => onFilterChange(dept.id)}
                       className={`
-                        w-24 h-24 transition-all duration-500 ease-out relative overflow-hidden
+                        w-24 h-16 transition-all duration-500 ease-out relative overflow-hidden
                         ${dept.label === 'All' ? 'group-hover:w-20' : 
                           dept.label === 'Photography' ? 'group-hover:w-44' :
                           dept.label === 'Videography' ? 'group-hover:w-44' :
@@ -124,7 +124,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                       data-testid={`filter-${dept.id}`}
                     >
                       {/* Icon - slides to left on hover */}
-                      <Icon className="w-14 h-14 absolute left-5 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-3" />
+                      <Icon className="w-12 h-12 absolute left-6 top-1/2 -translate-y-1/2 transition-all duration-300 group-hover:opacity-0 group-hover:left-4" />
                       
                       {/* Text - appears on hover */}
                       <span className="absolute inset-0 flex items-center justify-center text-sm font-medium opacity-0 group-hover:opacity-100 transition-all duration-300 delay-150">
