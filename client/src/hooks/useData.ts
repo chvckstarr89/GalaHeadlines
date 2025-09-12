@@ -144,7 +144,7 @@ export function useHeadlines(options?: {
 
 export function useHeadline(id: string) {
   return useQuery({
-    queryKey: ['/api/headlines', id],
+    queryKey: ['/api/headlines/single', id],
     queryFn: async () => {
       const response = await fetch(`/api/headlines/${id}`, { credentials: 'include' });
       if (!response.ok) {
@@ -187,7 +187,7 @@ export function useGalleries(options?: {
 
 export function useGallery(id: string) {
   return useQuery({
-    queryKey: ['/api/gallery', id],
+    queryKey: ['/api/gallery/single', id],
     queryFn: async () => {
       const response = await fetch(`/api/gallery/${id}`, { credentials: 'include' });
       if (!response.ok) {
@@ -303,7 +303,7 @@ export function useLikeHeadline() {
     onSuccess: (_, headlineId) => {
       // Invalidate headlines queries to refetch with updated like counts
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines', headlineId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', headlineId] });
     },
   });
 }
@@ -319,7 +319,7 @@ export function useUnlikeHeadline() {
     onSuccess: (_, headlineId) => {
       // Invalidate headlines queries to refetch with updated like counts
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines', headlineId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', headlineId] });
     },
   });
 }
@@ -364,7 +364,7 @@ export function useCreateComment() {
       // Invalidate both comments and headlines to update counts
       queryClient.invalidateQueries({ queryKey: ['/api/headlines', headlineId, 'comments'] });
       queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines', headlineId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', headlineId] });
     },
   });
 }
@@ -418,7 +418,7 @@ export function useDeleteComment() {
         // Invalidate comments and headlines to update counts
         queryClient.invalidateQueries({ queryKey: ['/api/headlines', context.headlineId, 'comments'] });
         queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/headlines', context.headlineId] });
+        queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', context.headlineId] });
       } else {
         // Fallback: invalidate all comment queries
         queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
@@ -477,7 +477,7 @@ export function useMedia(options?: {
 
 export function useMediaAsset(id: string) {
   return useQuery({
-    queryKey: ['/api/media', id],
+    queryKey: ['/api/media/single', id],
     queryFn: async () => {
       const response = await fetch(`/api/media/${id}`, { credentials: 'include' });
       if (!response.ok) {
