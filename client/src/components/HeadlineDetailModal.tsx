@@ -1,0 +1,348 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, Heart, MessageCircle, Share2, Calendar, User, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Card } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { AspectRatio } from '@/components/ui/aspect-ratio';
+import type { VisualHeadline } from './VisualHeadlineCard';
+import { useHeadlineComments } from '@/hooks/useData';
+import CommentDialog from './CommentDialog';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+
+interface HeadlineDetailModalProps {
+  headline: VisualHeadline | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onLike: (id: string) => void;
+  onComment: (id: string) => void;
+  onShare?: (headline: VisualHeadline) => void;
+}
+
+export default function HeadlineDetailModal({
+  headline,
+  open,
+  onOpenChange,
+  onLike,
+  onComment,
+  onShare
+}: HeadlineDetailModalProps) {
+  const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
+  const [showComments, setShowComments] = useState(false);
+  
+  // Fetch comments when headline changes
+  const { data: comments = [], isLoading: commentsLoading } = useHeadlineComments(
+    headline?.id || '',
+    { enabled: !!headline?.id && showComments }
+  );
+
+  // Reset media index when headline changes
+  useEffect(() => {
+    setCurrentMediaIndex(0);
+    setShowComments(false);
+  }, [headline?.id]);
+
+  if (!headline) return null;
+
+  const hasMultipleMedia = headline.media && headline.media.length > 1;
+  const currentMedia = headline.media?.[currentMediaIndex];
+
+  const handlePrevMedia = () => {
+    if (headline.media && currentMediaIndex > 0) {
+      setCurrentMediaIndex(currentMediaIndex - 1);
+    }
+  };
+
+  const handleNextMedia = () => {
+    if (headline.media && currentMediaIndex < headline.media.length - 1) {
+      setCurrentMediaIndex(currentMediaIndex + 1);
+    }
+  };
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') handlePrevMedia();
+    if (e.key === 'ArrowRight') handleNextMedia();
+    if (e.key === 'Escape') onOpenChange(false);
+  };
+
+  useEffect(() => {
+    if (open) {
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [open, currentMediaIndex]);
+
+  const departmentConfig: Record<string, { color: string; bgColor: string }> = {
+    photography: { color: 'text-purple-600', bgColor: 'bg-purple-100' },
+    videography: { color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    design: { color: 'text-pink-600', bgColor: 'bg-pink-100' },
+    florals: { color: 'text-green-600', bgColor: 'bg-green-100' },
+    decor: { color: 'text-orange-600', bgColor: 'bg-orange-100' },
+    entertainment: { color: 'text-red-600', bgColor: 'bg-red-100' },
+    culinary: { color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
+    sales: { color: 'text-indigo-600', bgColor: 'bg-indigo-100' }
+  };
+
+  const deptConfig = departmentConfig[headline.department] || departmentConfig.design;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent 
+        className="max-w-5xl h-[90vh] p-0 overflow-hidden"
+        data-testid="dialog-headline-detail"
+      >
+        <div className="flex h-full">
+          {/* Media Section */}
+          <div className="flex-1 bg-black relative flex items-center justify-center">
+            {currentMedia && (
+              <>
+                {currentMedia.type === 'video' ? (
+                  <div className="w-full h-full flex items-center justify-center">
+                    {currentMedia.url.includes('vimeo') ? (
+                      <iframe
+                        src={currentMedia.url}
+                        className="w-full h-full"
+                        frameBorder="0"
+                        allow="autoplay; fullscreen; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <video
+                        src={currentMedia.url}
+                        className="max-w-full max-h-full"
+                        controls
+                        autoPlay
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <img
+                    src={currentMedia.url}
+                    alt={currentMedia.alt}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                )}
+
+                {/* Media Navigation */}
+                {hasMultipleMedia && (
+                  <>
+                    <button
+                      onClick={handlePrevMedia}
+                      disabled={currentMediaIndex === 0}
+                      className={cn(
+                        "absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full",
+                        "bg-black/50 text-white hover:bg-black/70 transition-colors",
+                        "disabled:opacity-30 disabled:cursor-not-allowed"
+                      )}
+                      data-testid="button-prev-media"
+                    >
+                      <ChevronLeft className="w-6 h-6" />
+                    </button>
+                    <button
+                      onClick={handleNextMedia}
+                      disabled={currentMediaIndex === headline.media.length - 1}
+                      className={cn(
+                        "absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full",
+                        "bg-black/50 text-white hover:bg-black/70 transition-colors",
+                        "disabled:opacity-30 disabled:cursor-not-allowed"
+                      )}
+                      data-testid="button-next-media"
+                    >
+                      <ChevronRight className="w-6 h-6" />
+                    </button>
+
+                    {/* Media Indicators */}
+                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                      {headline.media.map((_, index) => (
+                        <button
+                          key={index}
+                          onClick={() => setCurrentMediaIndex(index)}
+                          className={cn(
+                            "w-2 h-2 rounded-full transition-all",
+                            index === currentMediaIndex
+                              ? "bg-white w-8"
+                              : "bg-white/50 hover:bg-white/70"
+                          )}
+                          data-testid={`button-media-indicator-${index}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {/* Caption */}
+                {currentMedia.caption && (
+                  <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/70 to-transparent">
+                    <p className="text-white text-sm">{currentMedia.caption}</p>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* No media placeholder */}
+            {(!headline.media || headline.media.length === 0) && (
+              <div className="w-full h-full flex items-center justify-center bg-muted">
+                <p className="text-muted-foreground">No media available</p>
+              </div>
+            )}
+
+            {/* Close button */}
+            <button
+              onClick={() => onOpenChange(false)}
+              className="absolute top-4 right-4 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+              data-testid="button-close-modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Content Section */}
+          <div className="w-[400px] bg-background border-l flex flex-col">
+            <ScrollArea className="flex-1">
+              <div className="p-6 space-y-4">
+                {/* Header */}
+                <div className="space-y-2">
+                  <Badge 
+                    variant="secondary" 
+                    className={cn(deptConfig.bgColor, deptConfig.color, "font-medium")}
+                  >
+                    {headline.department.charAt(0).toUpperCase() + headline.department.slice(1)}
+                  </Badge>
+                  
+                  <h2 className="text-2xl font-bold">{headline.title}</h2>
+                  
+                  {headline.subtitle && (
+                    <p className="text-muted-foreground">{headline.subtitle}</p>
+                  )}
+
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>{format(headline.createdAt, 'MMM d, yyyy')}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* Content */}
+                <div className="prose prose-sm max-w-none">
+                  <p className="text-foreground whitespace-pre-wrap">{headline.content}</p>
+                </div>
+
+                {/* CTA Button */}
+                {headline.ctaText && headline.ctaUrl && (
+                  <>
+                    <Separator />
+                    <Button 
+                      className="w-full" 
+                      onClick={() => window.open(headline.ctaUrl, '_blank')}
+                      data-testid="button-cta"
+                    >
+                      {headline.ctaText}
+                    </Button>
+                  </>
+                )}
+
+                {/* Comments Section */}
+                {showComments && (
+                  <>
+                    <Separator />
+                    <div className="space-y-3">
+                      <h3 className="font-semibold">Comments</h3>
+                      {commentsLoading ? (
+                        <p className="text-sm text-muted-foreground">Loading comments...</p>
+                      ) : comments.length > 0 ? (
+                        <div className="space-y-3">
+                          {comments.map((comment: any) => (
+                            <Card key={comment.id} className="p-3">
+                              <div className="flex items-start gap-2">
+                                <User className="w-4 h-4 mt-0.5 text-muted-foreground" />
+                                <div className="flex-1 space-y-1">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-medium text-sm">{comment.userName}</span>
+                                    <span className="text-xs text-muted-foreground">
+                                      {format(new Date(comment.createdAt), 'MMM d, h:mm a')}
+                                    </span>
+                                  </div>
+                                  <p className="text-sm">{comment.content}</p>
+                                </div>
+                              </div>
+                            </Card>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No comments yet</p>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            </ScrollArea>
+
+            {/* Actions Footer */}
+            <div className="border-t p-4 bg-background">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onLike(headline.id)}
+                    className={cn(
+                      "gap-2",
+                      headline.isLiked && "text-red-500"
+                    )}
+                    data-testid="button-like"
+                  >
+                    <Heart className={cn("w-4 h-4", headline.isLiked && "fill-current")} />
+                    <span>{headline.likes}</span>
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setShowComments(!showComments);
+                      if (!showComments) {
+                        onComment(headline.id);
+                      }
+                    }}
+                    className="gap-2"
+                    data-testid="button-comment"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>{headline.commentCount}</span>
+                  </Button>
+
+                  {onShare && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onShare(headline)}
+                      data-testid="button-share"
+                    >
+                      <Share2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onComment(headline.id)}
+                  data-testid="button-add-comment"
+                >
+                  Add Comment
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

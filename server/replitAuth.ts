@@ -32,6 +32,7 @@ export function getSession() {
     tableName: "sessions",
   });
   return session({
+    name: 'bellagala.sid', // Custom session name
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
     resave: false,
@@ -41,7 +42,10 @@ export function getSession() {
       secure: true,
       sameSite: "none", // Required for cross-site POST requests in embedded contexts
       maxAge: sessionTtl,
+      path: '/', // Explicitly set path
+      // domain is auto-detected based on the request
     },
+    proxy: true, // Trust the reverse proxy
   });
 }
 

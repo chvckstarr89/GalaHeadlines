@@ -20,6 +20,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   await setupAuth(app);
 
   // Auth routes
+  // Add a public check endpoint that doesn't require authentication
+  app.get('/api/auth/check', async (req: any, res) => {
+    if (req.isAuthenticated()) {
+      try {
+        const userId = req.user.claims.sub;
+        const user = await storage.getUser(userId);
+        res.json({ authenticated: true, user });
+      } catch (error) {
+        res.json({ authenticated: false });
+      }
+    } else {
+      res.json({ authenticated: false });
+    }
+  });
+
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

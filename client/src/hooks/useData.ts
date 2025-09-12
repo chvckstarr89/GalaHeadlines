@@ -433,18 +433,47 @@ export function useUser() {
     queryKey: ['/api/auth/user'],
     queryFn: async () => {
       try {
-        const response = await fetch('/api/auth/user', { credentials: 'include' });
+        // First check authentication status with the public endpoint
+        const checkResponse = await fetch('/api/auth/check', { 
+          credentials: 'include',
+          mode: 'cors',
+          headers: {
+            'Accept': 'application/json',
+          }
+        });
+        
+        if (checkResponse.ok) {
+          const checkData = await checkResponse.json();
+          if (checkData.authenticated && checkData.user) {
+            return checkData.user;
+          }
+        }
+        
+        // If not authenticated via check, try the authenticated endpoint
+        const response = await fetch('/api/auth/user', { 
+          credentials: 'include',
+          mode: 'cors',
+          headers: {
+            'Accept': 'application/json',
+          }
+        });
+        
         if (!response.ok) {
-          if (response.status === 401) return null;
+          if (response.status === 401) {
+            return null;
+          }
           throw new Error('Failed to fetch user');
         }
+        
         return response.json();
-      } catch {
+      } catch (error) {
+        console.error('Error fetching user:', error);
         return null;
       }
     },
     staleTime: 10 * 60 * 1000, // 10 minutes
-    retry: false
+    retry: 2, // Allow two retries
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
   });
 }
 

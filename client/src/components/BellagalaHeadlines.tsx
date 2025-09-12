@@ -17,6 +17,7 @@ import FloatingActionButton from './FloatingActionButton';
 import AdminModal from './AdminModal';
 import UploadDialog from './UploadDialog';
 import CommentDialog from './CommentDialog';
+import HeadlineDetailModal from './HeadlineDetailModal';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
@@ -31,6 +32,7 @@ import {
   useUser,
   type GalleryImage 
 } from '@/hooks/useData';
+import { useEffect } from 'react';
 
 // Utility function to determine card size based on popularity (likes)
 const getPopularitySize = (likes: number): 'compact' | 'normal' | 'large' | 'extra-large' => {
@@ -87,6 +89,8 @@ export default function BellagalaHeadlines() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [selectedHeadline, setSelectedHeadline] = useState<VisualHeadline | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [commentModalState, setCommentModalState] = useState<{
     open: boolean;
     headlineId: string;
@@ -108,7 +112,23 @@ export default function BellagalaHeadlines() {
   });
 
   // Fetch user data for authentication
-  const { data: user } = useUser();
+  const { data: user, isLoading: userLoading } = useUser();
+
+  // Handle authentication redirect if needed
+  useEffect(() => {
+    // If not loading and no user, redirect to login after a brief delay
+    // This handles the case when opening in a new window without auth
+    if (!userLoading && user === null) {
+      const timer = setTimeout(() => {
+        // Check if we're in a new window/tab context
+        if (window.opener === null || window === window.top) {
+          // Redirect to login
+          window.location.href = '/api/login';
+        }
+      }, 1000); // Brief delay to allow session to establish
+      return () => clearTimeout(timer);
+    }
+  }, [userLoading, user]);
 
   const {
     data: galleryImages = [],
@@ -177,7 +197,38 @@ export default function BellagalaHeadlines() {
   };
 
   const handleCardClick = (headline: VisualHeadline) => {
-    console.log('Opening detail view for:', headline.id);
+    setSelectedHeadline(headline);
+    setIsDetailOpen(true);
+  };
+
+  const handleDetailLike = (id: string) => {
+    handleLike(id);
+    // Update the selected headline if it matches
+    if (selectedHeadline && selectedHeadline.id === id) {
+      const updated = headlines.find(h => h.id === id);
+      if (updated) {
+        setSelectedHeadline(updated);
+      }
+    }
+  };
+
+  const handleDetailComment = (id: string) => {
+    const headline = headlines.find(h => h.id === id);
+    if (headline) {
+      setCommentModalState({
+        open: true,
+        headlineId: id,
+        headlineTitle: headline.title
+      });
+    }
+  };
+
+  const handleShare = (headline: VisualHeadline) => {
+    // Create shareable URL
+    const url = `${window.location.origin}/#headline/${headline.id}`;
+    navigator.clipboard.writeText(url).then(() => {
+      console.log('Link copied to clipboard');
+    });
   };
 
   return (
@@ -414,6 +465,16 @@ export default function BellagalaHeadlines() {
         onClose={() => setIsAdminOpen(false)}
         mode="create"
         contentType="headline"
+      />
+
+      {/* Headline Detail Modal */}
+      <HeadlineDetailModal
+        headline={selectedHeadline}
+        open={isDetailOpen}
+        onOpenChange={setIsDetailOpen}
+        onLike={handleDetailLike}
+        onComment={handleDetailComment}
+        onShare={handleShare}
       />
     </div>
   );
