@@ -267,7 +267,12 @@ const HeadlinesTab = () => {
   });
 
   const handleCreate = (data: HeadlineFormData) => {
-    createMutation.mutate(data);
+    // Include the current selectedMediaIds in the create data
+    const createData = {
+      ...data,
+      mediaIds: selectedMediaIds
+    };
+    createMutation.mutate(createData);
   };
 
   const handleEdit = (headline: Headline) => {
@@ -291,7 +296,12 @@ const HeadlinesTab = () => {
 
   const handleEditSubmit = (data: HeadlineFormData) => {
     if (selectedHeadline) {
-      updateMutation.mutate({ id: selectedHeadline.id, data });
+      // Include the current selectedMediaIds in the update data
+      const updateData = {
+        ...data,
+        mediaIds: selectedMediaIds
+      };
+      updateMutation.mutate({ id: selectedHeadline.id, data: updateData });
     }
   };
 
