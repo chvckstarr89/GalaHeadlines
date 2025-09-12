@@ -3,17 +3,19 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Sparkles, TrendingUp, Users, Settings, Building2, DollarSign, Camera, Video } from 'lucide-react';
+import { Search, Sparkles, TrendingUp, Users, Settings, Building2, DollarSign, Camera, Video, Grid, Menu, X } from 'lucide-react';
 
 interface FilterBarProps {
   activeFilter: string;
   onFilterChange: (filter: string) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  onMenuToggle?: () => void;
+  isMenuOpen?: boolean;
 }
 
 const departments = [
-  { id: 'all', label: 'All', icon: null, color: 'bg-gray-100 text-gray-800 hover:bg-gray-200' },
+  { id: 'all', label: 'All', icon: Grid, color: 'bg-gray-100 text-gray-800 hover:bg-gray-200' },
   { id: 'photography', label: 'Photography', icon: Camera, color: 'bg-amber-100 text-amber-800 hover:bg-amber-200' },
   { id: 'videography', label: 'Videography', icon: Video, color: 'bg-blue-100 text-blue-800 hover:bg-blue-200' },
   { id: 'wow-factors', label: 'Wow Factors', icon: Sparkles, color: 'bg-gradient-to-r from-brand-purple to-brand-purple-light text-white hover:opacity-90' },
@@ -24,7 +26,7 @@ const departments = [
   { id: 'company', label: 'Company', icon: DollarSign, color: 'bg-purple-100 text-purple-800 hover:bg-purple-200' },
 ];
 
-export default function FilterBar({ activeFilter, onFilterChange, searchQuery, onSearchChange }: FilterBarProps) {
+export default function FilterBar({ activeFilter, onFilterChange, searchQuery, onSearchChange, onMenuToggle, isMenuOpen = false }: FilterBarProps) {
   const [searchFocused, setSearchFocused] = useState(false);
 
   return (
@@ -44,8 +46,48 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
             />
           </div>
 
-          {/* Department Filters */}
-          <div className="flex flex-wrap gap-2">
+          {/* Navigation and Department Filters */}
+          <div className="flex flex-wrap gap-3 items-center">
+            {/* Menu Toggle Button */}
+            {onMenuToggle && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="relative group"
+              >
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={onMenuToggle}
+                  className="w-12 h-12 transition-all duration-300 relative overflow-hidden bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground"
+                  data-testid="button-menu-toggle"
+                >
+                  {/* Icon - fades out on hover */}
+                  {isMenuOpen ? (
+                    <X className="w-5 h-5 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
+                  ) : (
+                    <Menu className="w-5 h-5 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
+                  )}
+                  
+                  {/* Text - appears on hover */}
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-1 text-center leading-tight">
+                    {isMenuOpen ? 'Close' : 'Menu'}
+                  </span>
+                </Button>
+                
+                {/* Tooltip */}
+                <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                  <div className="bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap">
+                    {isMenuOpen ? 'Close Menu' : 'Open Menu'}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Divider */}
+            {onMenuToggle && <div className="w-px h-8 bg-border/40" />}
+
+            {/* Department Filters - Square Icon Buttons with Hover Text */}
             <AnimatePresence>
               {departments.map((dept) => {
                 const Icon = dept.icon;
@@ -57,24 +99,36 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.8 }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    className="relative group"
                   >
                     <Button
                       variant={isActive ? "default" : "outline"}
-                      size="sm"
+                      size="icon"
                       onClick={() => onFilterChange(dept.id)}
                       className={`
-                        transition-all duration-200 font-medium
+                        w-12 h-12 transition-all duration-300 relative overflow-hidden
                         ${isActive 
                           ? dept.color + ' shadow-lg ring-2 ring-primary/20' 
                           : 'bg-card/50 hover:bg-card border-card-border/60 text-card-foreground hover:text-foreground'
                         }
                       `}
+                      data-testid={`filter-${dept.id}`}
                     >
-                      {Icon && <Icon className="w-4 h-4 mr-2" />}
-                      {dept.label}
+                      {/* Icon - fades out on hover */}
+                      <Icon className="w-5 h-5 absolute inset-0 m-auto transition-opacity duration-300 group-hover:opacity-0" />
+                      
+                      {/* Text - appears on hover */}
+                      <span className="absolute inset-0 flex items-center justify-center text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 px-1 text-center leading-tight">
+                        {dept.label}
+                      </span>
                     </Button>
+                    
+                    {/* Tooltip for better accessibility */}
+                    <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                      <div className="bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap">
+                        {dept.label}
+                      </div>
+                    </div>
                   </motion.div>
                 );
               })}

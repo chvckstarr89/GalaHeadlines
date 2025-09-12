@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Settings, Users, BarChart3, Calendar } from 'lucide-react';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 import CleanHeadlineCard from './CleanHeadlineCard';
 import VideoHeadlineCard from './VideoHeadlineCard';
@@ -405,14 +406,65 @@ export default function BellagalaHeadlines() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Floating Navigation */}
-      <FloatingSidebar />
+      {/* Admin Dropdown Menu */}
+      {isAdminOpen && (
+        <div className="fixed top-20 left-4 z-50">
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="bg-white rounded-lg shadow-xl border border-gray-200 min-w-64 overflow-hidden"
+          >
+            {/* Header */}
+            <div className="p-4 border-b border-gray-100 bg-gray-50">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+                  B
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900 text-sm">Admin Console</h3>
+                  <p className="text-xs text-gray-500">System Management</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Menu Items */}
+            <div className="p-2">
+              <div className="space-y-1">
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-all text-sm">
+                  <Settings className="w-4 h-4" />
+                  <span>System Settings</span>
+                </button>
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-all text-sm">
+                  <Users className="w-4 h-4" />
+                  <span>User Management</span>
+                </button>
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-all text-sm">
+                  <BarChart3 className="w-4 h-4" />
+                  <span>Analytics</span>
+                </button>
+                <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-all text-sm">
+                  <Calendar className="w-4 h-4" />
+                  <span>Content Calendar</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="p-3 border-t border-gray-100 bg-gray-50">
+              <div className="text-xs text-gray-400">
+                <p>© 2025 Bellagala Admin</p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
       
       {/* Clean Header */}
       <header className="bg-white border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
-            <div className="ml-16">
+            <div>
               <h1 className="text-2xl font-bold text-gray-900">Weekly Headlines</h1>
               <p className="text-sm text-gray-600 mt-1">Latest updates and announcements</p>
             </div>
@@ -432,6 +484,8 @@ export default function BellagalaHeadlines() {
         onFilterChange={setActiveFilter}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        onMenuToggle={() => setIsAdminOpen(!isAdminOpen)}
+        isMenuOpen={isAdminOpen}
       />
 
       {/* Main Content */}
