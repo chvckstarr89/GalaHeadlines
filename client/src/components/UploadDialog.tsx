@@ -589,7 +589,7 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -20 }}
-                          className="flex items-center gap-3 p-3 border rounded-lg"
+                          className="flex items-center gap-3 p-3 border rounded-lg w-full"
                           data-testid={`file-item-${file.id}`}
                         >
                           <img
@@ -598,7 +598,7 @@ export default function UploadDialog({ open, onOpenChange, onUploadComplete, gal
                             className="w-12 h-12 object-cover rounded"
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium truncate">{file.file.name}</p>
+                            <p className="font-medium truncate" title={file.file.name}>{file.file.name}</p>
                             <p className="text-sm text-gray-500">
                               {(file.file.size / 1024 / 1024).toFixed(1)} MB
                             </p>
