@@ -20,16 +20,19 @@ function useMasonryItem(rowUnit: number, gap: number) {
   const ref = useRef<HTMLDivElement>(null);
   const [rowSpan, setRowSpan] = useState(1);
   const resizeObserverRef = useRef<ResizeObserver>();
+  const imageListenersRef = useRef<Array<() => void>>([]);
 
   const measureAndSetRowSpan = useCallback(() => {
     if (!ref.current) return;
     
-    const height = ref.current.getBoundingClientRect().height;
-    // More precise calculation with better packing
-    const span = Math.ceil((height + gap) / rowUnit);
+    // Use scrollHeight to get intrinsic content size (not constrained by grid)
+    const height = ref.current.scrollHeight;
+    // Fix calculation: account for gap between rows  
+    const span = Math.ceil((height + gap) / (rowUnit + gap));
     setRowSpan(Math.max(1, span)); // Ensure minimum span of 1
   }, [rowUnit, gap]);
 
+  // Use layoutEffect for initial measurement before first paint
   useEffect(() => {
     if (!ref.current) return;
 
@@ -43,6 +46,18 @@ function useMasonryItem(rowUnit: number, gap: number) {
 
     resizeObserverRef.current.observe(ref.current);
 
+    // Set up image load listeners for remeasurement
+    const images = ref.current.querySelectorAll('img');
+    const cleanupFunctions: Array<() => void> = [];
+    
+    images.forEach((img) => {
+      const handleLoad = () => measureAndSetRowSpan();
+      img.addEventListener('load', handleLoad);
+      cleanupFunctions.push(() => img.removeEventListener('load', handleLoad));
+    });
+    
+    imageListenersRef.current = cleanupFunctions;
+
     // Also measure on window resize
     const handleResize = () => measureAndSetRowSpan();
     window.addEventListener('resize', handleResize);
@@ -52,6 +67,9 @@ function useMasonryItem(rowUnit: number, gap: number) {
         resizeObserverRef.current.disconnect();
       }
       window.removeEventListener('resize', handleResize);
+      
+      // Clean up image listeners
+      imageListenersRef.current.forEach(cleanup => cleanup());
     };
   }, [measureAndSetRowSpan]);
 
