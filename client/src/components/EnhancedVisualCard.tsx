@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Heart, MessageCircle, Play, Camera, Video, Sparkles, Eye } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -101,6 +101,17 @@ export default function EnhancedVisualCard({ headline, onLike, onComment, onClic
     hover: { y: -2 }
   };
 
+  const mediaScaleVariants = {
+    rest: { scale: 1 },
+    hover: { 
+      scale: 1.05,
+      transition: {
+        duration: 0.6,
+        ease: [0.22, 1, 0.36, 1]
+      }
+    }
+  };
+
   return (
     <motion.div
       ref={cardRef}
@@ -123,7 +134,12 @@ export default function EnhancedVisualCard({ headline, onLike, onComment, onClic
         
         {/* Media Section - Edge to Edge */}
         {hasMedia && (
-          <div className="relative aspect-[4/3] overflow-hidden">
+          <div className={`relative overflow-hidden ${
+            primaryMedia?.aspectRatio === 'wide' ? 'aspect-video' :
+            primaryMedia?.aspectRatio === 'portrait' ? 'aspect-[3/4]' :
+            primaryMedia?.aspectRatio === 'square' ? 'aspect-square' :
+            'aspect-[4/3]'  // default landscape
+          }`}>
             {/* Blur-up placeholder */}
             {!imageLoaded && (
               <div 
@@ -140,7 +156,10 @@ export default function EnhancedVisualCard({ headline, onLike, onComment, onClic
             )}
             
             {/* Media Carousel */}
-            <div className="relative h-full">
+            <motion.div 
+              className="relative h-full overflow-hidden"
+              variants={mediaScaleVariants}
+            >
               <MediaCarousel 
                 media={headline.media} 
                 className="h-full"
@@ -165,7 +184,7 @@ export default function EnhancedVisualCard({ headline, onLike, onComment, onClic
                   </motion.div>
                 </motion.div>
               )}
-            </div>
+            </motion.div>
 
             {/* Gradient Overlay */}
             <motion.div
@@ -289,23 +308,20 @@ export default function EnhancedVisualCard({ headline, onLike, onComment, onClic
                 {headline.likes}
                 
                 {/* Heart Burst Animation */}
-                <AnimatePresence>
-                  {showHeartBurst && (
-                    <motion.div
-                      className="absolute -top-1 -left-1 pointer-events-none"
-                      initial={{ scale: 0, rotate: 0 }}
-                      animate={{ 
-                        scale: [0, 1.5, 0], 
-                        rotate: [0, 180, 360],
-                        y: [0, -20, -40]
-                      }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 1, ease: "easeOut" }}
-                    >
-                      <Heart className="w-6 h-6 fill-red-500 text-red-500" />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {showHeartBurst && (
+                  <motion.div
+                    className="absolute -top-1 -left-1 pointer-events-none"
+                    initial={{ scale: 0, rotate: 0 }}
+                    animate={{ 
+                      scale: [0, 1.5, 0], 
+                      rotate: [0, 180, 360],
+                      y: [0, -20, -40]
+                    }}
+                    transition={{ duration: 1, ease: "easeOut" }}
+                  >
+                    <Heart className="w-6 h-6 fill-red-500 text-red-500" />
+                  </motion.div>
+                )}
               </motion.button>
 
               <motion.button

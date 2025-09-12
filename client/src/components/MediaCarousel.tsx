@@ -79,7 +79,7 @@ export default function MediaCarousel({
   return (
     <div className={`relative overflow-hidden rounded-lg bg-black ${className}`}>
       <div className={`relative ${aspectRatioClasses[aspectRatio]}`}>
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           <motion.div
             key={currentIndex}
             initial={{ opacity: 0 }}

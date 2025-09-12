@@ -46,7 +46,7 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
 
           {/* Department Filters */}
           <div className="flex flex-wrap gap-2">
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
               {departments.map((dept) => {
                 const Icon = dept.icon;
                 const isActive = activeFilter === dept.id;

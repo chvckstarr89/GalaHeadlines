@@ -66,7 +66,7 @@ function useMasonryItem(rowUnit: number, gap: number) {
 }
 
 export function MasonryItem({ children, columnSpan = 1, onResize }: MasonryItemProps) {
-  const { ref, rowSpan, remeasure } = useMasonryItem(8, 20); // rowUnit=8px, gap=20px
+  const { ref, rowSpan, remeasure } = useMasonryItem(8, 16); // rowUnit=8px, reduced gap for Pinterest density
   
   useEffect(() => {
     if (onResize) {

@@ -394,12 +394,12 @@ export default function BellagalaHeadlines() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <TrueMasonryGrid className="pb-20">
+          <TrueMasonryGrid className="pb-20" minColumnWidth={260} gap={16}>
             {/* Headlines */}
             {filteredContent.headlines.map((headline, index) => (
               <MasonryItem
                 key={headline.id}
-                columnSpan={headline.cardSize === 'large' || headline.cardSize === 'extra-large' ? 2 : 1}
+                columnSpan={headline.featured || headline.cardSize === 'large' || headline.cardSize === 'extra-large' ? 2 : 1}
               >
                 <EnhancedVisualCard
                   headline={headline}
