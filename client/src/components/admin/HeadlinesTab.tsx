@@ -80,6 +80,294 @@ const headlineFormSchema = insertHeadlineSchema.extend({
 
 type HeadlineFormData = z.infer<typeof headlineFormSchema>;
 
+// Extract HeadlineForm to module scope to prevent re-mounting on parent re-renders
+const HeadlineForm = ({ form, onSubmit, submitText, selectedMediaIds, onMediaSelection, mediaAssets, departmentOptions, setIsCreateDialogOpen, setIsEditDialogOpen, createMutation, updateMutation }: {
+  form: any;
+  onSubmit: (data: HeadlineFormData) => void;
+  submitText: string;
+  selectedMediaIds: string[];
+  onMediaSelection: (mediaId: string, checked: boolean) => void;
+  mediaAssets: any[];
+  departmentOptions: { value: string; label: string; }[];
+  setIsCreateDialogOpen: (open: boolean) => void;
+  setIsEditDialogOpen: (open: boolean) => void;
+  createMutation: any;
+  updateMutation: any;
+}) => (
+  <Form {...form}>
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField
+          key="title"
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Title *</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder="Enter headline title..." 
+                  {...field}
+                  data-testid="input-headline-title"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          key="subtitle"
+          control={form.control}
+          name="subtitle"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Subtitle</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder="Optional subtitle..." 
+                  {...field}
+                  data-testid="input-headline-subtitle"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField
+          key="department"
+          control={form.control}
+          name="department"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Department *</FormLabel>
+              <FormControl>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger data-testid="select-headline-department">
+                    <SelectValue placeholder="Select department" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {departmentOptions.slice(1).map(option => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          key="cardType"
+          control={form.control}
+          name="cardType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Card Type</FormLabel>
+              <FormControl>
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger data-testid="select-headline-card-type">
+                    <SelectValue placeholder="Select card type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="regular">Regular Card</SelectItem>
+                    <SelectItem value="gallery-of-the-week">📸 Gallery of the Week</SelectItem>
+                    <SelectItem value="video-of-the-week">🎬 Video of the Week</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormControl>
+              <FormDescription>
+                Gallery and Video of the Week cards are automatically sized as large cards
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+
+      <FormField
+        key="content"
+        control={form.control}
+        name="content"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Content *</FormLabel>
+            <FormControl>
+              <Textarea 
+                placeholder="Write your headline content here..."
+                className="min-h-[120px] resize-none"
+                {...field}
+                data-testid="textarea-headline-content"
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField
+          key="ctaText"
+          control={form.control}
+          name="ctaText"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Call-to-Action Text</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder="e.g., Learn More, View Gallery"
+                  {...field}
+                  data-testid="input-headline-cta-text"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          key="ctaUrl"
+          control={form.control}
+          name="ctaUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Call-to-Action URL</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder="https://..."
+                  {...field}
+                  data-testid="input-headline-cta-url"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <FormField
+          key="featured"
+          control={form.control}
+          name="featured"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+              <div className="space-y-0.5">
+                <FormLabel>
+                  Featured Story
+                </FormLabel>
+                <FormDescription>
+                  Highlight as important
+                </FormDescription>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  data-testid="switch-headline-featured"
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+        <FormField
+          key="visible"
+          control={form.control}
+          name="visible"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+              <div className="space-y-0.5">
+                <FormLabel>
+                  Visible
+                </FormLabel>
+                <FormDescription>
+                  Show to all users
+                </FormDescription>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  data-testid="switch-headline-visible"
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
+      </div>
+
+      {mediaAssets.length > 0 && (
+        <div>
+          <Label className="text-base font-medium">Attach Media</Label>
+          <p className="text-sm text-muted-foreground mb-3">
+            Select images and videos to attach to this headline
+          </p>
+          <div className="border rounded-lg p-4 max-h-60 overflow-y-auto">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+              {mediaAssets.map((media: any) => (
+                <div key={media.id} className="relative">
+                  <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-purple-300 transition-colors">
+                    <img
+                      src={media.type === 'video' ? media.thumbnail || media.url : media.url}
+                      alt={media.alt}
+                      className="w-full h-full object-cover"
+                    />
+                    {media.type === 'video' && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Video className="w-6 h-6 text-white bg-black/50 rounded-full p-1" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="absolute top-2 left-2">
+                    <input
+                      type="checkbox"
+                      checked={selectedMediaIds.includes(media.id)}
+                      onChange={(e) => onMediaSelection(media.id, e.target.checked)}
+                      className="w-4 h-4 text-purple-600 bg-white border-gray-300 rounded focus:ring-purple-500"
+                      data-testid={`checkbox-media-${media.id}`}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1 truncate">
+                    {media.caption || media.alt}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Separator />
+
+      <div className="flex justify-end gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setIsCreateDialogOpen(false);
+            setIsEditDialogOpen(false);
+          }}
+        >
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={createMutation.isPending || updateMutation.isPending}
+          data-testid="button-save-headline"
+        >
+          {(createMutation.isPending || updateMutation.isPending) && (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+          )}
+          {submitText}
+        </Button>
+      </div>
+    </form>
+  </Form>
+);
+
 interface Headline {
   id: string;
   title: string;
@@ -375,287 +663,6 @@ const HeadlinesTab = () => {
     return colors[department as keyof typeof colors] || 'bg-dept-company/10 text-dept-company border-dept-company/20 font-secondary';
   };
 
-  const HeadlineForm = ({ form, onSubmit, submitText, selectedMediaIds, onMediaSelection }: {
-    form: any;
-    onSubmit: (data: HeadlineFormData) => void;
-    submitText: string;
-    selectedMediaIds: string[];
-    onMediaSelection: (mediaId: string, checked: boolean) => void;
-  }) => (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            key="title"
-            control={form.control}
-            name="title"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Title *</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="Enter headline title..." 
-                    {...field}
-                    data-testid="input-headline-title"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            key="subtitle"
-            control={form.control}
-            name="subtitle"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Subtitle</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="Optional subtitle..." 
-                    {...field}
-                    data-testid="input-headline-subtitle"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            key="department"
-            control={form.control}
-            name="department"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Department *</FormLabel>
-                <FormControl>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger data-testid="select-headline-department">
-                      <SelectValue placeholder="Select department" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {departmentOptions.slice(1).map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            key="cardType"
-            control={form.control}
-            name="cardType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Card Type</FormLabel>
-                <FormControl>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger data-testid="select-headline-card-type">
-                      <SelectValue placeholder="Select card type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="regular">Regular Card</SelectItem>
-                      <SelectItem value="gallery-of-the-week">📸 Gallery of the Week</SelectItem>
-                      <SelectItem value="video-of-the-week">🎬 Video of the Week</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormDescription>
-                  Special card types are featured prominently with enhanced sizing and layout
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-
-        <FormField
-          key="content"
-          control={form.control}
-          name="content"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Content *</FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder="Enter the headline content..."
-                  className="min-h-[120px]"
-                  {...field}
-                  data-testid="textarea-headline-content"
-                />
-              </FormControl>
-              <FormDescription>
-                You can use HTML tags for formatting.
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            key="ctaText"
-            control={form.control}
-            name="ctaText"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Call to Action Text</FormLabel>
-                <FormControl>
-                  <Input 
-                    placeholder="e.g., View Gallery, Learn More..." 
-                    {...field}
-                    data-testid="input-headline-cta-text"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            key="ctaUrl"
-            control={form.control}
-            name="ctaUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Call to Action URL</FormLabel>
-                <FormControl>
-                  <Input 
-                    type="url"
-                    placeholder="https://example.com" 
-                    {...field}
-                    data-testid="input-headline-cta-url"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-6">
-          <FormField
-            key="featured"
-            control={form.control}
-            name="featured"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                <div className="space-y-0.5">
-                  <FormLabel className="text-base">Featured Content</FormLabel>
-                  <FormDescription>
-                    Mark as wow factor or highlight
-                  </FormDescription>
-                </div>
-                <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    data-testid="switch-headline-featured"
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-          <FormField
-            key="visible"
-            control={form.control}
-            name="visible"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                <div className="space-y-0.5">
-                  <FormLabel className="text-base">Visible</FormLabel>
-                  <FormDescription>
-                    Show to all users
-                  </FormDescription>
-                </div>
-                <FormControl>
-                  <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    data-testid="switch-headline-visible"
-                  />
-                </FormControl>
-              </FormItem>
-            )}
-          />
-        </div>
-
-        {mediaAssets.length > 0 && (
-          <div>
-            <Label className="text-base font-medium">Attach Media</Label>
-            <p className="text-sm text-muted-foreground mb-3">
-              Select images and videos to attach to this headline
-            </p>
-            <div className="border rounded-lg p-4 max-h-60 overflow-y-auto">
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {mediaAssets.map((media: MediaAsset) => (
-                  <div key={media.id} className="relative">
-                    <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-purple-300 transition-colors">
-                      <img
-                        src={media.type === 'video' ? media.thumbnail || media.url : media.url}
-                        alt={media.alt}
-                        className="w-full h-full object-cover"
-                      />
-                      {media.type === 'video' && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <Video className="w-6 h-6 text-white bg-black/50 rounded-full p-1" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="absolute top-2 left-2">
-                      <input
-                        type="checkbox"
-                        checked={selectedMediaIds.includes(media.id)}
-                        onChange={(e) => onMediaSelection(media.id, e.target.checked)}
-                        className="w-4 h-4 text-purple-600 bg-white border-gray-300 rounded focus:ring-purple-500"
-                        data-testid={`checkbox-media-${media.id}`}
-                      />
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1 truncate">
-                      {media.caption || media.alt}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        <Separator />
-
-        <div className="flex justify-end gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setIsCreateDialogOpen(false);
-              setIsEditDialogOpen(false);
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            disabled={createMutation.isPending || updateMutation.isPending}
-            data-testid="button-save-headline"
-          >
-            {(createMutation.isPending || updateMutation.isPending) && (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-            )}
-            {submitText}
-          </Button>
-        </div>
-      </form>
-    </Form>
-  );
 
   return (
     <div className="p-6 space-y-6">
@@ -894,6 +901,12 @@ const HeadlinesTab = () => {
             submitText="Create Headline"
             selectedMediaIds={selectedMediaIds}
             onMediaSelection={handleMediaSelection}
+            mediaAssets={mediaAssets}
+            departmentOptions={departmentOptions}
+            setIsCreateDialogOpen={setIsCreateDialogOpen}
+            setIsEditDialogOpen={setIsEditDialogOpen}
+            createMutation={createMutation}
+            updateMutation={updateMutation}
           />
         </DialogContent>
       </Dialog>
@@ -913,6 +926,12 @@ const HeadlinesTab = () => {
             submitText="Save Changes"
             selectedMediaIds={selectedMediaIds}
             onMediaSelection={handleMediaSelection}
+            mediaAssets={mediaAssets}
+            departmentOptions={departmentOptions}
+            setIsCreateDialogOpen={setIsCreateDialogOpen}
+            setIsEditDialogOpen={setIsEditDialogOpen}
+            createMutation={createMutation}
+            updateMutation={updateMutation}
           />
         </DialogContent>
       </Dialog>
