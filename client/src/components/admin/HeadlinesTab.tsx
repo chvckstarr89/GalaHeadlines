@@ -88,6 +88,7 @@ interface Headline {
   department: 'photography' | 'videography' | 'wow-factors' | 'sales' | 'marketing' | 'operations' | 'hr' | 'company';
   featured: boolean;
   cardSize?: 'small' | 'medium' | 'large' | 'extra-large';
+  cardType?: 'regular' | 'gallery-of-the-week' | 'video-of-the-week';
   likes: number;
   commentCount: number;
   ctaText?: string;
@@ -241,6 +242,7 @@ const HeadlinesTab = () => {
       department: 'company',
       featured: false,
       cardSize: 'medium',
+      cardType: 'regular',
       ctaText: '',
       ctaUrl: '',
       visible: true,
@@ -258,6 +260,7 @@ const HeadlinesTab = () => {
       department: 'company',
       featured: false,
       cardSize: 'medium',
+      cardType: 'regular',
       ctaText: '',
       ctaUrl: '',
       visible: true,
@@ -447,6 +450,34 @@ const HeadlinesTab = () => {
                     </SelectContent>
                   </Select>
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4">
+          <FormField
+            control={form.control}
+            name="cardType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Card Type</FormLabel>
+                <FormControl>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger data-testid="select-headline-card-type">
+                      <SelectValue placeholder="Select card type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="regular">Regular Card</SelectItem>
+                      <SelectItem value="gallery-of-the-week">📸 Gallery of the Week</SelectItem>
+                      <SelectItem value="video-of-the-week">🎬 Video of the Week</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+                <FormDescription>
+                  Special card types are featured prominently in the layout and get enhanced sizing
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

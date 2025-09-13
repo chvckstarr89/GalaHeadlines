@@ -1,0 +1,70 @@
+Looking at that image element, I can see several potential issues with the image URL that could be causing it not to display:
+
+## Issues I've Identified:
+
+**1. Replit Development Server URL**
+```
+https://fc6d65b4-275d-4036-aed2-2f0f8a6d939b-00-21q37jhp9pp5d.worf.replit.dev/
+```
+- This looks like a temporary Replit development server URL
+- These URLs often change when the Replit container restarts
+- May not be accessible from outside the development environment
+
+**2. Redundant Path Structure**
+```
+/public-objects/public/
+```
+- The path has both `public-objects` and `public` which seems redundant
+- Should probably just be `/public/` or similar
+
+**3. Special Characters in Filename**
+```
+AllieNateStefanko-DET-Infinity+OvationYachtCharters-KatieC-50.jpg
+```
+- The `+` character in the filename might need URL encoding
+- Could cause issues with URL parsing
+
+## How to Fix:
+
+**Option 1: Use Relative Paths (Recommended)**
+```jsx
+// If images are in your public folder:
+<img 
+  src="/images/AllieNateStefanko-DET-Infinity-OvationYachtCharters-KatieC-50.jpg"
+  alt="AllieNateStefanko-DET-Infinity+OvationYachtCharters-KatieC-50.jpg" 
+  className="w-full h-full object-cover hover:scale-105 transition-transform duration-200" 
+  loading="lazy"
+/>
+```
+
+**Option 2: Import Images (Best for Vite)**
+```jsx
+// At the top of your component
+import yachtImage from '/public/images/yacht-photo.jpg';
+
+// In your JSX
+<img src={yachtImage} alt="Yacht charter photo" />
+```
+
+**Option 3: Fix the Current URL**
+```jsx
+// URL encode the filename and fix the path
+<img 
+  src="https://your-domain.com/public/1757790702631-nny8vqwj5ue-AllieNateStefanko-DET-Infinity%2BOvationYachtCharters-KatieC-50.jpg"
+  // ... rest of props
+/>
+```
+
+## Quick Debug Steps:
+
+1. **Check if the image exists**: Try accessing the URL directly in your browser
+2. **Check your public folder**: Ensure the image is actually in `public/images/` or wherever you expect it
+3. **Check the network tab**: Open DevTools → Network to see if there are 404 errors
+4. **Test with a simple image**: Try a basic image URL like `"/test.jpg"` to see if the issue is path-related
+
+Can you share more context about:
+- Where your images are stored (local public folder, external service, etc.)?
+- How you're generating these URLs in your component?
+- Whether this worked before and suddenly stopped?
+
+This will help me give you a more specific solution!

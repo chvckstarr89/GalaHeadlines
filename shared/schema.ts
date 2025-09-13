@@ -58,6 +58,7 @@ export const headlines = pgTable("headlines", {
   department: text("department").notNull().$type<"photography" | "videography" | "wow-factors" | "sales" | "marketing" | "operations" | "hr" | "company">(),
   featured: boolean("featured").default(false),
   cardSize: text("card_size").$type<"small" | "medium" | "large" | "extra-large">().default("medium"),
+  cardType: text("card_type").$type<"regular" | "gallery-of-the-week" | "video-of-the-week">().default("regular"),
   likes: integer("likes").default(0),
   commentCount: integer("comment_count").default(0),
   ctaText: text("cta_text"),
@@ -71,6 +72,7 @@ export const headlines = pgTable("headlines", {
   featuredIdx: index("headlines_featured_idx").on(table.featured),
   visibleIdx: index("headlines_visible_idx").on(table.visible),
   createdAtIdx: index("headlines_created_at_idx").on(table.createdAt),
+  cardTypeIdx: index("headlines_card_type_idx").on(table.cardType),
 }));
 
 // Join table for headlines to media relationship (many-to-many)
