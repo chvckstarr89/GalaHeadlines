@@ -892,16 +892,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept'
       });
 
-      // For image files, return a simple placeholder SVG
+      // For image files, return a branded placeholder SVG using Bellagala colors
       if (filePath.match(/\.(jpg|jpeg|png|webp|gif)$/i)) {
         const svgPlaceholder = `
           <svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
-            <rect width="400" height="300" fill="#f3f4f6"/>
+            <defs>
+              <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#F4E9E9;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#F5C4BF;stop-opacity:1" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="300" fill="url(#bgGradient)"/>
             <g transform="translate(200,150)">
-              <circle cx="-40" cy="-20" r="20" fill="#9ca3af"/>
-              <rect x="-60" y="-10" width="40" height="30" rx="5" fill="#9ca3af"/>
-              <polygon points="-45,-5 -35,-5 -40,-15" fill="#6b7280"/>
-              <text x="0" y="40" font-family="Arial, sans-serif" font-size="16" fill="#6b7280" text-anchor="middle">Image Placeholder</text>
+              <circle cx="-40" cy="-20" r="20" fill="#DD7D78"/>
+              <rect x="-60" y="-10" width="40" height="30" rx="5" fill="#DD7D78"/>
+              <polygon points="-45,-5 -35,-5 -40,-15" fill="#26464F"/>
+              <text x="0" y="40" font-family="Arial, sans-serif" font-size="16" fill="#26464F" text-anchor="middle">Bellagala Image</text>
             </g>
           </svg>
         `;
