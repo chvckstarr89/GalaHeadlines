@@ -8,7 +8,6 @@ interface BellagalaFloatingDockProps {
 
 const departments = [
   { id: 'all', label: 'All', icon: Grid },
-  { id: 'wow-factors', label: 'Wow Factors', icon: Sparkles },
   { id: 'sales', label: 'Sales', icon: TrendingUp },
   { id: 'marketing', label: 'Marketing', icon: Users },
   { id: 'operations', label: 'Operations', icon: Settings },
