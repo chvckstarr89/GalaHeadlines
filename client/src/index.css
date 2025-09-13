@@ -450,6 +450,20 @@
     animation: scroll var(--animation-duration, 40s) linear infinite var(--animation-direction, forwards);
   }
 
+  /* Aurora Background Animation */
+  @keyframes aurora {
+    from {
+      background-position: 50% 50%, 50% 50%;
+    }
+    to {
+      background-position: 350% 50%, 350% 50%;
+    }
+  }
+
+  .animate-aurora::after {
+    animation: aurora 60s ease infinite;
+  }
+
   /* Smooth scrolling */
   html {
     scroll-behavior: smooth;
