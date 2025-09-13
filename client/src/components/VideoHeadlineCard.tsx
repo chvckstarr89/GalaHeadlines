@@ -106,10 +106,8 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
               {/* Dark Overlay for Text Readability */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
               
-              {/* Content Overlay */}
-              <CardContent className="absolute inset-0 p-6 flex flex-col justify-between text-white z-10">
-              {/* Center Play Button */}
-              <div className="absolute inset-0 flex items-center justify-center">
+              {/* Center Play Button - Positioned independently for perfect centering */}
+              <div className="absolute inset-0 flex items-center justify-center z-20">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -128,7 +126,13 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                   }`} />
                 </Button>
               </div>
+              
+              {/* Content Overlay */}
+              <CardContent className="absolute inset-0 p-6 flex flex-col justify-between text-white z-10">
 
+              {/* Top Section - Empty spacer to push content to bottom */}
+              <div></div>
+              
               {/* Bottom Section - Content & Engagement */}
               <div className="mb-8">
                 <div className="mb-4">
