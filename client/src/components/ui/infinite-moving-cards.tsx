@@ -2,24 +2,19 @@
 
 import { cn } from "@/lib/utils";
 import React, { useEffect, useState } from "react";
+import ReviewModal from "../ReviewModal";
+import type { Review } from '@shared/schema';
 
 type ReviewStatus = 'positive' | 'neutral' | 'negative' | 'featured';
 
 export const InfiniteMovingCards = ({
-  items,
+  reviews = [],
   direction = "left",
   speed = "fast",
   pauseOnHover = true,
   className,
 }: {
-  items: {
-    quote: string;
-    name: string;
-    title: string;
-    rating?: number;
-    featured?: boolean;
-    status?: ReviewStatus;
-  }[];
+  reviews?: Review[];
   direction?: "left" | "right";
   speed?: "fast" | "normal" | "slow";
   pauseOnHover?: boolean;
@@ -28,22 +23,56 @@ export const InfiniteMovingCards = ({
   const containerRef = React.useRef<HTMLDivElement>(null);
   const scrollerRef = React.useRef<HTMLUListElement>(null);
   const [currentSpeed, setCurrentSpeed] = useState(speed);
+  const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Helper function to truncate text
+  const truncateText = (text: string, maxLength: number = 150): { text: string; isTruncated: boolean } => {
+    if (text.length <= maxLength) {
+      return { text, isTruncated: false };
+    }
+    
+    // Find the last complete sentence within the limit
+    const truncated = text.substring(0, maxLength);
+    const lastPeriod = truncated.lastIndexOf('.');
+    const lastExclamation = truncated.lastIndexOf('!');
+    const lastQuestion = truncated.lastIndexOf('?');
+    const lastSentenceEnd = Math.max(lastPeriod, lastExclamation, lastQuestion);
+    
+    if (lastSentenceEnd > maxLength * 0.6) {
+      // If we found a sentence end and it's not too early, use it
+      return {
+        text: text.substring(0, lastSentenceEnd + 1),
+        isTruncated: true
+      };
+    } else {
+      // Otherwise, truncate at word boundary
+      const lastSpace = truncated.lastIndexOf(' ');
+      return {
+        text: text.substring(0, lastSpace > 0 ? lastSpace : maxLength) + '...',
+        isTruncated: true
+      };
+    }
+  };
+
+  const handleCardClick = (review: Review) => {
+    setSelectedReview(review);
+    setIsModalOpen(true);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent, review: Review) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleCardClick(review);
+    }
+  };
 
   useEffect(() => {
     addAnimation();
   }, []);
   const [start, setStart] = useState(false);
   function addAnimation() {
-    if (containerRef.current && scrollerRef.current) {
-      const scrollerContent = Array.from(scrollerRef.current.children);
-
-      scrollerContent.forEach((item) => {
-        const duplicatedItem = item.cloneNode(true);
-        if (scrollerRef.current) {
-          scrollerRef.current.appendChild(duplicatedItem);
-        }
-      });
-
+    if (containerRef.current) {
       getDirection();
       getSpeed();
       setStart(true);
@@ -155,6 +184,7 @@ export const InfiniteMovingCards = ({
     }
   };
   return (
+    <>
     <div
       ref={containerRef}
       className={cn(
@@ -176,13 +206,21 @@ export const InfiniteMovingCards = ({
           pauseOnHover && "hover:[animation-play-state:paused]",
         )}
       >
-        {items.map((item, idx) => {
-          const status = item.status || getReviewStatus(item.rating, item.featured);
+        {[...(reviews || []), ...(reviews || [])].map((review, idx) => {
+          const status = getReviewStatus(review.rating, review.featured);
+          const { text: truncatedContent, isTruncated } = truncateText(review.content);
+          const displayTitle = `${review.artistName || 'Bellagala'} • ${review.artistDivision || 'Team'} • ${review.eventType}`;
+          
           return (
             <li
-              className={getStatusStyles(status)}
-              key={`${item.name}-${idx}`}
-              data-testid={`review-card-${status}`}
+              className={`${getStatusStyles(status)} cursor-pointer hover-elevate focus:outline-none focus:ring-2 focus:ring-brand-primary focus:ring-offset-2`}
+              key={`review-${review.id}-${idx}`}
+              data-testid={`carousel-review-card-${review.id}`}
+              onClick={() => handleCardClick(review)}
+              onKeyDown={(e) => handleKeyDown(e, review)}
+              role="button"
+              tabIndex={0}
+              aria-label={`Open full review from ${review.clientName}`}
             >
               <blockquote>
                 <div
@@ -191,13 +229,13 @@ export const InfiniteMovingCards = ({
                 ></div>
                 
                 {/* Rating Stars - Visual indicator */}
-                {item.rating && (
+                {review.rating && (
                   <div className="flex items-center mb-3">
                     {[...Array(5)].map((_, i) => (
                       <svg
                         key={i}
                         className={`w-4 h-4 ${
-                          i < item.rating! ? getTextStyles(status) : 'text-gray-300'
+                          i < review.rating! ? getTextStyles(status) : 'text-gray-300'
                         }`}
                         fill="currentColor"
                         viewBox="0 0 20 20"
@@ -214,16 +252,23 @@ export const InfiniteMovingCards = ({
                   </div>
                 )}
 
-                <span className={`relative z-50 text-sm leading-[1.6] font-medium ${getTextStyles(status)}`}>
-                  {item.quote}
-                </span>
+                <div className={`relative z-50 text-sm leading-[1.6] font-medium ${getTextStyles(status)}`}>
+                  "{truncatedContent}"
+                  {isTruncated && (
+                    <div className="mt-3">
+                      <span className="text-brand-primary text-xs font-medium hover:text-brand-secondary transition-colors duration-200">
+                        Read more...
+                      </span>
+                    </div>
+                  )}
+                </div>
                 <div className="relative z-50 mt-6 flex flex-row items-center">
                   <span className="flex flex-col gap-1">
                     <span className="text-sm leading-[1.6] font-semibold text-neutral-700 dark:text-gray-300">
-                      {item.name}
+                      {review.clientName}
                     </span>
                     <span className="text-xs leading-[1.4] font-normal text-neutral-500 dark:text-gray-400">
-                      {item.title}
+                      {displayTitle}
                     </span>
                   </span>
                 </div>
@@ -233,5 +278,15 @@ export const InfiniteMovingCards = ({
         })}
       </ul>
     </div>
+    
+    <ReviewModal 
+      review={selectedReview}
+      isOpen={isModalOpen}
+      onClose={() => {
+        setIsModalOpen(false);
+        setSelectedReview(null);
+      }}
+    />
+    </>
   );
 };
