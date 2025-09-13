@@ -11,7 +11,6 @@ import type {
 } from '@shared/schema';
 import type { VisualHeadline } from '@/components/VisualHeadlineCard';
 import type { SalesMetric as ComponentSalesMetric } from '@/components/SalesMetricCard';
-import type { Review as ComponentReview } from '@/components/ReviewCard';
 
 // Transform database headline to component interface
 function transformHeadlineToVisual(headline: HeadlineWithMedia): VisualHeadline {
@@ -58,18 +57,22 @@ function transformSalesMetric(metric: SalesMetric): ComponentSalesMetric {
 }
 
 // Transform database review to component interface
-function transformReview(review: Review): ComponentReview {
+function transformReview(review: Review): Review {
   return {
     id: review.id,
     rating: review.rating,
     content: review.content,
     clientName: review.clientName,
-    artistName: review.artistName || undefined,
-    artistDivision: review.artistDivision || undefined,
-    artistMarket: review.artistMarket || undefined,
+    artistName: review.artistName || null,
+    artistDivision: review.artistDivision || null,
+    artistMarket: review.artistMarket || null,
     eventType: review.eventType,
+    eventDate: review.eventDate || null,
     featured: review.featured || false,
-    createdAt: new Date(review.createdAt)
+    orderIndex: review.orderIndex || null,
+    createdAt: new Date(review.createdAt),
+    updatedAt: new Date(review.updatedAt),
+    visible: review.visible
   };
 }
 

@@ -145,7 +145,7 @@ export const InfiniteMovingCards = ({
     }
   }, [currentSpeed]);
 
-  const getReviewStatus = (rating: number = 0, featured: boolean = false): ReviewStatus => {
+  const getReviewStatus = (rating: number = 0, featured: boolean | null = false): ReviewStatus => {
     if (featured) return 'featured';
     if (rating >= 4) return 'positive';
     if (rating === 3) return 'neutral';
