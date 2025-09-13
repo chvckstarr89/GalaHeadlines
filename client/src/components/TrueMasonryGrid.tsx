@@ -35,8 +35,9 @@ function useMasonryItem(rowUnit: number, gap: number) {
     const height = element.getBoundingClientRect().height;
     element.style.gridRowEnd = originalGridRowEnd;
     
-    // Calculate span based on natural height
-    const span = Math.ceil((height + gap) / rowUnit);
+    // Calculate span based on natural height - FIXED FORMULA
+    // Standard CSS grid masonry technique: divide by (rowHeight + rowGap)
+    const span = Math.ceil((height + gap) / (rowUnit + gap));
     const finalSpan = Math.max(1, Math.min(span, 100)); // Cap at 100 rows max
     
     // Only update if changed to prevent infinite loops
