@@ -14,17 +14,17 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 0 0% 98%;
-  --foreground: 240 6% 10%;
-  --border: 240 6% 90%;
+  --background: 0 25% 98%;           /* Very subtle pink tint */
+  --foreground: 0 6% 22%;            /* #3B3434 - Dark foreground */
+  --border: 11 30% 92%;              /* Very light pink border */
 
-  --card: 0 0% 96%;
-  --card-foreground: 240 6% 12%;
-  --card-border: 240 5% 88%;
+  --card: 11 40% 96%;                /* Subtle pink card background */
+  --card-foreground: 0 6% 22%;       /* #3B3434 - Dark foreground */
+  --card-border: 11 30% 88%;         /* Light pink border */
 
-  --sidebar: 240 4% 94%;
-  --sidebar-foreground: 240 6% 14%;
-  --sidebar-border: 240 5% 86%;
+  --sidebar: 11 40% 94%;             /* Light pink sidebar */
+  --sidebar-foreground: 0 6% 22%;    /* #3B3434 - Dark foreground */
+  --sidebar-border: 11 30% 86%;      /* Light pink border */
   --sidebar-primary: 6 58% 67%;          /* #DD7D78 - Coral primary */
   --sidebar-primary-foreground: 0 25% 93%; /* #F4E9E9 - Light background */
   --sidebar-accent: 11 73% 86%;           /* #F5C4BF - Light pink accent */
@@ -38,11 +38,11 @@
   --primary: 6 58% 67%;             /* #DD7D78 - Coral primary */
   --primary-foreground: 0 25% 93%;      /* #F4E9E9 - Light background */
 
-  --secondary: 240 5% 86%;
-  --secondary-foreground: 240 8% 20%;
+  --secondary: 22 50% 90%;           /* Light peach for secondary */
+  --secondary-foreground: 0 6% 22%;  /* #3B3434 - Dark foreground */
 
-  --muted: 240 4% 90%;
-  --muted-foreground: 240 6% 45%;
+  --muted: 11 40% 92%;               /* Very light pink muted */
+  --muted-foreground: 0 0% 40%;      /* #666666 - Medium gray */
 
   --accent: 11 73% 86%;            /* #F5C4BF - Light pink accent */
   --accent-foreground: 0 6% 22%;   /* #3B3434 - Dark foreground */
