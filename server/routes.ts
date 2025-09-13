@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
+import fs from 'fs';
+import path from 'path';
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
 import {
@@ -941,15 +943,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate a unique filename to avoid conflicts
       const uniqueFilename = `${Date.now()}-${Math.random().toString(36).substring(2)}-${filename}`;
       
-      // For now, bypass Google Cloud Storage and return mock URLs
-      // This prevents the 500 errors while maintaining the upload flow
-      const mockPublicUrl = `${req.protocol}://${req.get('host')}/public-objects/public/${uniqueFilename}`;
+      // Generate correct public URL that will be accessible after upload
+      const publicUrl = `/uploads/${uniqueFilename}`;
       
       res.json({
         signedUrl: `/api/upload/direct`, // Our direct upload endpoint
-        publicUrl: mockPublicUrl,
+        publicUrl: publicUrl,
         filename: uniqueFilename,
-        uploadPath: `public/${uniqueFilename}`,
+        uploadPath: `uploads/${uniqueFilename}`,
         uploadMethod: 'direct' // Signal to frontend to use direct upload
       });
     } catch (error) {
@@ -965,19 +966,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      // For now, we'll create a mock response that indicates successful upload
-      // The file would normally be processed and uploaded to object storage here
+      // FIXED: Actually save the file to disk instead of mocking
       const filename = req.file.originalname;
       const uniqueFilename = `${Date.now()}-${Math.random().toString(36).substring(2)}-${filename}`;
-      const mockPublicUrl = `${req.protocol}://${req.get('host')}/public-objects/public/${uniqueFilename}`;
       
-      console.log(`Direct upload bypassed for file: ${filename}`);
+      // Ensure uploads directory exists
+      const uploadsDir = path.join(process.cwd(), 'server', 'public', 'uploads');
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+      
+      // Write file to disk
+      const filePath = path.join(uploadsDir, uniqueFilename);
+      fs.writeFileSync(filePath, req.file.buffer);
+      
+      // Generate correct public URL that can actually be served
+      const publicUrl = `/uploads/${uniqueFilename}`;
+      
+      console.log(`File uploaded successfully: ${filename} -> ${filePath}`);
       
       res.json({
         success: true,
-        publicUrl: mockPublicUrl,
+        publicUrl: publicUrl,
         filename: uniqueFilename,
-        message: "Upload processed (storage bypassed due to authentication issues)"
+        message: "File uploaded successfully"
       });
     } catch (error) {
       console.error("Error in direct upload:", error);
