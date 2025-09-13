@@ -39,7 +39,41 @@ export default function HeadlineDetailModal({
     headline?.id || ''
   );
 
-  // Early return after all hooks are called
+  // ALL useCallback hooks moved BEFORE conditional return
+  const handlePrevMedia = useCallback(() => {
+    if (headline?.media && currentMediaIndex > 0) {
+      setCurrentMediaIndex(currentMediaIndex - 1);
+    }
+  }, [headline?.media, currentMediaIndex]);
+
+  const handleNextMedia = useCallback(() => {
+    if (headline?.media && currentMediaIndex < headline.media.length - 1) {
+      setCurrentMediaIndex(currentMediaIndex + 1);
+    }
+  }, [headline?.media, currentMediaIndex]);
+
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') handlePrevMedia();
+    if (e.key === 'ArrowRight') handleNextMedia();
+    if (e.key === 'Escape') onOpenChange(false);
+  }, [handlePrevMedia, handleNextMedia, onOpenChange]);
+
+  // ALL useEffect hooks moved BEFORE conditional return
+  useEffect(() => {
+    if (headline) {
+      setCurrentMediaIndex(0);
+      setShowComments(false);
+    }
+  }, [headline?.id]);
+
+  useEffect(() => {
+    if (!open) return;
+    
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, handleKeyDown]);
+
+  // Early return AFTER ALL hooks are called
   if (!headline) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -55,39 +89,8 @@ export default function HeadlineDetailModal({
     );
   }
 
-  // Reset media index when headline changes
-  useEffect(() => {
-    setCurrentMediaIndex(0);
-    setShowComments(false);
-  }, [headline?.id]);
-
   const hasMultipleMedia = headline.media && headline.media.length > 1;
   const currentMedia = headline.media?.[currentMediaIndex];
-
-  const handlePrevMedia = useCallback(() => {
-    if (headline.media && currentMediaIndex > 0) {
-      setCurrentMediaIndex(currentMediaIndex - 1);
-    }
-  }, [headline.media, currentMediaIndex]);
-
-  const handleNextMedia = useCallback(() => {
-    if (headline.media && currentMediaIndex < headline.media.length - 1) {
-      setCurrentMediaIndex(currentMediaIndex + 1);
-    }
-  }, [headline.media, currentMediaIndex]);
-
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'ArrowLeft') handlePrevMedia();
-    if (e.key === 'ArrowRight') handleNextMedia();
-    if (e.key === 'Escape') onOpenChange(false);
-  }, [handlePrevMedia, handleNextMedia, onOpenChange]);
-
-  useEffect(() => {
-    if (!open) return;
-    
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, handleKeyDown]);
 
   const departmentConfig: Record<string, { color: string; bgColor: string }> = {
     photography: { color: 'text-purple-600', bgColor: 'bg-purple-100' },

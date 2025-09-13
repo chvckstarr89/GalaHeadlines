@@ -167,6 +167,27 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                 {Icon && <Icon className="w-3 h-3 mr-1" />}
                 {headline.department.replace('-', ' ').toUpperCase()}
               </Badge>
+              
+              {/* Special "Of the Week" badges */}
+              {headline.cardType === 'gallery-of-the-week' && (
+                <Badge 
+                  className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 text-purple-700 border-purple-300 font-secondary font-bold"
+                  data-testid="badge-of-week-gallery"
+                >
+                  <Camera className="w-3 h-3 mr-1" />
+                  GALLERY OF THE WEEK
+                </Badge>
+              )}
+              {headline.cardType === 'video-of-the-week' && (
+                <Badge 
+                  className="bg-gradient-to-r from-blue-500/20 to-cyan-500/20 text-blue-700 border-blue-300 font-secondary font-bold"
+                  data-testid="badge-of-week-video"
+                >
+                  <Video className="w-3 h-3 mr-1" />
+                  VIDEO OF THE WEEK
+                </Badge>
+              )}
+              
               {headline.featured && (
                 <Badge className="bg-brand-accent/10 text-brand-accent border-brand-accent/20 font-secondary">
                   <Sparkles className="w-3 h-3 mr-1" />
