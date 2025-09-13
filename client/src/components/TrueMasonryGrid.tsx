@@ -157,6 +157,7 @@ export default function TrueMasonryGrid({
 }: TrueMasonryGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
+
   return (
     <div
       ref={containerRef}
@@ -169,6 +170,7 @@ export default function TrueMasonryGrid({
         gridAutoFlow: 'row dense', // Dense packing to fill gaps and create multi-row layout
         width: '100%', // Ensure full width
         overflow: 'visible', // Ensure no clipping of grid items
+        
       }}
     >
       <LayoutGroup>

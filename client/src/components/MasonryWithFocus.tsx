@@ -1,4 +1,4 @@
-import { useState, createContext, useContext } from 'react';
+import React, { useState, createContext, useContext } from 'react';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 
 // Context to pass grid configuration to masonry items
@@ -25,6 +25,7 @@ interface MasonryWithFocusProps {
 }
 
 export function MasonryWithFocus({ children, gap = 12, rowUnit = 6, ...props }: MasonryWithFocusProps) {
+
   return (
     <FocusContext.Provider value={{ hoveredCard: null, setHoveredCard: () => {}, gap, rowUnit }}>
       <TrueMasonryGrid gap={gap} rowUnit={rowUnit} {...props}>
@@ -43,6 +44,7 @@ interface FocusableCardProps {
 
 export function FocusableCard({ cardId, children, columnSpan, onResize }: FocusableCardProps) {
   const { gap, rowUnit } = useContext(FocusContext);
+
 
   return (
     <MasonryItem 

@@ -333,7 +333,7 @@ export default function BellagalaHeadlines() {
             }
             
             return (
-              <MasonryWithFocus className="pb-8" gap={16} rowUnit={8} minColumnWidth={250}>
+              <MasonryWithFocus className="pb-8" gap={16} rowUnit={12} minColumnWidth={250}>
                 {/* Mixed Content - Headlines, Gallery Images, and Metrics */}
                 {filteredFeedItems.map((content) => {
               // Handle gallery images
