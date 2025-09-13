@@ -85,8 +85,8 @@ const FloatingDockWithClick = ({
         
         // MacOS-style dramatic magnification parameters
         const influenceRadius = iconSize * 0.8; // Much tighter influence zone
-        const maxScale = 1.8; // Maximum scale for closest icon
-        const minScale = 0.85; // Shrink distant icons slightly
+        const maxScale = 1.4; // More subtle maximum scale for closest icon
+        const minScale = 0.9; // Less dramatic shrink for distant icons
         
         // Sharp exponential falloff for dramatic effect
         const normalizedDistance = Math.min(distance / influenceRadius, 2);
@@ -152,7 +152,7 @@ const FloatingDockWithClick = ({
           key={item.title}
           onClick={item.onClick}
           className="dock-icon relative flex h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 items-center justify-center rounded-full bg-brand-accent/40 dark:bg-brand-primary/20 transition-colors duration-300 ease-in-out hover:bg-brand-primary/30 dark:hover:bg-brand-primary/30 group shrink-0 touch-manipulation"
-          style={{ transformOrigin: 'bottom center' }}
+          style={{ transformOrigin: 'center' }}
           title={item.title}
         >
           <div className="h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6">{item.icon}</div>
