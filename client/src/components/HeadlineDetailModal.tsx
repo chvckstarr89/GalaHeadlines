@@ -31,16 +31,29 @@ export default function HeadlineDetailModal({
   onComment,
   onShare
 }: HeadlineDetailModalProps) {
-  // Early return MUST come before any hooks
-  if (!headline) return null;
-
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [showComments, setShowComments] = useState(false);
   
-  // Fetch comments when headline changes
+  // Fetch comments when headline changes - use empty string as fallback
   const { data: comments = [], isLoading: commentsLoading } = useHeadlineComments(
     headline?.id || ''
   );
+
+  // Early return after all hooks are called
+  if (!headline) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-5xl h-[90vh] p-0">
+          <DialogHeader className="sr-only">
+            <DialogTitle>Headline Details</DialogTitle>
+          </DialogHeader>
+          <div className="flex items-center justify-center h-full">
+            <p className="text-muted-foreground">No headline selected</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   // Reset media index when headline changes
   useEffect(() => {
@@ -95,6 +108,9 @@ export default function HeadlineDetailModal({
         className="max-w-5xl h-[90vh] p-0 overflow-hidden"
         data-testid="dialog-headline-detail"
       >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{headline.title}</DialogTitle>
+        </DialogHeader>
         <div className="flex h-full">
           {/* Media Section */}
           <div className="flex-1 bg-black relative flex items-center justify-center">
