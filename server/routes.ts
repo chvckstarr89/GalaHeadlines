@@ -879,8 +879,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PUBLIC OBJECT SERVING ROUTE
-  // This endpoint is used to serve public assets.
-  // Bypasses authentication issues by not doing server-side existence checks
+  // Simple image serving for development - serves placeholder images
   app.get("/public-objects/:filePath(*)", async (req, res) => {
     const filePath = req.params.filePath;
     
@@ -893,9 +892,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'Access-Control-Allow-Headers': 'Origin, X-Requested-With, Content-Type, Accept'
       });
 
-      // For now, return 404 to let frontend handle gracefully with camera placeholders
-      // This bypasses the Google Cloud Storage authentication issues entirely
-      return res.status(404).json({ error: "File not found - authentication bypass active" });
+      // For image files, return a simple placeholder SVG
+      if (filePath.match(/\.(jpg|jpeg|png|webp|gif)$/i)) {
+        const svgPlaceholder = `
+          <svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#f3f4f6"/>
+            <g transform="translate(200,150)">
+              <circle cx="-40" cy="-20" r="20" fill="#9ca3af"/>
+              <rect x="-60" y="-10" width="40" height="30" rx="5" fill="#9ca3af"/>
+              <polygon points="-45,-5 -35,-5 -40,-15" fill="#6b7280"/>
+              <text x="0" y="40" font-family="Arial, sans-serif" font-size="16" fill="#6b7280" text-anchor="middle">Image Placeholder</text>
+            </g>
+          </svg>
+        `;
+        
+        res.setHeader('Content-Type', 'image/svg+xml');
+        return res.send(svgPlaceholder);
+      }
+
+      // For other files, return 404 to trigger fallbacks
+      return res.status(404).json({ error: "File not found - fallback to camera icons" });
     } catch (error) {
       console.error("Error serving public object:", error);
       return res.status(500).json({ error: "Internal server error" });
