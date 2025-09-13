@@ -275,7 +275,7 @@ const HeadlinesTab = () => {
     createMutation.mutate(createData);
   };
 
-  const handleEdit = (headline: Headline) => {
+  const handleEdit = (headline: any) => {
     setSelectedHeadline(headline);
     editForm.reset({
       title: headline.title,
@@ -288,9 +288,9 @@ const HeadlinesTab = () => {
       ctaUrl: headline.ctaUrl || '',
       visible: headline.visible,
       orderIndex: headline.orderIndex,
-      mediaIds: headline.media.map(m => m.id),
+      mediaIds: headline.media.map((m: any) => m.id),
     });
-    setSelectedMediaIds(headline.media.map(m => m.id));
+    setSelectedMediaIds(headline.media.map((m: any) => m.id));
     setIsEditDialogOpen(true);
   };
 
@@ -305,7 +305,7 @@ const HeadlinesTab = () => {
     }
   };
 
-  const handleDelete = (headline: Headline) => {
+  const handleDelete = (headline: any) => {
     setSelectedHeadline(headline);
     setIsDeleteDialogOpen(true);
   };
@@ -566,7 +566,7 @@ const HeadlinesTab = () => {
             </p>
             <div className="border rounded-lg p-4 max-h-60 overflow-y-auto">
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {mediaAssets.map((media) => (
+                {mediaAssets.map((media: MediaAsset) => (
                   <div key={media.id} className="relative">
                     <div className="aspect-square rounded-lg overflow-hidden border-2 border-transparent hover:border-purple-300 transition-colors">
                       <img
