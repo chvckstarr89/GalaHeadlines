@@ -316,10 +316,10 @@ const HeadlinesTab = () => {
     }
   };
 
-  const handleToggleVisibility = (headline: Headline) => {
+  const handleToggleVisibility = (id: string, visible: boolean) => {
     toggleVisibilityMutation.mutate({ 
-      id: headline.id, 
-      visible: !headline.visible 
+      id, 
+      visible 
     });
   };
 
@@ -764,7 +764,7 @@ const HeadlinesTab = () => {
                           <div className="flex items-center gap-2">
                             <Switch
                               checked={headline.visible}
-                              onCheckedChange={(checked) => handleToggleVisibility({...headline, visible: checked})}
+                              onCheckedChange={(checked) => handleToggleVisibility(headline.id, checked)}
                               disabled={toggleVisibilityMutation.isPending}
                               data-testid={`switch-visibility-${headline.id}`}
                             />
