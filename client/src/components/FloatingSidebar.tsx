@@ -60,9 +60,9 @@ export default function FloatingSidebar({ className = "" }: FloatingSidebarProps
 
   return (
     <>
-      {/* Sidebar Toggle Button - Always visible */}
+      {/* Sidebar Toggle Button - Always visible with mobile optimization */}
       <motion.div
-        className="fixed top-6 left-6 z-50"
+        className="fixed top-4 left-4 sm:top-6 sm:left-6 z-50"
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.2 }}
@@ -71,10 +71,11 @@ export default function FloatingSidebar({ className = "" }: FloatingSidebarProps
           variant="outline"
           size="icon"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="bg-white/90 backdrop-blur-md border border-gray-200/50 shadow-lg hover:shadow-xl transition-all"
+          className="bg-white/90 backdrop-blur-md border border-gray-200/50 shadow-lg hover:shadow-xl transition-all 
+                     w-11 h-11 sm:w-10 sm:h-10 touch-manipulation" /* Larger touch target on mobile */
           data-testid="button-sidebar-toggle"
         >
-          {isExpanded ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          {isExpanded ? <X className="w-5 h-5 sm:w-4 sm:h-4" /> : <Menu className="w-5 h-5 sm:w-4 sm:h-4" />}
         </Button>
       </motion.div>
 
@@ -91,9 +92,9 @@ export default function FloatingSidebar({ className = "" }: FloatingSidebarProps
               onClick={() => setIsExpanded(false)}
             />
 
-            {/* Sidebar Panel */}
+            {/* Sidebar Panel - Mobile responsive width */}
             <motion.div
-              className={`fixed top-0 left-0 h-full w-80 bg-white shadow-2xl z-50 ${className}`}
+              className={`fixed top-0 left-0 h-full w-[85vw] max-w-80 sm:w-80 bg-white shadow-2xl z-50 ${className}`}
               initial={{ x: -320, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -320, opacity: 0 }}

@@ -83,7 +83,7 @@ export const InfiniteMovingCards = ({
   };
 
   const getStatusStyles = (status: ReviewStatus) => {
-    const baseStyles = "relative w-[350px] max-w-full shrink-0 rounded-2xl border px-8 py-6 md:w-[450px] transition-all duration-300 hover:scale-105";
+    const baseStyles = "relative w-[280px] sm:w-[320px] md:w-[380px] lg:w-[420px] max-w-[90vw] shrink-0 rounded-2xl border px-4 sm:px-6 md:px-8 py-4 sm:py-6 transition-all duration-300 hover:scale-105";
     
     switch (status) {
       case 'positive':

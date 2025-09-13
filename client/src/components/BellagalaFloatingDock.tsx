@@ -96,7 +96,7 @@ const FloatingDockWithClick = ({
 
   return (
     <div 
-      className="mx-auto flex h-20 items-end gap-6 px-6 pb-4"
+      className="mx-auto flex h-16 sm:h-20 items-end gap-2 sm:gap-4 md:gap-6 px-3 sm:px-4 md:px-6 pb-3 sm:pb-4 overflow-x-auto"
       onPointerEnter={(e) => {
         initializeDock(e.currentTarget);
       }}
@@ -122,14 +122,14 @@ const FloatingDockWithClick = ({
         <button
           key={item.title}
           onClick={item.onClick}
-          className="dock-icon relative flex h-12 w-12 items-center justify-center rounded-full bg-gray-200 dark:bg-neutral-800 transition-colors duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-neutral-700 group"
+          className="dock-icon relative flex h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 items-center justify-center rounded-full bg-gray-200 dark:bg-neutral-800 transition-colors duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-neutral-700 group shrink-0 touch-manipulation"
           style={{ transformOrigin: 'bottom center' }}
           title={item.title}
         >
-          <div className="h-6 w-6">{item.icon}</div>
+          <div className="h-5 w-5 sm:h-5 sm:w-5 md:h-6 md:w-6">{item.icon}</div>
           
-          {/* Tooltip */}
-          <div className="absolute -bottom-9 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out pointer-events-none">
+          {/* Tooltip - Hidden on small screens */}
+          <div className="absolute -bottom-9 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out pointer-events-none hidden sm:block">
             <div className="bg-gray-900 text-white text-xs rounded px-2 py-0.5 whitespace-nowrap">
               {item.title}
             </div>
