@@ -76,11 +76,11 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
 
   return (
     <div
-      className={`cursor-pointer transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'} ${columnSpanClass}`}
+      className={`cursor-pointer transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'} ${columnSpanClass} max-w-[95vw] sm:max-w-none`}
       onClick={handleCardClick}
       data-testid={`card-video-${headline.id}`}
     >
-      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${cardSizeClass} flex flex-col`}>
+      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${cardSizeClass} flex flex-col w-full`}>
         <div className="flex-1 relative aspect-video">
           {showPlayer ? (
             // Full Vimeo Player
