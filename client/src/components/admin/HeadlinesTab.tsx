@@ -386,6 +386,7 @@ const HeadlinesTab = () => {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
+            key="title"
             control={form.control}
             name="title"
             render={({ field }) => (
@@ -403,6 +404,7 @@ const HeadlinesTab = () => {
             )}
           />
           <FormField
+            key="subtitle"
             control={form.control}
             name="subtitle"
             render={({ field }) => (
@@ -423,6 +425,7 @@ const HeadlinesTab = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
+            key="department"
             control={form.control}
             name="department"
             render={({ field }) => (
@@ -447,6 +450,7 @@ const HeadlinesTab = () => {
             )}
           />
           <FormField
+            key="cardType"
             control={form.control}
             name="cardType"
             render={({ field }) => (
@@ -475,6 +479,7 @@ const HeadlinesTab = () => {
 
 
         <FormField
+          key="content"
           control={form.control}
           name="content"
           render={({ field }) => (
@@ -498,6 +503,7 @@ const HeadlinesTab = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
+            key="ctaText"
             control={form.control}
             name="ctaText"
             render={({ field }) => (
@@ -515,6 +521,7 @@ const HeadlinesTab = () => {
             )}
           />
           <FormField
+            key="ctaUrl"
             control={form.control}
             name="ctaUrl"
             render={({ field }) => (
@@ -536,6 +543,7 @@ const HeadlinesTab = () => {
 
         <div className="flex flex-col sm:flex-row gap-6">
           <FormField
+            key="featured"
             control={form.control}
             name="featured"
             render={({ field }) => (
@@ -557,6 +565,7 @@ const HeadlinesTab = () => {
             )}
           />
           <FormField
+            key="visible"
             control={form.control}
             name="visible"
             render={({ field }) => (
