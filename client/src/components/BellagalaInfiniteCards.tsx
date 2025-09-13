@@ -1,6 +1,6 @@
 import React from "react";
 import { InfiniteMovingCards } from "@/components/ui/infinite-moving-cards";
-import { type Review } from './ReviewCard';
+import type { Review } from '@shared/schema';
 
 interface BellagalaInfiniteCardsProps {
   reviews: Review[];
@@ -13,7 +13,7 @@ export default function BellagalaInfiniteCards({ reviews }: BellagalaInfiniteCar
     name: review.clientName,
     title: `${review.artistName} • ${review.artistDivision} • ${review.eventType}`,
     rating: review.rating,
-    featured: review.featured
+    featured: review.featured ?? false
   }));
 
   return (

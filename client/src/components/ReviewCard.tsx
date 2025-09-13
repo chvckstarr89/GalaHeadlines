@@ -2,34 +2,77 @@ import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Star, Quote } from 'lucide-react';
-
-export interface Review {
-  id: string;
-  rating: number;
-  content: string;
-  clientName: string;
-  artistName?: string;
-  artistDivision?: string;
-  artistMarket?: string;
-  eventType: string;
-  featured: boolean;
-  createdAt: Date;
-}
+import { useState } from 'react';
+import ReviewModal from './ReviewModal';
+import type { Review } from '@shared/schema';
 
 interface ReviewCardProps {
   review: Review;
 }
 
+// Helper function to truncate text
+function truncateText(text: string, maxLength: number = 180): { text: string; isTruncated: boolean } {
+  if (text.length <= maxLength) {
+    return { text, isTruncated: false };
+  }
+  
+  // Find the last complete sentence within the limit
+  const truncated = text.substring(0, maxLength);
+  const lastPeriod = truncated.lastIndexOf('.');
+  const lastExclamation = truncated.lastIndexOf('!');
+  const lastQuestion = truncated.lastIndexOf('?');
+  const lastSentenceEnd = Math.max(lastPeriod, lastExclamation, lastQuestion);
+  
+  if (lastSentenceEnd > maxLength * 0.6) {
+    // If we found a sentence end and it's not too early, use it
+    return {
+      text: text.substring(0, lastSentenceEnd + 1),
+      isTruncated: true
+    };
+  } else {
+    // Otherwise, truncate at word boundary
+    const lastSpace = truncated.lastIndexOf(' ');
+    return {
+      text: text.substring(0, lastSpace > 0 ? lastSpace : maxLength) + '...',
+      isTruncated: true
+    };
+  }
+}
+
 export default function ReviewCard({ review }: ReviewCardProps) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { text: truncatedContent, isTruncated } = truncateText(review.content);
+
+  const handleCardClick = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleCardClick();
+    }
+  };
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      whileHover={{ y: -6, transition: { duration: 0.2 } }}
-    >
+    <>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        whileHover={{ 
+          y: -6, 
+          transition: { duration: 0.2 }
+        }}
+        onClick={handleCardClick}
+        onKeyDown={handleKeyDown}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open full review from ${review.clientName}`}
+        data-testid={`card-review-${review.id}`}
+      >
       <Card className={`
-        min-h-[400px] border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden
+        min-h-[400px] border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer hover-elevate
         ${review.featured 
           ? 'bg-gradient-to-br from-brand-accent/30 to-brand-primary/20 border-brand-primary/30' 
           : 'bg-card hover:bg-card/80'
@@ -71,10 +114,17 @@ export default function ReviewCard({ review }: ReviewCardProps) {
           {/* Quote */}
           <div className="flex-1 mb-6">
             <div className="relative">
-              <Quote className="w-6 h-6 text-brand-purple/30 mb-3" />
+              <Quote className="w-6 h-6 text-brand-primary/30 mb-3" />
               <blockquote className="text-card-foreground font-medium leading-relaxed italic">
-                "{review.content}"
+                "{truncatedContent}"
               </blockquote>
+              {isTruncated && (
+                <div className="mt-3">
+                  <span className="text-brand-primary text-sm font-medium hover:text-brand-secondary transition-colors duration-200">
+                    Read more...
+                  </span>
+                </div>
+              )}
             </div>
           </div>
 
@@ -107,11 +157,22 @@ export default function ReviewCard({ review }: ReviewCardProps) {
             )}
 
             <div className="text-xs text-muted-foreground">
-              {review.createdAt.toLocaleDateString()}
+              {new Date(review.createdAt).toLocaleDateString('en-US', { 
+                month: 'long', 
+                day: 'numeric', 
+                year: 'numeric' 
+              })}
             </div>
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+      </motion.div>
+      
+      <ReviewModal 
+        review={review}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
+    </>
   );
 }
