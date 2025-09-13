@@ -31,6 +31,9 @@ export default function HeadlineDetailModal({
   onComment,
   onShare
 }: HeadlineDetailModalProps) {
+  // Early return MUST come before any hooks
+  if (!headline) return null;
+
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [showComments, setShowComments] = useState(false);
   
@@ -45,28 +48,26 @@ export default function HeadlineDetailModal({
     setShowComments(false);
   }, [headline?.id]);
 
-  if (!headline) return null;
-
   const hasMultipleMedia = headline.media && headline.media.length > 1;
   const currentMedia = headline.media?.[currentMediaIndex];
 
-  const handlePrevMedia = () => {
+  const handlePrevMedia = useCallback(() => {
     if (headline.media && currentMediaIndex > 0) {
       setCurrentMediaIndex(currentMediaIndex - 1);
     }
-  };
+  }, [headline.media, currentMediaIndex]);
 
-  const handleNextMedia = () => {
+  const handleNextMedia = useCallback(() => {
     if (headline.media && currentMediaIndex < headline.media.length - 1) {
       setCurrentMediaIndex(currentMediaIndex + 1);
     }
-  };
+  }, [headline.media, currentMediaIndex]);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'ArrowLeft') handlePrevMedia();
     if (e.key === 'ArrowRight') handleNextMedia();
     if (e.key === 'Escape') onOpenChange(false);
-  }, [currentMediaIndex, onOpenChange]);
+  }, [handlePrevMedia, handleNextMedia, onOpenChange]);
 
   useEffect(() => {
     if (!open) return;
