@@ -329,7 +329,10 @@ export type UploadSignRequest = z.infer<typeof uploadSignRequestSchema>;
 
 export const uploadCompleteRequestSchema = z.object({
   filename: z.string().min(1, "Filename is required"),
-  publicUrl: z.string().url("Valid public URL is required"),
+  publicUrl: z.string().min(1, "Valid public URL is required").refine(
+    (url) => url.startsWith('http') || url.startsWith('/'),
+    "Public URL must be a valid URL or relative path starting with /"
+  ),
   contentType: z.string().min(1, "Content type is required"),
   fileSize: z.number().int().positive().optional(),
   alt: z.string().min(1, "Alt text is required"),
