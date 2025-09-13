@@ -118,9 +118,9 @@ export default function BellagalaHeadlines() {
     if (!feedItems) return [];
 
     const filtered = feedItems.filter(feedItem => {
-      // Gallery items should only show in 'all' and 'photography' sections
+      // Gallery items should only show in 'all' and 'operations' sections
       if (feedItem.type === 'gallery') {
-        return activeFilter === 'all' || activeFilter === 'photography';
+        return activeFilter === 'all' || activeFilter === 'operations';
       }
 
       // Filter by search query if applicable
