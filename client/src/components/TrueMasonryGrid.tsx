@@ -166,8 +166,8 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
 export default function TrueMasonryGrid({ 
   children, 
   className = "", 
-  gap = 12, // Base gap, will be overridden by responsive CSS
-  rowUnit = 6, // Reduced from 8px for more precise positioning
+  gap = 8, // Reduced gap for tighter Pinterest-style layout
+  rowUnit = 4, // Much smaller row unit for tighter vertical spacing
   minColumnWidth = 280 // Base column width, will be responsive
 }: TrueMasonryGridProps) {
   const containerRef = useRef<HTMLDivElement>(null);
