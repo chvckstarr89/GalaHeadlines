@@ -117,7 +117,7 @@ export const InfiniteMovingCards = ({
     <div
       ref={containerRef}
       className={cn(
-        "scroller relative z-20 max-w-7xl overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,rgba(255,255,255,0.1)_5%,rgba(255,255,255,0.3)_10%,rgba(255,255,255,0.7)_15%,white_25%,white_75%,rgba(255,255,255,0.7)_85%,rgba(255,255,255,0.3)_90%,rgba(255,255,255,0.1)_95%,transparent_100%)]",
+        "scroller relative z-50 max-w-7xl overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,rgba(255,255,255,0.1)_5%,rgba(255,255,255,0.3)_10%,rgba(255,255,255,0.7)_15%,white_25%,white_75%,rgba(255,255,255,0.7)_85%,rgba(255,255,255,0.3)_90%,rgba(255,255,255,0.1)_95%,transparent_100%)]",
         className,
       )}
     >
@@ -167,10 +167,10 @@ export const InfiniteMovingCards = ({
                   </div>
                 )}
 
-                <span className={`relative z-20 text-sm leading-[1.6] font-medium ${getTextStyles(status)}`}>
+                <span className={`relative z-50 text-sm leading-[1.6] font-medium ${getTextStyles(status)}`}>
                   {item.quote}
                 </span>
-                <div className="relative z-20 mt-6 flex flex-row items-center">
+                <div className="relative z-50 mt-6 flex flex-row items-center">
                   <span className="flex flex-col gap-1">
                     <span className="text-sm leading-[1.6] font-semibold text-neutral-700 dark:text-gray-300">
                       {item.name}
