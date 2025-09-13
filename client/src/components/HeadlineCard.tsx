@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Heart, MessageSquare, ExternalLink, Sparkles, Star, Camera } from 'lucide-react';
 import { sizeToColClass, sizeToMinHeight, getEnhancedCardLayout, type CardSize, type CardType } from '@/lib/layout';
+import MediaCarousel from '@/components/MediaCarousel';
+import type { HeadlineWithMedia } from '@shared/schema';
 
 // Image component with camera icon fallback
 function ImageWithFallback({ src, alt, className }: { src: string; alt: string; className: string }) {
@@ -31,28 +33,17 @@ function ImageWithFallback({ src, alt, className }: { src: string; alt: string; 
   );
 }
 
-export interface Headline {
-  id: string;
-  title: string;
-  subtitle?: string;
-  content: string;
-  department: 'photography' | 'videography' | 'wow-factors' | 'sales' | 'marketing' | 'operations' | 'hr' | 'company';
-  contentType: 'text' | 'image' | 'video';
-  mediaUrl?: string;
-  images?: Array<{ url: string; alt: string; caption?: string }>;
-  featured?: boolean;
-  likes: number;
-  isLiked: boolean;
-  commentCount: number;
-  createdAt: Date;
-  ctaText?: string;
-  ctaUrl?: string;
+// Extended type for HeadlineCard with proper date handling and legacy support
+export interface HeadlineCardData extends Omit<HeadlineWithMedia, 'createdAt' | 'updatedAt'> {
+  createdAt: Date | string; // Support both Date objects and string dates from API
+  contentType?: 'text' | 'image' | 'video'; // Legacy support
+  mediaUrl?: string; // Legacy support
   cardSize?: CardSize;
   cardType?: CardType;
 }
 
 interface HeadlineCardProps {
-  headline: Headline;
+  headline: HeadlineCardData;
   onLike?: (id: string) => void;
   onComment?: (id: string) => void;
   onClick?: (id: string) => void;
@@ -109,10 +100,24 @@ const departmentConfig = {
   }
 };
 
-const isNew = (date: Date) => {
+// Safe date parsing helper that handles both Date objects and strings
+const parseDate = (date: Date | string): Date => {
+  if (date instanceof Date) {
+    return date;
+  }
+  const parsed = new Date(date);
+  return isNaN(parsed.getTime()) ? new Date() : parsed;
+};
+
+const isNew = (date: Date | string) => {
   const now = new Date();
-  const diffHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
+  const parsedDate = parseDate(date);
+  const diffHours = (now.getTime() - parsedDate.getTime()) / (1000 * 60 * 60);
   return diffHours < 24;
+};
+
+const formatDate = (date: Date | string): string => {
+  return parseDate(date).toLocaleDateString();
 };
 
 export default function HeadlineCard({ headline, onLike, onComment, onClick }: HeadlineCardProps) {
@@ -128,12 +133,72 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
   const columnSpanClass = enhancedLayout.columnSpanClass;
   const minHeightClass = enhancedLayout.minHeightClass;
 
+  // Check if this card has a gallery carousel that would conflict with double-tap
+  const hasGalleryCarousel = cardType === 'gallery-of-the-week' && headline.media && headline.media.length > 1;
+
   const handleDoubleTap = () => {
+    // Disable double-tap like when card has gallery carousel to prevent conflict with swipe gestures
+    if (hasGalleryCarousel) return;
+    
     const now = Date.now();
     if (now - lastTap < 300) {
       onLike?.(headline.id);
     }
     setLastTap(now);
+  };
+
+  // Function to render media content based on available data
+  const renderMediaContent = () => {
+    // Priority order: headline.media array > legacy mediaUrl > fallback
+    if (headline.media && headline.media.length > 0) {
+      // Convert MediaAsset[] to MediaCarousel format
+      const mediaItems = headline.media.map(asset => ({
+        id: asset.id,
+        type: asset.type,
+        url: asset.url,
+        thumbnail: asset.thumbnail,
+        alt: asset.alt,
+        caption: asset.caption,
+        aspectRatio: asset.aspectRatio
+      }));
+
+      // For Gallery of the Week with multiple images, use full MediaCarousel
+      if (cardType === 'gallery-of-the-week' && mediaItems.length > 1) {
+        return (
+          <div className="aspect-video overflow-hidden relative">
+            <MediaCarousel 
+              media={mediaItems}
+              autoPlay={false} // Disable autoplay in card view for better UX
+              showControls={true}
+              className="rounded-t-lg"
+            />
+          </div>
+        );
+      }
+      
+      // For single image or non-gallery cards, show first image with fallback
+      return (
+        <ImageWithFallback 
+          src={mediaItems[0].url}
+          alt={mediaItems[0].alt}
+          className="aspect-video overflow-hidden"
+        />
+      );
+    }
+    
+    // Legacy fallback to mediaUrl
+    if (headline.mediaUrl && headline.contentType === 'image') {
+      return (
+        <ImageWithFallback 
+          src={headline.mediaUrl} 
+          alt={headline.title}
+          className="aspect-video overflow-hidden"
+        />
+      );
+    }
+    
+    // No media content to display
+    return null;
   };
 
   return (
@@ -151,25 +216,11 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
       }}
       className={`cursor-pointer ${columnSpanClass}`}
       onClick={() => onClick?.(headline.id)}
-      onTouchEnd={handleDoubleTap}
+      onTouchEnd={hasGalleryCarousel ? undefined : handleDoubleTap}
     >
       <Card className={`${config.bg} ${config.text} ${minHeightClass} border border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden`}>
         {/* Media Content */}
-        {headline.mediaUrl && headline.contentType === 'image' && (
-          <ImageWithFallback 
-            src={headline.mediaUrl} 
-            alt={headline.title}
-            className="aspect-video overflow-hidden"
-          />
-        )}
-
-        {headline.images && headline.images.length > 0 && (
-          <ImageWithFallback 
-            src={headline.images[0].url} 
-            alt={headline.images[0].alt}
-            className="aspect-video overflow-hidden"
-          />
-        )}
+        {renderMediaContent()}
 
         <CardContent className="p-6">
           {/* Header */}
@@ -261,7 +312,7 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
             </div>
 
             <div className="text-xs opacity-60">
-              {headline.createdAt.toLocaleDateString()}
+              {formatDate(headline.createdAt)}
             </div>
           </div>
         </CardContent>
