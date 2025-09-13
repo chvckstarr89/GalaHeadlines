@@ -366,6 +366,8 @@
   .masonry-item {
     /* Row and column spans are set via CSS custom properties */
     break-inside: avoid; /* Fallback for non-grid browsers */
+    align-self: start; /* Align items to the start of their grid area */
+    position: relative; /* Ensure proper stacking context */
   }
 
   /* Responsive masonry breakpoints with gaps */

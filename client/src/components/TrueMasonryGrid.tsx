@@ -147,6 +147,7 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
         '--column-span': columnSpan,
         gridRowEnd: `span ${rowSpan}`,
         gridColumn: `span ${columnSpan}`,
+        alignSelf: 'start', // Ensure card aligns to top of its grid area
         // transform: scatterTransform, // Temporarily disabled to fix layout issues
         
       } as React.CSSProperties}
