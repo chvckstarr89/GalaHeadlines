@@ -1,6 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
+// File: components/aurora-background-demo.tsx
+import { motion } from "framer-motion"; // FIXED: Changed from "motion/react"
 import React from "react";
 import { AuroraBackground } from "@/components/ui/aurora-background";
 
