@@ -149,6 +149,9 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
 
   // Function to render media content based on available data
   const renderMediaContent = () => {
+    // Force 16:9 aspect ratio for Video of the Week cards
+    const aspectRatioClass = cardType === 'video-of-the-week' ? 'aspect-[16/9]' : 'aspect-video';
+    
     // Priority order: headline.media array > legacy mediaUrl > fallback
     if (headline.media && headline.media.length > 0) {
       // Convert MediaAsset[] to MediaCarousel format
@@ -165,7 +168,7 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
       // For Gallery of the Week with multiple images, use full MediaCarousel
       if (cardType === 'gallery-of-the-week' && mediaItems.length > 1) {
         return (
-          <div className="aspect-video overflow-hidden relative">
+          <div className={`${aspectRatioClass} overflow-hidden relative`}>
             <MediaCarousel 
               media={mediaItems}
               autoPlay={false} // Disable autoplay in card view for better UX
@@ -176,12 +179,12 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
         );
       }
       
-      // For single image or non-gallery cards, show first image with fallback
+      // For single image, non-gallery cards, or Video of the Week cards
       return (
         <ImageWithFallback 
           src={mediaItems[0].url}
           alt={mediaItems[0].alt}
-          className="aspect-video overflow-hidden"
+          className={`${aspectRatioClass} overflow-hidden`}
         />
       );
     }
@@ -192,7 +195,7 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
         <ImageWithFallback 
           src={headline.mediaUrl} 
           alt={headline.title}
-          className="aspect-video overflow-hidden"
+          className={`${aspectRatioClass} overflow-hidden`}
         />
       );
     }
