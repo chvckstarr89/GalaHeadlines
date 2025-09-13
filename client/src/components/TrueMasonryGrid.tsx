@@ -163,7 +163,7 @@ export default function TrueMasonryGrid({
       className={`true-masonry-grid responsive-masonry ${className}`}
       style={{
         display: 'grid',
-        gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minColumnWidth}px), 1fr))`,
+        gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, ${minColumnWidth}px), 1fr))`,
         gap: `${gap}px`,
         gridAutoRows: `${rowUnit}px`,
         gridAutoFlow: 'row', // Prevent unpredictable reordering that conflicts with FLIP animations
