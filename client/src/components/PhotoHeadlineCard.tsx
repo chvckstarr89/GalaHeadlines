@@ -36,6 +36,7 @@ const departmentIcons = {
 export default function PhotoHeadlineCard({ headline, onLike, onClick }: PhotoHeadlineCardProps) {
   const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [commentsExpanded, setCommentsExpanded] = useState(false);
+  const [imageError, setImageError] = useState(false);
   
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
@@ -74,13 +75,28 @@ export default function PhotoHeadlineCard({ headline, onLike, onClick }: PhotoHe
       data-testid={`card-photo-${headline.id}`}
     >
       <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${commentsExpanded ? 'h-auto' : 'h-80'}`}>
-        {/* Full Photo Background */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage: `url(${portraitPhoto.url})`
-          }}
-        />
+        {/* Full Photo Background or Fallback */}
+        {imageError ? (
+          <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+            <Camera className="w-16 h-16 text-gray-400" data-testid="camera-placeholder" />
+          </div>
+        ) : (
+          <>
+            <div 
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: `url(${portraitPhoto.url})`
+              }}
+            />
+            {/* Hidden img element to detect load errors */}
+            <img 
+              src={portraitPhoto.url}
+              alt=""
+              className="hidden"
+              onError={() => setImageError(true)}
+            />
+          </>
+        )}
         
         {/* Elegant Dark Overlay for Text Readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />

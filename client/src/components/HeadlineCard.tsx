@@ -3,8 +3,33 @@ import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageSquare, ExternalLink, Sparkles, Star } from 'lucide-react';
+import { Heart, MessageSquare, ExternalLink, Sparkles, Star, Camera } from 'lucide-react';
 import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
+
+// Image component with camera icon fallback
+function ImageWithFallback({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const [hasError, setHasError] = useState(false);
+
+  if (hasError) {
+    return (
+      <div className={`bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center ${className}`}>
+        <Camera className="w-12 h-12 text-gray-400" data-testid="camera-placeholder" />
+      </div>
+    );
+  }
+
+  return (
+    <div className={className}>
+      <img 
+        src={src} 
+        alt={alt}
+        className="w-full h-full object-cover"
+        loading="lazy"
+        onError={() => setHasError(true)}
+      />
+    </div>
+  );
+}
 
 export interface Headline {
   id: string;
@@ -107,31 +132,19 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
       <Card className={`${config.bg} ${config.text} ${minHeightClass} border border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden`}>
         {/* Media Content */}
         {headline.mediaUrl && headline.contentType === 'image' && (
-          <div className="aspect-video overflow-hidden">
-            <img 
-              src={headline.mediaUrl} 
-              alt={headline.title}
-              className="w-full h-full object-cover"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          </div>
+          <ImageWithFallback 
+            src={headline.mediaUrl} 
+            alt={headline.title}
+            className="aspect-video overflow-hidden"
+          />
         )}
 
         {headline.images && headline.images.length > 0 && (
-          <div className="aspect-video overflow-hidden">
-            <img 
-              src={headline.images[0].url} 
-              alt={headline.images[0].alt}
-              className="w-full h-full object-cover"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          </div>
+          <ImageWithFallback 
+            src={headline.images[0].url} 
+            alt={headline.images[0].alt}
+            className="aspect-video overflow-hidden"
+          />
         )}
 
         <CardContent className="p-6">

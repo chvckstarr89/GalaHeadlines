@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface MediaItem {
@@ -39,6 +39,7 @@ export default function MediaCarousel({
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
   const autoAdvanceTimer = useState<NodeJS.Timeout | null>(null)[0];
+  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
 
   const currentItem = media[currentIndex];
   const hasMultipleItems = media.length > 1;
@@ -99,20 +100,35 @@ export default function MediaCarousel({
             onDragEnd={handleDragEnd}
           >
             {currentItem.type === 'image' ? (
-              <motion.img
-                src={currentItem.url}
-                alt={currentItem.alt}
-                className="w-full h-full object-cover"
-                loading="lazy"
-                initial={{ scale: 1.08 }}
-                animate={{ 
-                  scale: 1.15
-                }}
-                transition={{
-                  duration: 10,
-                  ease: "easeOut"
-                }}
-              />
+              imageErrors.has(currentItem.url) ? (
+                <div className="w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                  <Camera className="w-16 h-16 text-gray-400" data-testid="camera-placeholder" />
+                </div>
+              ) : (
+                <motion.img
+                  src={currentItem.url}
+                  alt={currentItem.alt}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                  initial={{ scale: 1.08 }}
+                  animate={{ 
+                    scale: 1.15
+                  }}
+                  transition={{
+                    duration: 10,
+                    ease: "easeOut"
+                  }}
+                  onError={() => {
+                    console.log('MediaCarousel: Adding to error set:', currentItem.url);
+                    setImageErrors(prev => {
+                      const newSet = new Set(prev);
+                      newSet.add(currentItem.url);
+                      console.log('MediaCarousel: Error set now contains:', Array.from(newSet));
+                      return newSet;
+                    });
+                  }}
+                />
+              )
             ) : currentItem.url.includes('vimeo.com') ? (
               // Vimeo iframe embed
               <iframe
