@@ -287,6 +287,7 @@ const HeadlinesTab = () => {
       department: headline.department,
       featured: headline.featured,
       cardSize: headline.cardSize || 'medium',
+      cardType: headline.cardType || 'regular',
       ctaText: headline.ctaText || '',
       ctaUrl: headline.ctaUrl || '',
       visible: headline.visible,

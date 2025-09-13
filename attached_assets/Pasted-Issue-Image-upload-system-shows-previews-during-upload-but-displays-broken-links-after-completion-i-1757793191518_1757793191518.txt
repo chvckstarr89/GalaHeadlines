@@ -1,0 +1,43 @@
+Issue: Image upload system shows previews during upload but displays broken links after completion in both admin gallery and frontend cards.
+Tech Stack: React 18 + TypeScript frontend, Node.js + Express.js backend, Vite build, PostgreSQL database, hosted on Replit.
+Problem: When uploading images through our image uploader, the preview works fine during upload process. However, once upload completes, both the admin backend gallery view and the actual content cards show broken link icons with just the filename visible. The images exist but aren't being served properly.
+Most Likely Root Causes:
+
+Files being uploaded to non-publicly accessible directory
+Missing Express.js static file middleware configuration
+Incorrect URL generation in database/backend
+Replit-specific static serving configuration issues
+
+Immediate Fixes to Implement:
+
+Configure Express Static Middleware (add to your main server file):
+
+javascriptconst express = require('express');
+const path = require('path');
+const app = express();
+
+// Serve uploaded files statically
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+// OR if using public folder:
+app.use('/public', express.static('public'));
+// For Replit specifically, also try:
+app.use(express.static('public'));
+
+Verify Upload Directory Location: Ensure files are being saved to /public/uploads/ or /uploads/ (web-accessible), not /server/uploads/ or other non-public directories.
+Check URL Generation: Database should store URLs like /uploads/filename.jpg not absolute file system paths like /home/runner/project/uploads/filename.jpg.
+Replit Static File Structure: In Replit, create proper folder structure:
+
+project-root/
+├── public/
+│   └── uploads/ (put uploaded images here)
+├── server/
+└── client/
+Debug Steps:
+
+Check where uploaded files are actually being saved (console.log the full path)
+Test accessing image URLs directly in browser: https://your-repl-url.replit.dev/uploads/filename.jpg
+Verify Express static middleware is configured correctly
+Check if uploaded files have proper permissions
+Ensure database is storing correct web-accessible URLs, not file system paths
+
+Question: Can you review my upload handler code, static file configuration, and help identify why images show during preview but break after upload completion? The issue affects both admin gallery and frontend display.

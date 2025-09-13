@@ -36,7 +36,7 @@ export interface Headline {
   title: string;
   subtitle?: string;
   content: string;
-  department: 'wow-factors' | 'sales' | 'marketing' | 'operations' | 'hr' | 'company';
+  department: 'photography' | 'videography' | 'wow-factors' | 'sales' | 'marketing' | 'operations' | 'hr' | 'company';
   contentType: 'text' | 'image' | 'video';
   mediaUrl?: string;
   images?: Array<{ url: string; alt: string; caption?: string }>;
@@ -48,6 +48,7 @@ export interface Headline {
   ctaText?: string;
   ctaUrl?: string;
   cardSize?: CardSize;
+  cardType?: CardType;
 }
 
 interface HeadlineCardProps {
@@ -58,6 +59,18 @@ interface HeadlineCardProps {
 }
 
 const departmentConfig = {
+  'photography': {
+    bg: 'bg-card hover:bg-card/80',
+    text: 'text-card-foreground',
+    badge: 'bg-dept-photography/10 text-dept-photography border-dept-photography/20 font-secondary',
+    minHeight: 'min-h-[280px]'
+  },
+  'videography': {
+    bg: 'bg-card hover:bg-card/80',
+    text: 'text-card-foreground',
+    badge: 'bg-dept-videography/10 text-dept-videography border-dept-videography/20 font-secondary',
+    minHeight: 'min-h-[300px]'
+  },
   'wow-factors': {
     bg: 'gradient-brand-wow',
     text: 'text-white',
