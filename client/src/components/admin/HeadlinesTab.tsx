@@ -270,9 +270,15 @@ const HeadlinesTab = () => {
   });
 
   const handleCreate = (data: HeadlineFormData) => {
+    // Auto-set cardSize based on cardType
+    const cardSize = data.cardType === 'gallery-of-the-week' || data.cardType === 'video-of-the-week' 
+      ? 'large' 
+      : 'medium';
+    
     // Include the current selectedMediaIds in the create data
     const createData = {
       ...data,
+      cardSize,
       mediaIds: selectedMediaIds
     };
     createMutation.mutate(createData);
@@ -300,9 +306,15 @@ const HeadlinesTab = () => {
 
   const handleEditSubmit = (data: HeadlineFormData) => {
     if (selectedHeadline) {
+      // Auto-set cardSize based on cardType
+      const cardSize = data.cardType === 'gallery-of-the-week' || data.cardType === 'video-of-the-week' 
+        ? 'large' 
+        : 'medium';
+      
       // Include the current selectedMediaIds in the update data
       const updateData = {
         ...data,
+        cardSize,
         mediaIds: selectedMediaIds
       };
       updateMutation.mutate({ id: selectedHeadline.id, data: updateData });
@@ -434,32 +446,6 @@ const HeadlinesTab = () => {
           />
           <FormField
             control={form.control}
-            name="cardSize"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Card Size</FormLabel>
-                <FormControl>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger data-testid="select-headline-card-size">
-                      <SelectValue placeholder="Select card size" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="small">Small</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="large">Large</SelectItem>
-                      <SelectItem value="extra-large">Extra Large</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-4">
-          <FormField
-            control={form.control}
             name="cardType"
             render={({ field }) => (
               <FormItem>
@@ -477,13 +463,14 @@ const HeadlinesTab = () => {
                   </Select>
                 </FormControl>
                 <FormDescription>
-                  Special card types are featured prominently in the layout and get enhanced sizing
+                  Special card types are featured prominently with enhanced sizing and layout
                 </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
+
 
         <FormField
           control={form.control}
