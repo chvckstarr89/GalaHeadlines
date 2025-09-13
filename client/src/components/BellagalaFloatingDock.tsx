@@ -26,7 +26,7 @@ export default function BellagalaFloatingDock({ activeFilter, onFilterChange }: 
         <Icon 
           className={`h-full w-full transition-colors ${
             isActive 
-              ? 'text-brand-primary dark:text-brand-primary' 
+              ? 'text-brand-secondary dark:text-brand-secondary' 
               : 'text-brand-primary/70 dark:text-brand-primary/60'
           }`} 
         />
