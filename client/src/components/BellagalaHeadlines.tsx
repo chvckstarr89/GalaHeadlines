@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Users, BarChart3, Calendar, Loader2, AlertCircle } from 'lucide-react';
-import { AuroraBackground } from './AuroraBackground';
+import { AuroraBrandInverse } from './AuroraBackground';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 import { MasonryWithFocus, FocusableCard } from './MasonryWithFocus';
 import BellagalaInfiniteCards from './BellagalaInfiniteCards';
@@ -192,7 +192,7 @@ export default function BellagalaHeadlines() {
   };
 
   return (
-    <AuroraBackground theme="light">
+    <AuroraBrandInverse>
       {/* Admin Dropdown Menu */}
       {isAdminOpen && (
         <div className="fixed top-20 left-4 z-50">
@@ -502,6 +502,6 @@ export default function BellagalaHeadlines() {
         onComment={(id) => console.log('Comment clicked in detail modal:', id)}
         onShare={handleShare}
       />
-    </AuroraBackground>
+    </AuroraBrandInverse>
   );
 }
