@@ -439,7 +439,12 @@ const HeadlinesTab = () => {
   const createMutation = useMutation({
     mutationFn: (data: HeadlineFormData) => apiRequest('POST', '/api/headlines', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+      // Force remove the cached data and refetch fresh data
+      queryClient.removeQueries({ queryKey: ['/api/headlines'] });
+      queryClient.refetchQueries({ 
+        queryKey: ['/api/headlines'],
+        type: 'active'
+      });
       setIsCreateDialogOpen(false);
       toast({
         title: "Success",
@@ -460,9 +465,12 @@ const HeadlinesTab = () => {
     mutationFn: ({ id, data }: { id: string; data: Partial<HeadlineFormData> }) => 
       apiRequest('PATCH', `/api/headlines/${id}`, data),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
-      // Wait for fresh data to load before allowing edit again
-      await queryClient.refetchQueries({ queryKey: ['/api/headlines'] });
+      // Force remove the cached data and refetch fresh data
+      queryClient.removeQueries({ queryKey: ['/api/headlines'] });
+      await queryClient.refetchQueries({ 
+        queryKey: ['/api/headlines'],
+        type: 'active'
+      });
       setIsEditDialogOpen(false);
       setSelectedHeadline(null);
       toast({
@@ -483,7 +491,12 @@ const HeadlinesTab = () => {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => apiRequest('DELETE', `/api/headlines/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+      // Force remove the cached data and refetch fresh data
+      queryClient.removeQueries({ queryKey: ['/api/headlines'] });
+      queryClient.refetchQueries({ 
+        queryKey: ['/api/headlines'],
+        type: 'active'
+      });
       setIsDeleteDialogOpen(false);
       setSelectedHeadline(null);
       toast({
@@ -505,9 +518,12 @@ const HeadlinesTab = () => {
     mutationFn: ({ id, visible }: { id: string; visible: boolean }) => 
       apiRequest('PATCH', `/api/headlines/${id}`, { visible }),
     onSuccess: () => {
-      // Invalidate all headlines queries to refresh the cache
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
-      queryClient.refetchQueries({ queryKey: ['/api/headlines'] });
+      // Force remove the cached data and refetch fresh data
+      queryClient.removeQueries({ queryKey: ['/api/headlines'] });
+      queryClient.refetchQueries({ 
+        queryKey: ['/api/headlines'],
+        type: 'active'
+      });
       toast({
         title: "Success",
         description: "Visibility updated successfully.",
