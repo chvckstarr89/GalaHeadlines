@@ -242,15 +242,15 @@ const AdminDashboard = () => {
                       <SidebarMenuItem key={item.id} className="mb-1">
                         <SidebarMenuButton 
                           onClick={() => handleTabChange(item.id)}
-                          className={`w-full py-4 ${isActive ? 'bg-brand-primary/10 text-brand-primary border-r-2 border-brand-primary' : 'hover-elevate'}`}
+                          className={`w-full px-4 py-6 min-h-[72px] ${isActive ? 'bg-brand-primary/10 text-brand-primary border-r-2 border-brand-primary' : 'hover-elevate'}`}
                           data-testid={`button-tab-${item.id}`}
                         >
-                          <Icon className={`w-5 h-5 flex-shrink-0 mr-4 ${isActive ? 'text-brand-primary' : 'text-muted-foreground'}`} />
-                          <div className="flex-1 min-w-0 text-left">
-                            <p className={`font-medium text-sm leading-relaxed ${isActive ? 'text-brand-primary' : 'text-foreground'}`}>
+                          <Icon className={`w-6 h-6 flex-shrink-0 mr-4 ${isActive ? 'text-brand-primary' : 'text-muted-foreground'}`} />
+                          <div className="flex-1 min-w-0 text-left space-y-1">
+                            <p className={`font-medium text-base leading-snug ${isActive ? 'text-brand-primary' : 'text-foreground'}`}>
                               {item.title}
                             </p>
-                            <p className="text-xs text-muted-foreground leading-relaxed mt-1 line-clamp-2">
+                            <p className="text-sm text-muted-foreground leading-snug line-clamp-2">
                               {item.description}
                             </p>
                           </div>
