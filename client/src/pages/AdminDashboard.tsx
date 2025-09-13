@@ -211,16 +211,16 @@ const AdminDashboard = () => {
         <Sidebar>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel className="text-lg font-bold text-brand-primary mb-2 font-secondary">
+              <SidebarGroupLabel className="text-lg font-bold text-brand-primary mb-4 font-secondary">
                 Admin Dashboard
               </SidebarGroupLabel>
-              <div className="px-3 mb-4">
-                <div className="flex items-center gap-3 p-2 rounded-lg bg-brand-primary/5">
-                  <div className="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center text-white text-sm font-semibold">
+              <div className="px-3 mb-6">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-brand-primary/5">
+                  <div className="w-9 h-9 rounded-full bg-brand-primary flex items-center justify-center text-white text-sm font-semibold">
                     {user.firstName?.charAt(0) || user.email.charAt(0)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-brand-primary truncate">
+                    <p className="text-sm font-medium text-brand-primary truncate mb-1">
                       {user.firstName} {user.lastName}
                     </p>
                     <p className="text-xs text-brand-primary/70 truncate">{user.email}</p>
@@ -231,7 +231,7 @@ const AdminDashboard = () => {
                   </Badge>
                 </div>
               </div>
-              <Separator className="mb-4" />
+              <Separator className="mb-6" />
               <SidebarGroupContent>
                 <SidebarMenu>
                   {menuItems.map((item) => {
@@ -239,18 +239,18 @@ const AdminDashboard = () => {
                     const isActive = activeTab === item.id;
                     
                     return (
-                      <SidebarMenuItem key={item.id}>
+                      <SidebarMenuItem key={item.id} className="mb-1">
                         <SidebarMenuButton 
                           onClick={() => handleTabChange(item.id)}
-                          className={`w-full py-3 ${isActive ? 'bg-brand-primary/10 text-brand-primary border-r-2 border-brand-primary' : 'hover-elevate'}`}
+                          className={`w-full py-4 ${isActive ? 'bg-brand-primary/10 text-brand-primary border-r-2 border-brand-primary' : 'hover-elevate'}`}
                           data-testid={`button-tab-${item.id}`}
                         >
-                          <Icon className={`w-5 h-5 flex-shrink-0 mr-3 ${isActive ? 'text-brand-primary' : 'text-muted-foreground'}`} />
+                          <Icon className={`w-5 h-5 flex-shrink-0 mr-4 ${isActive ? 'text-brand-primary' : 'text-muted-foreground'}`} />
                           <div className="flex-1 min-w-0 text-left">
-                            <p className={`font-medium text-sm leading-tight ${isActive ? 'text-brand-primary' : 'text-foreground'}`}>
+                            <p className={`font-medium text-sm leading-relaxed ${isActive ? 'text-brand-primary' : 'text-foreground'}`}>
                               {item.title}
                             </p>
-                            <p className="text-xs text-muted-foreground leading-tight mt-0.5 line-clamp-2">
+                            <p className="text-xs text-muted-foreground leading-relaxed mt-1 line-clamp-2">
                               {item.description}
                             </p>
                           </div>
@@ -260,15 +260,15 @@ const AdminDashboard = () => {
                   })}
                 </SidebarMenu>
               </SidebarGroupContent>
-              <Separator className="my-4" />
-              <div className="px-3">
+              <Separator className="my-6" />
+              <div className="px-3 pb-2">
                 <Button
                   variant="outline"
-                  className="w-full justify-start hover-elevate"
+                  className="w-full justify-start hover-elevate py-3"
                   onClick={() => setLocation('/')}
                   data-testid="button-back-to-site"
                 >
-                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  <ArrowLeft className="w-4 h-4 mr-3" />
                   Back to Headlines
                 </Button>
               </div>
