@@ -342,11 +342,13 @@
   .hover-elevate:hover:not(.no-default-hover-elevate)::after,
   .active-elevate:active:not(.no-default-active-elevate)::after {
     background-color: var(--elevate-1);
+    transition: background-color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
   .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
   .active-elevate-2:active:not(.no-default-active-elevate)::after {
     background-color: var(--elevate-2);
+    transition: background-color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
   /* If there's a 1px border, adjust the inset so that it covers that parent's border */
@@ -361,6 +363,7 @@
   /* True Masonry Grid styles */
   .true-masonry-grid {
     /* Grid template columns and rows are set via style prop */
+    will-change: transform; /* Optimize for smooth animations */
   }
 
   .masonry-item {
@@ -368,6 +371,9 @@
     break-inside: avoid; /* Fallback for non-grid browsers */
     align-self: start; /* Align items to the start of their grid area */
     position: relative; /* Ensure proper stacking context */
+    will-change: transform, opacity; /* Optimize for animations */
+    backface-visibility: hidden; /* Smooth transitions */
+    transform: translateZ(0); /* Force hardware acceleration */
   }
 
   /* Responsive masonry breakpoints with gaps */

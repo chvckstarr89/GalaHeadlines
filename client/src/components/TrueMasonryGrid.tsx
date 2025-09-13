@@ -153,10 +153,14 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
         
       } as React.CSSProperties}
       className="masonry-item"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.15, ease: 'easeOut' }}
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ 
+        duration: 0.6, 
+        ease: [0.25, 0.46, 0.45, 0.94], // Elegant cubic-bezier easing
+        delay: 0.05 // Subtle stagger for elegance
+      }}
       layout="position"
     >
       {childrenWithProps}

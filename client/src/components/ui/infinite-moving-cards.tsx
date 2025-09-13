@@ -76,28 +76,45 @@ export const InfiniteMovingCards = ({
     }
   };
 
-  // Cursor-controlled speed
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  // Smooth cursor-controlled speed with throttling
+  const lastAnimationRef = React.useRef<number | null>(null);
+  const handleMouseMove = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
     
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const containerWidth = rect.width;
-    const centerX = containerWidth / 2;
-    const distanceFromCenter = Math.abs(x - centerX) / centerX;
+    // Cancel previous animation frame to prevent stacking
+    if (lastAnimationRef.current) {
+      cancelAnimationFrame(lastAnimationRef.current);
+    }
     
-    // Map distance to speed: center = slow, edges = fast
-    const speedMultiplier = 0.3 + (distanceFromCenter * 0.7); // Range: 0.3 to 1.0
-    const baseDuration = currentSpeed === "fast" ? 35 : currentSpeed === "normal" ? 50 : 90;
-    const newDuration = baseDuration / speedMultiplier;
-    
-    containerRef.current.style.setProperty("--animation-duration", `${newDuration}s`);
-  };
+    // Use requestAnimationFrame for smooth updates
+    lastAnimationRef.current = requestAnimationFrame(() => {
+      if (!containerRef.current) return;
+      
+      const rect = containerRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const containerWidth = rect.width;
+      const centerX = containerWidth / 2;
+      const distanceFromCenter = Math.abs(x - centerX) / centerX;
+      
+      // Smoother easing curve for more elegant transitions
+      const easedDistance = 1 - Math.pow(1 - distanceFromCenter, 2); // Ease-out curve
+      const speedMultiplier = 0.4 + (easedDistance * 0.6); // Range: 0.4 to 1.0 (less extreme)
+      const baseDuration = currentSpeed === "fast" ? 35 : currentSpeed === "normal" ? 50 : 90;
+      const newDuration = baseDuration / speedMultiplier;
+      
+      // Add smooth transition when speed changes
+      containerRef.current.style.transition = "animation-duration 0.3s ease-out";
+      containerRef.current.style.setProperty("--animation-duration", `${newDuration}s`);
+    });
+  }, [currentSpeed]);
 
-  const handleMouseLeave = () => {
-    // Reset to original speed when cursor leaves
-    getSpeed();
-  };
+  const handleMouseLeave = React.useCallback(() => {
+    // Smooth transition back to original speed
+    if (containerRef.current) {
+      containerRef.current.style.transition = "animation-duration 0.5s ease-in-out";
+      getSpeed();
+    }
+  }, [currentSpeed]);
 
   const getReviewStatus = (rating: number = 0, featured: boolean = false): ReviewStatus => {
     if (featured) return 'featured';
@@ -107,7 +124,7 @@ export const InfiniteMovingCards = ({
   };
 
   const getStatusStyles = (status: ReviewStatus) => {
-    const baseStyles = "relative w-[280px] sm:w-[320px] md:w-[380px] lg:w-[420px] max-w-[90vw] shrink-0 rounded-2xl border px-4 sm:px-6 md:px-8 py-4 sm:py-6 transition-all duration-300 hover:scale-105";
+    const baseStyles = "relative w-[280px] sm:w-[320px] md:w-[380px] lg:w-[420px] max-w-[90vw] shrink-0 rounded-2xl border px-4 sm:px-6 md:px-8 py-4 sm:py-6 transition-all duration-500 ease-out hover:scale-[1.02] hover:-translate-y-1";
     
     switch (status) {
       case 'positive':
