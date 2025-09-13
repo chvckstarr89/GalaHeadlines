@@ -113,6 +113,9 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
               alt={headline.title}
               className="w-full h-full object-cover"
               loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
             />
           </div>
         )}
@@ -124,6 +127,9 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
               alt={headline.images[0].alt}
               className="w-full h-full object-cover"
               loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
             />
           </div>
         )}

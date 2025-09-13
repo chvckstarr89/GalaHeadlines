@@ -27,6 +27,7 @@ interface GalleryImageCardProps {
 export default function GalleryImageCard({ image, onLike, onClick }: GalleryImageCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [likes, setLikes] = useState(Math.floor(Math.random() * 50) + 10); // Random likes for demo
+  const [imageError, setImageError] = useState(false);
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -62,13 +63,25 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
             autoPlay={true}
             showControls={false} // Hide controls for cleaner gallery look
           />
+        ) : imageError ? (
+          <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
+            <Camera className="w-12 h-12 text-gray-400" />
+          </div>
         ) : (
-          <div 
-            className="absolute inset-0 bg-cover bg-center"
-            style={{
-              backgroundImage: `url(${image.media?.[0]?.url || image.url})`
-            }}
-          />
+          <>
+            <div 
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: `url(${image.media?.[0]?.url || image.url})`
+              }}
+            />
+            <img 
+              src={image.media?.[0]?.url || image.url}
+              alt={image.alt}
+              className="hidden"
+              onError={() => setImageError(true)}
+            />
+          </>
         )}
         
         {/* Clean Text Readability Overlay - Only at bottom */}
