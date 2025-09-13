@@ -370,6 +370,24 @@ export default function BellagalaHeadlines() {
               if (content.type !== 'headline') return null;
               // Handle headlines
               const headline = content.item;
+              
+              // Check cardType first - Gallery of the Week and Video of the Week get special treatment
+              if (headline.cardType === 'gallery-of-the-week' || headline.cardType === 'video-of-the-week') {
+                return (
+                  <FocusableCard key={content.key} cardId={content.key}>
+                    <VideoHeadlineCard
+                      headline={{
+                        ...headline,
+                        cardSize: isSingleVideoMode ? 'extra-large' : 'large'
+                      }}
+                      onLike={handleLike}
+                      onClick={handleCardClick}
+                      isFullScreen={false}
+                    />
+                  </FocusableCard>
+                );
+              }
+              
               const hasVimeoVideo = headline.media?.some((m: any) => 
                 m.type === 'video' && m.url.includes('vimeo')
               );
