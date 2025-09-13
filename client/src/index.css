@@ -396,12 +396,6 @@
   }
 
   /* Allow masonry grid to use its own minColumnWidth prop without overrides */
-  @media (max-width: 640px) {
-    .true-masonry-grid {
-      /* Ensure minimum column width for mobile but allow multiple columns if space permits */
-      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-    }
-  }
 
   /* Line clamp utilities */
   .line-clamp-1 {
