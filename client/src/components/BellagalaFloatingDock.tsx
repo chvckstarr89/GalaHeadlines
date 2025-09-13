@@ -83,15 +83,21 @@ const FloatingDockWithClick = ({
         const iconRect = icon.getBoundingClientRect();
         const iconSize = iconRect.width;
         
-        // Adjust sigma based on current icon size and spacing
-        const baseSigma = iconSize * 1.8; // Influence radius scales with icon size
-        const amplitude = 0.4; // Slightly more pronounced effect
+        // MacOS-style dramatic magnification parameters
+        const influenceRadius = iconSize * 0.8; // Much tighter influence zone
+        const maxScale = 1.8; // Maximum scale for closest icon
+        const minScale = 0.85; // Shrink distant icons slightly
         
-        // Gaussian falloff for smooth scaling
-        const targetScale = 1 + amplitude * Math.exp(-(distance * distance) / (2 * baseSigma * baseSigma));
+        // Sharp exponential falloff for dramatic effect
+        const normalizedDistance = Math.min(distance / influenceRadius, 2);
+        const falloff = Math.exp(-normalizedDistance * normalizedDistance * 3); // Steeper curve
         
-        // Smooth interpolation for buttery animation
-        currentScales[index] += (targetScale - currentScales[index]) * 0.25;
+        // Calculate target scale with dramatic contrast
+        const targetScale = minScale + (maxScale - minScale) * falloff;
+        
+        // More dramatic easing - faster response, sharper transitions
+        const easingFactor = distance < influenceRadius ? 0.4 : 0.6; // Faster when close
+        currentScales[index] += (targetScale - currentScales[index]) * easingFactor;
         
         icon.style.transform = `scale(${currentScales[index]})`;
       });
