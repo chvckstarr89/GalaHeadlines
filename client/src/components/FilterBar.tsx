@@ -15,12 +15,12 @@ interface FilterBarProps {
 }
 
 const departments = [
-  { id: 'all', label: 'All', icon: Grid, color: 'bg-gray-100 text-gray-800 hover:bg-gray-200' },
-  { id: 'sales', label: 'Sales', icon: TrendingUp, color: 'bg-orange-100 text-orange-800 hover:bg-orange-200' },
-  { id: 'marketing', label: 'Marketing', icon: Users, color: 'bg-red-100 text-red-700 hover:bg-red-200' },
-  { id: 'operations', label: 'Operations', icon: Settings, color: 'bg-slate-100 text-slate-700 hover:bg-slate-200' },
-  { id: 'hr', label: 'HR', icon: Building2, color: 'bg-rose-100 text-rose-700 hover:bg-rose-200' },
-  { id: 'company', label: 'Company', icon: DollarSign, color: 'bg-orange-50 text-orange-700 hover:bg-orange-100' },
+  { id: 'all', label: 'All', icon: Grid, color: 'bg-muted text-muted-foreground hover:bg-accent' },
+  { id: 'sales', label: 'Sales', icon: TrendingUp, color: 'bg-brand-secondary/20 text-brand-secondary hover:bg-brand-secondary/30' },
+  { id: 'marketing', label: 'Marketing', icon: Users, color: 'bg-brand-primary/20 text-brand-primary hover:bg-brand-primary/30' },
+  { id: 'operations', label: 'Operations', icon: Settings, color: 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300' },
+  { id: 'hr', label: 'HR', icon: Building2, color: 'bg-brand-accent/30 text-brand-accent-foreground hover:bg-brand-accent/40' },
+  { id: 'company', label: 'Company', icon: DollarSign, color: 'bg-brand-neutral/30 text-brand-neutral-foreground hover:bg-brand-neutral/40' },
 ];
 
 export default function FilterBar({ activeFilter, onFilterChange, searchQuery, onSearchChange, onMenuToggle, isMenuOpen = false }: FilterBarProps) {

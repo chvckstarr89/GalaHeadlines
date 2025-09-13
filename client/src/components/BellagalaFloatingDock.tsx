@@ -119,7 +119,7 @@ const FloatingDockWithClick = ({
         <button
           key={item.title}
           onClick={item.onClick}
-          className="dock-icon relative flex h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 items-center justify-center rounded-full bg-gray-200 dark:bg-neutral-800 transition-colors duration-300 ease-in-out hover:bg-gray-300 dark:hover:bg-neutral-700 group shrink-0 touch-manipulation"
+          className="dock-icon relative flex h-10 w-10 sm:h-11 sm:w-11 md:h-12 md:w-12 items-center justify-center rounded-full bg-brand-accent/40 dark:bg-brand-primary/20 transition-colors duration-300 ease-in-out hover:bg-brand-primary/30 dark:hover:bg-brand-primary/30 group shrink-0 touch-manipulation"
           style={{ transformOrigin: 'bottom center' }}
           title={item.title}
         >
@@ -127,7 +127,7 @@ const FloatingDockWithClick = ({
           
           {/* Tooltip - Hidden on small screens */}
           <div className="absolute -bottom-9 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in-out pointer-events-none hidden sm:block">
-            <div className="bg-gray-900 text-white text-xs rounded px-2 py-0.5 whitespace-nowrap">
+            <div className="bg-brand-primary text-brand-primary-foreground text-xs rounded px-2 py-0.5 whitespace-nowrap">
               {item.title}
             </div>
           </div>

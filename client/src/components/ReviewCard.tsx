@@ -31,7 +31,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
       <Card className={`
         min-h-[400px] border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden
         ${review.featured 
-          ? 'bg-gradient-to-br from-yellow-50 to-orange-50 border-yellow-200' 
+          ? 'bg-gradient-to-br from-brand-accent/30 to-brand-primary/20 border-brand-primary/30' 
           : 'bg-card hover:bg-card/80'
         }
       `}>
@@ -39,16 +39,16 @@ export default function ReviewCard({ review }: ReviewCardProps) {
           {/* Header */}
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge className="bg-blue-100 text-blue-800 border-blue-200">
+              <Badge className="bg-brand-primary/20 text-brand-primary border-brand-primary/30">
                 REVIEW
               </Badge>
               {review.featured && (
-                <Badge className="bg-yellow-100 text-yellow-800 border-yellow-200">
+                <Badge className="bg-brand-secondary/20 text-brand-secondary border-brand-secondary/30">
                   <Star className="w-3 h-3 mr-1 fill-current" />
                   FEATURED
                 </Badge>
               )}
-              <Badge variant="outline" className="bg-gray-50 text-gray-700">
+              <Badge variant="outline" className="bg-muted text-muted-foreground">
                 {review.eventType}
               </Badge>
             </div>
@@ -61,8 +61,8 @@ export default function ReviewCard({ review }: ReviewCardProps) {
                 key={i}
                 className={`w-5 h-5 ${
                   i < review.rating
-                    ? 'text-yellow-400 fill-current'
-                    : 'text-gray-300'
+                    ? 'text-brand-secondary fill-current'
+                    : 'text-muted-foreground/40'
                 }`}
               />
             ))}
