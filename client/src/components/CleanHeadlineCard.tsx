@@ -77,7 +77,7 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
       onClick={handleCardClick}
       data-testid={`card-headline-${headline.id}`}
     >
-      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative ${size === 'compact' ? 'min-h-40' : minHeightClass}`}>
+      <Card className={`bg-card/95 border border-card-border shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative ${size === 'compact' ? 'min-h-40' : minHeightClass}`}>
         {/* Background Watermark Icon */}
         <div className="absolute bottom-4 right-4 pointer-events-none">
           <DepartmentIcon 

@@ -53,7 +53,7 @@ export default function GalleryImageCard({ image, onLike, onClick }: GalleryImag
       onClick={() => onClick?.(image)}
       data-testid={`gallery-image-${image.id}`}
     >
-      <Card className={`bg-white border-0 shadow-lg hover-elevate transition-all duration-300 overflow-hidden relative group h-full ${minHeightClass}`}>
+      <Card className={`bg-card/95 border-0 shadow-lg hover-elevate transition-all duration-300 overflow-hidden relative group h-full ${minHeightClass}`}>
         {/* MediaCarousel for multiple images, or single image background */}
         {hasMultipleImages ? (
           <MediaCarousel 

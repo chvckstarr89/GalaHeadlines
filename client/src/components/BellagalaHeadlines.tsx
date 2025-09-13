@@ -191,7 +191,7 @@ export default function BellagalaHeadlines() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       {/* Admin Dropdown Menu */}
       {isAdminOpen && (
         <div className="fixed top-20 left-4 z-50">
