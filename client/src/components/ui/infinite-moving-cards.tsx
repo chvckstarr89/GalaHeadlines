@@ -27,6 +27,7 @@ export const InfiniteMovingCards = ({
 }) => {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const scrollerRef = React.useRef<HTMLUListElement>(null);
+  const [currentSpeed, setCurrentSpeed] = useState(speed);
 
   useEffect(() => {
     addAnimation();
@@ -65,14 +66,37 @@ export const InfiniteMovingCards = ({
   };
   const getSpeed = () => {
     if (containerRef.current) {
-      if (speed === "fast") {
-        containerRef.current.style.setProperty("--animation-duration", "20s");
-      } else if (speed === "normal") {
-        containerRef.current.style.setProperty("--animation-duration", "40s");
+      if (currentSpeed === "fast") {
+        containerRef.current.style.setProperty("--animation-duration", "35s"); // Slower than before
+      } else if (currentSpeed === "normal") {
+        containerRef.current.style.setProperty("--animation-duration", "50s");
       } else {
-        containerRef.current.style.setProperty("--animation-duration", "80s");
+        containerRef.current.style.setProperty("--animation-duration", "90s");
       }
     }
+  };
+
+  // Cursor-controlled speed
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const containerWidth = rect.width;
+    const centerX = containerWidth / 2;
+    const distanceFromCenter = Math.abs(x - centerX) / centerX;
+    
+    // Map distance to speed: center = slow, edges = fast
+    const speedMultiplier = 0.3 + (distanceFromCenter * 0.7); // Range: 0.3 to 1.0
+    const baseDuration = currentSpeed === "fast" ? 35 : currentSpeed === "normal" ? 50 : 90;
+    const newDuration = baseDuration / speedMultiplier;
+    
+    containerRef.current.style.setProperty("--animation-duration", `${newDuration}s`);
+  };
+
+  const handleMouseLeave = () => {
+    // Reset to original speed when cursor leaves
+    getSpeed();
   };
 
   const getReviewStatus = (rating: number = 0, featured: boolean = false): ReviewStatus => {
@@ -117,9 +141,15 @@ export const InfiniteMovingCards = ({
     <div
       ref={containerRef}
       className={cn(
-        "scroller relative z-50 max-w-7xl overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,rgba(255,255,255,0.05)_2%,rgba(255,255,255,0.1)_4%,rgba(255,255,255,0.2)_6%,rgba(255,255,255,0.4)_8%,rgba(255,255,255,0.6)_12%,rgba(255,255,255,0.8)_16%,rgba(255,255,255,0.9)_20%,white_30%,white_70%,rgba(255,255,255,0.9)_80%,rgba(255,255,255,0.8)_84%,rgba(255,255,255,0.6)_88%,rgba(255,255,255,0.4)_92%,rgba(255,255,255,0.2)_94%,rgba(255,255,255,0.1)_96%,rgba(255,255,255,0.05)_98%,transparent_100%)]",
+        "scroller relative z-50 max-w-7xl overflow-hidden",
         className,
       )}
+      style={{
+        maskImage: "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 5%, rgba(0,0,0,0.5) 15%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 75%, rgba(0,0,0,0.5) 85%, rgba(0,0,0,0.1) 95%, rgba(0,0,0,0) 100%)",
+        WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 5%, rgba(0,0,0,0.5) 15%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 75%, rgba(0,0,0,0.5) 85%, rgba(0,0,0,0.1) 95%, rgba(0,0,0,0) 100%)"
+      }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
     >
       <ul
         ref={scrollerRef}
