@@ -1,6 +1,7 @@
 // Centralized layout helpers for dynamic column spanning based on card size
 
 export type CardSize = 'small' | 'medium' | 'large' | 'extra-large';
+export type CardType = 'regular' | 'gallery-of-the-week' | 'video-of-the-week';
 
 export interface ColumnSpanConfig {
   base: number;
@@ -82,4 +83,31 @@ export function sizeToMinHeight(size: CardSize = 'medium'): string {
     default:
       return 'min-h-[280px]';
   }
+}
+
+/**
+ * Enhanced layout logic for special card types
+ * Gallery/Video of the Week cards get prominent sizing regardless of base cardSize
+ */
+export function getEnhancedCardLayout(cardSize: CardSize = 'medium', cardType: CardType = 'regular') {
+  // Special featured cards get enhanced treatment
+  if (cardType === 'gallery-of-the-week' || cardType === 'video-of-the-week') {
+    return {
+      columnSpanConfig: { base: 1, md: 2, lg: 2 }, // Always 2 columns on md+ for prominence
+      columnSpanClass: 'col-span-1 md:col-span-2 lg:col-span-2',
+      masonrySpan: 2 as const,
+      minHeightClass: 'min-h-[400px]', // Larger height for special cards
+      isSpecialFeatured: true
+    };
+  }
+  
+  // Regular cards use standard sizing logic
+  const columnSpanConfig = sizeToColSpan(cardSize);
+  return {
+    columnSpanConfig,
+    columnSpanClass: sizeToColClass(cardSize),
+    masonrySpan: sizeToMasonrySpan(cardSize),
+    minHeightClass: sizeToMinHeight(cardSize),
+    isSpecialFeatured: false
+  };
 }

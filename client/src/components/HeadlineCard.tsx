@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Heart, MessageSquare, ExternalLink, Sparkles, Star, Camera } from 'lucide-react';
-import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
+import { sizeToColClass, sizeToMinHeight, getEnhancedCardLayout, type CardSize, type CardType } from '@/lib/layout';
 
 // Image component with camera icon fallback
 function ImageWithFallback({ src, alt, className }: { src: string; alt: string; className: string }) {
@@ -106,10 +106,14 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
   const [lastTap, setLastTap] = useState(0);
   const config = departmentConfig[headline.department];
   
-  // Get card size based on headline cardSize property, defaulting to 'medium'
+  // Get enhanced card layout based on both cardSize and cardType
   const cardSize: CardSize = headline.cardSize || 'medium';
-  const columnSpanClass = sizeToColClass(cardSize);
-  const minHeightClass = sizeToMinHeight(cardSize);
+  const cardType: CardType = headline.cardType || 'regular';
+  const enhancedLayout = getEnhancedCardLayout(cardSize, cardType);
+  
+  // Use enhanced layout for special featured cards
+  const columnSpanClass = enhancedLayout.columnSpanClass;
+  const minHeightClass = enhancedLayout.minHeightClass;
 
   const handleDoubleTap = () => {
     const now = Date.now();
@@ -158,6 +162,11 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
                 <Badge className="bg-brand-accent/10 text-brand-accent border-brand-accent/20 font-secondary">
                   <Sparkles className="w-3 h-3 mr-1" />
                   WOW FACTOR
+                </Badge>
+              )}
+              {enhancedLayout.isSpecialFeatured && (
+                <Badge className="bg-gradient-to-r from-brand-coral to-brand-pink text-white border-0 font-secondary font-bold">
+                  {cardType === 'gallery-of-the-week' ? '📸 GALLERY OF THE WEEK' : '🎬 VIDEO OF THE WEEK'}
                 </Badge>
               )}
               {isNew(headline.createdAt) && (
