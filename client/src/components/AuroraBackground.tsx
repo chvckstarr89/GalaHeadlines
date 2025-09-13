@@ -85,7 +85,7 @@ export const AuroraBackground: React.FC<{
               initial={{ x: -200, y: -200 }}
               animate={{ x: [-200, -120, -260, -200], y: [-200, -260, -160, -200], scale: [1, 1.1, 0.95, 1] }}
               duration={22}
-              opacity={0.25}
+              opacity={0.8}
             />
             {/* Top-right: Light pink */}
             <Blob
@@ -94,7 +94,7 @@ export const AuroraBackground: React.FC<{
               initial={{ x: 300, y: -220 }}
               animate={{ x: [300, 260, 340, 300], y: [-220, -260, -180, -220], scale: [1, 0.9, 1.05, 1] }}
               duration={18}
-              opacity={0.28}
+              opacity={0.8}
             />
             {/* Bottom-left: Peach */}
             <Blob
@@ -103,7 +103,7 @@ export const AuroraBackground: React.FC<{
               initial={{ x: -260, y: 320 }}
               animate={{ x: [-260, -200, -300, -260], y: [320, 360, 280, 320], scale: [1, 1.08, 0.92, 1] }}
               duration={26}
-              opacity={0.22}
+              opacity={0.8}
             />
             {/* Bottom-right: Orange */}
             <Blob
@@ -112,7 +112,7 @@ export const AuroraBackground: React.FC<{
               initial={{ x: 240, y: 360 }}
               animate={{ x: [240, 300, 200, 240], y: [360, 300, 420, 360], scale: [1, 1.06, 0.94, 1] }}
               duration={24}
-              opacity={0.26}
+              opacity={0.8}
             />
             {/* Additional subtle teal accent */}
             <Blob
@@ -121,7 +121,7 @@ export const AuroraBackground: React.FC<{
               initial={{ x: 0, y: 150 }}
               animate={{ x: [-50, 50, -30, 0], y: [150, 100, 200, 150], scale: [1, 0.9, 1.1, 1] }}
               duration={20}
-              opacity={0.15}
+              opacity={0.8}
             />
           </>
         ) : (
