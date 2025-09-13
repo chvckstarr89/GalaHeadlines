@@ -171,8 +171,10 @@ const HeadlinesTab = () => {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<HeadlineFormData> }) => 
       apiRequest('PATCH', `/api/headlines/${id}`, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+      // Wait for fresh data to load before allowing edit again
+      await queryClient.refetchQueries({ queryKey: ['/api/headlines'] });
       setIsEditDialogOpen(false);
       setSelectedHeadline(null);
       toast({
