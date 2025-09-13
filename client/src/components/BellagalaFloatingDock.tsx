@@ -93,7 +93,7 @@ const FloatingDockWithClick = ({
 
   return (
     <div 
-      className="mx-auto flex h-16 sm:h-20 items-end gap-2 sm:gap-4 md:gap-6 px-3 sm:px-4 md:px-6 pb-3 sm:pb-4 overflow-x-auto"
+      className="mx-auto flex h-16 sm:h-20 items-end gap-2 sm:gap-4 md:gap-6 px-3 sm:px-4 md:px-6 pb-3 sm:pb-4"
       onPointerEnter={(e) => {
         initializeDock(e.currentTarget);
       }}
