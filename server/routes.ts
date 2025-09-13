@@ -141,12 +141,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const { mediaIds, ...updates } = req.body;
 
-      // Debug logging to track cardType updates
-      console.log('PATCH /api/headlines/:id - Debug Info:');
-      console.log('Headline ID:', id);
-      console.log('Request body:', JSON.stringify(req.body, null, 2));
-      console.log('Updates (after destructuring):', JSON.stringify(updates, null, 2));
-      console.log('CardType in updates:', updates.cardType);
 
       // Update the headline data first
       const headline = await storage.updateHeadline(id, updates);

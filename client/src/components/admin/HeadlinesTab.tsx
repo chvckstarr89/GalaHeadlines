@@ -559,20 +559,8 @@ const HeadlinesTab = () => {
 
   const editForm = useForm<HeadlineFormData>({
     resolver: zodResolver(headlineFormSchema),
-    defaultValues: {
-      title: '',
-      subtitle: '',
-      content: '',
-      department: 'company',
-      featured: false,
-      cardSize: 'medium',
-      cardType: 'regular',
-      ctaText: '',
-      ctaUrl: '',
-      visible: true,
-      orderIndex: 0,
-      mediaIds: [],
-    },
+    // Remove potentially conflicting default values for edit form
+    // The form will be properly initialized via editForm.reset() in handleEdit
   });
 
   const handleCreate = (data: HeadlineFormData) => {
