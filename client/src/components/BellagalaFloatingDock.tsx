@@ -58,8 +58,11 @@ const FloatingDockWithClick = ({
     dockLeft = dockRect.left;
     icons = Array.from(dock.querySelectorAll('.dock-icon')) as HTMLElement[];
     
-    // Cache icon centers using offsetLeft (not affected by transforms)
-    iconCenters = icons.map((icon) => icon.offsetLeft + icon.offsetWidth / 2);
+    // Cache icon centers using getBoundingClientRect for accurate positioning
+    iconCenters = icons.map((icon) => {
+      const iconRect = icon.getBoundingClientRect();
+      return iconRect.left + iconRect.width / 2 - dockLeft;
+    });
     currentScales = new Array(icons.length).fill(1);
     
     // Set transform origin for smooth scaling
@@ -75,14 +78,20 @@ const FloatingDockWithClick = ({
     animationId = requestAnimationFrame(() => {
       icons.forEach((icon, index) => {
         const distance = Math.abs(mouseX - iconCenters[index]);
-        const sigma = 110;
-        const amplitude = 0.35;
+        
+        // Responsive parameters based on icon size
+        const iconRect = icon.getBoundingClientRect();
+        const iconSize = iconRect.width;
+        
+        // Adjust sigma based on current icon size and spacing
+        const baseSigma = iconSize * 1.8; // Influence radius scales with icon size
+        const amplitude = 0.4; // Slightly more pronounced effect
         
         // Gaussian falloff for smooth scaling
-        const targetScale = 1 + amplitude * Math.exp(-(distance * distance) / (2 * sigma * sigma));
+        const targetScale = 1 + amplitude * Math.exp(-(distance * distance) / (2 * baseSigma * baseSigma));
         
         // Smooth interpolation for buttery animation
-        currentScales[index] += (targetScale - currentScales[index]) * 0.2;
+        currentScales[index] += (targetScale - currentScales[index]) * 0.25;
         
         icon.style.transform = `scale(${currentScales[index]})`;
       });
@@ -109,10 +118,27 @@ const FloatingDockWithClick = ({
           animationId = null;
         }
         
-        icons.forEach((icon, index) => {
-          icon.style.transform = 'scale(1)';
-          currentScales[index] = 1;
-        });
+        // Animate back to normal size smoothly
+        const resetAnimation = () => {
+          let needsUpdate = false;
+          
+          icons.forEach((icon, index) => {
+            if (Math.abs(currentScales[index] - 1) > 0.01) {
+              currentScales[index] += (1 - currentScales[index]) * 0.3;
+              icon.style.transform = `scale(${currentScales[index]})`;
+              needsUpdate = true;
+            } else {
+              currentScales[index] = 1;
+              icon.style.transform = 'scale(1)';
+            }
+          });
+          
+          if (needsUpdate) {
+            requestAnimationFrame(resetAnimation);
+          }
+        };
+        
+        resetAnimation();
       }}
     >
       {items.map((item, index) => (
