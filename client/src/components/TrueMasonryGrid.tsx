@@ -26,12 +26,24 @@ function useMasonryItem(rowUnit: number, gap: number) {
   const measureAndSetRowSpan = useCallback(() => {
     if (!ref.current) return;
     
-    // Use getBoundingClientRect for more reliable height measurement
-    const height = ref.current.getBoundingClientRect().height;
-    // Include gap in span calculation for proper grid sizing
+    // Get the actual content height, not including the grid span
+    const element = ref.current;
+    const originalGridRowEnd = element.style.gridRowEnd;
+    
+    // Temporarily reset grid row to measure natural height
+    element.style.gridRowEnd = 'auto';
+    const height = element.getBoundingClientRect().height;
+    element.style.gridRowEnd = originalGridRowEnd;
+    
+    // Calculate span based on natural height
     const span = Math.ceil((height + gap) / rowUnit);
-    setRowSpan(Math.max(1, span)); // Ensure minimum span of 1
-  }, [rowUnit, gap]);
+    const finalSpan = Math.max(1, Math.min(span, 100)); // Cap at 100 rows max
+    
+    // Only update if changed to prevent infinite loops
+    if (finalSpan !== rowSpan) {
+      setRowSpan(finalSpan);
+    }
+  }, [rowUnit, gap, rowSpan]);
 
   // Debounced version of measureAndSetRowSpan
   const debouncedMeasureAndSetRowSpan = useCallback(() => {
@@ -115,6 +127,7 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
     return `translate(${translateX}px, ${translateY}px) rotate(${rotate}deg)`;
   });
   
+  
   useEffect(() => {
     if (onResize) {
       onResize();
@@ -135,6 +148,7 @@ export function MasonryItem({ children, columnSpan = 1, onResize, rowUnit = 6, g
         gridRowEnd: `span ${rowSpan}`,
         gridColumn: `span ${columnSpan}`,
         // transform: scatterTransform, // Temporarily disabled to fix layout issues
+        
       } as React.CSSProperties}
       className="masonry-item"
       initial={{ opacity: 0 }}
