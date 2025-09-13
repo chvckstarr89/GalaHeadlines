@@ -55,26 +55,12 @@ export const AuroraBackground: React.FC<{
     <div
       className={`relative min-h-screen w-full overflow-hidden ${
         isLight 
-          ? 'bg-gradient-to-b from-white via-gray-50 to-white text-gray-900' 
-          : 'bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white'
+          ? 'bg-white text-gray-900' 
+          : 'bg-slate-950 text-white'
       } ${className}`}
     >
-      {/* Subtle noise layer for texture */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage: isLight
-            ? "radial-gradient(rgba(0,0,0,0.15) 1px, transparent 1px)"
-            : "radial-gradient(rgba(255,255,255,0.25) 1px, transparent 1px)",
-          backgroundSize: "20px 20px",
-          maskImage:
-            "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
-        }}
-      />
-
-      {/* Animated color blobs (aurora) */}
-      <div className="absolute inset-0 -z-10">
+      {/* Animated color blobs (aurora) - Now VISIBLE on top */}
+      <div className="absolute inset-0 z-0">
         {isLight ? (
           // Light mode: Bellagala brand colors
           <>
