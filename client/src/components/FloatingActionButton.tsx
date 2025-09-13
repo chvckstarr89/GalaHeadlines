@@ -11,18 +11,18 @@ interface FloatingActionButtonProps {
 const variantConfig = {
   create: {
     icon: Plus,
-    bg: 'bg-gradient-to-r from-brand-primary to-brand-secondary',
-    hover: 'hover:from-brand-secondary hover:to-brand-accent'
+    bg: 'bg-brand-secondary',
+    hover: 'hover:bg-brand-secondary/90'
   },
   edit: {
     icon: Edit3,
-    bg: 'bg-gradient-to-r from-brand-neutral to-brand-accent',
-    hover: 'hover:from-brand-accent hover:to-brand-secondary'
+    bg: 'bg-brand-secondary',
+    hover: 'hover:bg-brand-secondary/90'
   },
   admin: {
     icon: Settings,
-    bg: 'bg-gradient-to-r from-brand-secondary to-brand-accent',
-    hover: 'hover:from-brand-primary hover:to-brand-secondary'
+    bg: 'bg-brand-secondary',
+    hover: 'hover:bg-brand-secondary/90'
   }
 };
 
@@ -50,9 +50,9 @@ export default function FloatingActionButton({
     >
       <Button
         onClick={onClick}
-        size="lg"
+        size="icon"
         className={`
-          w-14 h-14 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 border-0
+          h-12 w-12 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 border-0
           ${config.bg} ${config.hover} text-white
         `}
       >
