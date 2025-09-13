@@ -11,7 +11,9 @@ export default function BellagalaInfiniteCards({ reviews }: BellagalaInfiniteCar
   const transformedItems = reviews.map(review => ({
     quote: review.content,
     name: review.clientName,
-    title: `${review.artistName} • ${review.artistDivision} • ${review.eventType}`
+    title: `${review.artistName} • ${review.artistDivision} • ${review.eventType}`,
+    rating: review.rating,
+    featured: review.featured
   }));
 
   return (

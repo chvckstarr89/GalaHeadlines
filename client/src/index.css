@@ -87,6 +87,20 @@
   --dept-operations: 220 9% 46%;         /* Gray - Operations */
   --dept-hr: 330 81% 60%;                /* Pink - HR */
   --dept-company: 270 80% 25%;           /* Brand Purple - Company */
+  
+  /* Review Status Colors - Light Mode */
+  --review-positive: 142 76% 47%;        /* Green - 4-5 star reviews */
+  --review-positive-bg: 142 76% 95%;     /* Light green background */
+  --review-positive-border: 142 76% 35%; /* Darker green border */
+  --review-neutral: 45 93% 47%;          /* Amber - 3 star reviews */
+  --review-neutral-bg: 45 93% 95%;       /* Light amber background */
+  --review-neutral-border: 45 93% 35%;   /* Darker amber border */
+  --review-negative: 0 84% 47%;          /* Red - 1-2 star reviews */
+  --review-negative-bg: 0 84% 95%;       /* Light red background */
+  --review-negative-border: 0 84% 35%;   /* Darker red border */
+  --review-featured: 270 80% 25%;        /* Brand purple - Featured reviews */
+  --review-featured-bg: 270 80% 95%;     /* Light purple background */
+  --review-featured-border: 270 80% 35%; /* Darker purple border */
 
   --font-primary: "Playfair Display", Georgia, serif;
   --font-secondary: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -197,6 +211,20 @@
   --shadow-lg: 0px 2px 0px 0px hsl(240 4% 92% / 0.00), 0px 4px 6px -1px hsl(240 4% 92% / 0.00);
   --shadow-xl: 0px 2px 0px 0px hsl(240 4% 92% / 0.00), 0px 8px 10px -1px hsl(240 4% 92% / 0.00);
   --shadow-2xl: 0px 2px 0px 0px hsl(240 4% 92% / 0.00);
+  
+  /* Review Status Colors - Dark Mode */
+  --review-positive: 142 76% 55%;        /* Brighter green for dark mode */
+  --review-positive-bg: 142 76% 8%;      /* Dark green background */
+  --review-positive-border: 142 76% 45%; /* Lighter green border */
+  --review-neutral: 45 93% 55%;          /* Brighter amber for dark mode */
+  --review-neutral-bg: 45 93% 8%;        /* Dark amber background */
+  --review-neutral-border: 45 93% 45%;   /* Lighter amber border */
+  --review-negative: 0 84% 55%;          /* Brighter red for dark mode */
+  --review-negative-bg: 0 84% 8%;        /* Dark red background */
+  --review-negative-border: 0 84% 45%;   /* Lighter red border */
+  --review-featured: 270 80% 35%;        /* Brighter purple for dark mode */
+  --review-featured-bg: 270 80% 8%;      /* Dark purple background */
+  --review-featured-border: 270 80% 45%; /* Lighter purple border */
 
 }
 
