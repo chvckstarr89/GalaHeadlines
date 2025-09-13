@@ -119,13 +119,7 @@ export default function MediaCarousel({
                     ease: "easeOut"
                   }}
                   onError={() => {
-                    console.log('MediaCarousel: Adding to error set:', currentItem.url);
-                    setImageErrors(prev => {
-                      const newSet = new Set(prev);
-                      newSet.add(currentItem.url);
-                      console.log('MediaCarousel: Error set now contains:', Array.from(newSet));
-                      return newSet;
-                    });
+                    setImageErrors(prev => new Set(prev).add(currentItem.url));
                   }}
                 />
               )

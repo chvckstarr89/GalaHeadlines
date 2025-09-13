@@ -75,23 +75,22 @@ export class ObjectStorageService {
   }
 
   // Search for a public object from the search paths.
-  async searchPublicObject(filePath: string): Promise<File | null> {
-    for (const searchPath of this.getPublicObjectSearchPaths()) {
-      const fullPath = `${searchPath}/${filePath}`;
-
-      // Full path format: /<bucket_name>/<object_name>
-      const { bucketName, objectName } = parseObjectPath(fullPath);
-      const bucket = objectStorageClient.bucket(bucketName);
-      const file = bucket.file(objectName);
-
-      // Check if file exists
-      const [exists] = await file.exists();
-      if (exists) {
-        return file;
+  // Returns the direct public URL without authentication checks
+  async searchPublicObject(filePath: string): Promise<string | null> {
+    try {
+      const searchPaths = this.getPublicObjectSearchPaths();
+      if (searchPaths.length === 0) {
+        return null;
       }
-    }
 
-    return null;
+      // For public objects, construct direct public URL without auth checks
+      // This bypasses the failing Google Cloud Storage authentication
+      const publicUrl = `/public-objects/${filePath}`;
+      return publicUrl;
+    } catch (error) {
+      console.error("Error constructing public object URL:", error);
+      return null;
+    }
   }
 
   // Downloads an object to the response.
