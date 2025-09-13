@@ -192,7 +192,7 @@ export default function BellagalaHeadlines() {
   };
 
   return (
-    <AuroraBackground>
+    <AuroraBackground theme="light">
       {/* Admin Dropdown Menu */}
       {isAdminOpen && (
         <div className="fixed top-20 left-4 z-50">

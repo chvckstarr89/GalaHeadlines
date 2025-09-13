@@ -41,24 +41,32 @@ const Blob: React.FC<{
 };
 
 /**
- * AuroraBackground: a full-viewport animated backdrop.
+ * AuroraBackground: a full-viewport animated backdrop with light/dark mode support.
  * Place as a wrapper at your layout/page root and render content via children.
  */
 export const AuroraBackground: React.FC<{
   className?: string;
   children?: React.ReactNode;
-}> = ({ className = "", children }) => {
+  theme?: 'light' | 'dark';
+}> = ({ className = "", children, theme = 'light' }) => {
+  const isLight = theme === 'light';
+  
   return (
     <div
-      className={`relative min-h-screen w-full overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white ${className}`}
+      className={`relative min-h-screen w-full overflow-hidden ${
+        isLight 
+          ? 'bg-gradient-to-b from-white via-gray-50 to-white text-gray-900' 
+          : 'bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white'
+      } ${className}`}
     >
       {/* Subtle noise layer for texture */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.07]"
         style={{
-          backgroundImage:
-            "radial-gradient(rgba(255,255,255,0.25) 1px, transparent 1px)",
+          backgroundImage: isLight
+            ? "radial-gradient(rgba(0,0,0,0.15) 1px, transparent 1px)"
+            : "radial-gradient(rgba(255,255,255,0.25) 1px, transparent 1px)",
           backgroundSize: "20px 20px",
           maskImage:
             "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
@@ -67,51 +75,102 @@ export const AuroraBackground: React.FC<{
 
       {/* Animated color blobs (aurora) */}
       <div className="absolute inset-0 -z-10">
-        {/* Top-left teal */}
-        <Blob
-          hue="#22d3ee"
-          size={700}
-          initial={{ x: -200, y: -200 }}
-          animate={{ x: [-200, -120, -260, -200], y: [-200, -260, -160, -200], scale: [1, 1.1, 0.95, 1] }}
-          duration={22}
-          opacity={0.55}
-        />
-        {/* Top-right green */}
-        <Blob
-          hue="#34d399"
-          size={620}
-          initial={{ x: 300, y: -220 }}
-          animate={{ x: [300, 260, 340, 300], y: [-220, -260, -180, -220], scale: [1, 0.9, 1.05, 1] }}
-          duration={18}
-          opacity={0.5}
-        />
-        {/* Bottom-left indigo */}
-        <Blob
-          hue="#6366f1"
-          size={760}
-          initial={{ x: -260, y: 320 }}
-          animate={{ x: [-260, -200, -300, -260], y: [320, 360, 280, 320], scale: [1, 1.08, 0.92, 1] }}
-          duration={26}
-          opacity={0.45}
-        />
-        {/* Bottom-right pink */}
-        <Blob
-          hue="#f472b6"
-          size={700}
-          initial={{ x: 240, y: 360 }}
-          animate={{ x: [240, 300, 200, 240], y: [360, 300, 420, 360], scale: [1, 1.06, 0.94, 1] }}
-          duration={24}
-          opacity={0.5}
-        />
+        {isLight ? (
+          // Light mode: Bellagala brand colors
+          <>
+            {/* Top-left: Coral primary */}
+            <Blob
+              hue="#DD7D78"
+              size={700}
+              initial={{ x: -200, y: -200 }}
+              animate={{ x: [-200, -120, -260, -200], y: [-200, -260, -160, -200], scale: [1, 1.1, 0.95, 1] }}
+              duration={22}
+              opacity={0.15}
+            />
+            {/* Top-right: Light pink */}
+            <Blob
+              hue="#F5C4BF"
+              size={620}
+              initial={{ x: 300, y: -220 }}
+              animate={{ x: [300, 260, 340, 300], y: [-220, -260, -180, -220], scale: [1, 0.9, 1.05, 1] }}
+              duration={18}
+              opacity={0.18}
+            />
+            {/* Bottom-left: Peach */}
+            <Blob
+              hue="#FCCCB8"
+              size={760}
+              initial={{ x: -260, y: 320 }}
+              animate={{ x: [-260, -200, -300, -260], y: [320, 360, 280, 320], scale: [1, 1.08, 0.92, 1] }}
+              duration={26}
+              opacity={0.12}
+            />
+            {/* Bottom-right: Orange */}
+            <Blob
+              hue="#F58E5F"
+              size={700}
+              initial={{ x: 240, y: 360 }}
+              animate={{ x: [240, 300, 200, 240], y: [360, 300, 420, 360], scale: [1, 1.06, 0.94, 1] }}
+              duration={24}
+              opacity={0.16}
+            />
+            {/* Additional subtle teal accent */}
+            <Blob
+              hue="#26464F"
+              size={500}
+              initial={{ x: 0, y: 150 }}
+              animate={{ x: [-50, 50, -30, 0], y: [150, 100, 200, 150], scale: [1, 0.9, 1.1, 1] }}
+              duration={20}
+              opacity={0.08}
+            />
+          </>
+        ) : (
+          // Dark mode: Original colors
+          <>
+            <Blob
+              hue="#22d3ee"
+              size={700}
+              initial={{ x: -200, y: -200 }}
+              animate={{ x: [-200, -120, -260, -200], y: [-200, -260, -160, -200], scale: [1, 1.1, 0.95, 1] }}
+              duration={22}
+              opacity={0.55}
+            />
+            <Blob
+              hue="#34d399"
+              size={620}
+              initial={{ x: 300, y: -220 }}
+              animate={{ x: [300, 260, 340, 300], y: [-220, -260, -180, -220], scale: [1, 0.9, 1.05, 1] }}
+              duration={18}
+              opacity={0.5}
+            />
+            <Blob
+              hue="#6366f1"
+              size={760}
+              initial={{ x: -260, y: 320 }}
+              animate={{ x: [-260, -200, -300, -260], y: [320, 360, 280, 320], scale: [1, 1.08, 0.92, 1] }}
+              duration={26}
+              opacity={0.45}
+            />
+            <Blob
+              hue="#f472b6"
+              size={700}
+              initial={{ x: 240, y: 360 }}
+              animate={{ x: [240, 300, 200, 240], y: [360, 300, 420, 360], scale: [1, 1.06, 0.94, 1] }}
+              duration={24}
+              opacity={0.5}
+            />
+          </>
+        )}
       </div>
 
-      {/* A soft vignette to keep edges dark for contrast */}
+      {/* A soft vignette for contrast */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          background:
-            "radial-gradient(100% 100% at 50% 0%, transparent 0%, rgba(0,0,0,0.25) 100%)",
+          background: isLight
+            ? "radial-gradient(100% 100% at 50% 0%, transparent 0%, rgba(255,255,255,0.3) 100%)"
+            : "radial-gradient(100% 100% at 50% 0%, transparent 0%, rgba(0,0,0,0.25) 100%)",
         }}
       />
 
