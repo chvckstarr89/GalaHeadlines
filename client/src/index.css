@@ -25,18 +25,18 @@
   --sidebar: 240 4% 94%;
   --sidebar-foreground: 240 6% 14%;
   --sidebar-border: 240 5% 86%;
-  --sidebar-primary: 270 80% 25%;
-  --sidebar-primary-foreground: 280 90% 95%;
-  --sidebar-accent: 240 6% 88%;
-  --sidebar-accent-foreground: 240 8% 25%;
-  --sidebar-ring: 270 80% 65%;
+  --sidebar-primary: 6 58% 67%;          /* #DD7D78 - Coral primary */
+  --sidebar-primary-foreground: 0 25% 93%; /* #F4E9E9 - Light background */
+  --sidebar-accent: 11 73% 86%;           /* #F5C4BF - Light pink accent */
+  --sidebar-accent-foreground: 0 6% 22%;  /* #3B3434 - Dark foreground */
+  --sidebar-ring: 18 87% 67%;             /* #F58E5F - Orange ring */
 
   --popover: 240 4% 92%;
   --popover-foreground: 240 6% 16%;
   --popover-border: 240 5% 84%;
 
-  --primary: 270 80% 25%;
-  --primary-foreground: 280 90% 95%;
+  --primary: 6 58% 67%;             /* #DD7D78 - Coral primary */
+  --primary-foreground: 0 25% 93%;      /* #F4E9E9 - Light background */
 
   --secondary: 240 5% 86%;
   --secondary-foreground: 240 8% 20%;
@@ -44,34 +44,31 @@
   --muted: 240 4% 90%;
   --muted-foreground: 240 6% 45%;
 
-  --accent: 280 20% 88%;
-  --accent-foreground: 270 60% 20%;
+  --accent: 11 73% 86%;            /* #F5C4BF - Light pink accent */
+  --accent-foreground: 0 6% 22%;   /* #3B3434 - Dark foreground */
 
   --destructive: 0 84% 35%;
   --destructive-foreground: 0 0% 98%;
 
   --input: 240 8% 80%;
-  --ring: 270 80% 55%;
-  --chart-1: 270 80% 25%;
-  --chart-2: 280 90% 35%;
-  --chart-3: 320 85% 45%;
-  --chart-4: 200 85% 40%;
-  --chart-5: 240 60% 35%;
+  --ring: 6 58% 67%;               /* #DD7D78 - Coral ring */
+  --chart-1: 6 58% 67%;            /* #DD7D78 - Coral */
+  --chart-2: 18 87% 67%;           /* #F58E5F - Orange */
+  --chart-3: 11 73% 86%;           /* #F5C4BF - Light pink */
+  --chart-4: 194 32% 23%;          /* #26464F - Dark teal */
+  --chart-5: 22 89% 85%;           /* #FCCCB8 - Light peach */
 
-  /* Bellagala Brand Colors - Semantic Design Tokens */
-  --brand-primary: 270 80% 25%;          /* Deep Purple - Primary brand color */
-  --brand-primary-foreground: 280 90% 95%;
-  --brand-secondary: 280 90% 65%;        /* Bright Purple - Interactive elements */
-  --brand-secondary-foreground: 270 80% 15%;
-  --brand-accent: 320 85% 70%;           /* Pink - Highlights and accents */
-  --brand-accent-foreground: 320 60% 15%;
-  --brand-neutral: 200 85% 75%;          /* Sky Blue - Secondary accents */
-  --brand-neutral-foreground: 200 60% 15%;
+  /* Bellagala Brand Colors - Your Custom Palette */
+  --brand-primary: 6 58% 67%;            /* #DD7D78 - Coral Primary brand color */
+  --brand-primary-foreground: 0 25% 93%; /* #F4E9E9 - Light background for contrast */
+  --brand-secondary: 18 87% 67%;         /* #F58E5F - Orange Interactive elements */
+  --brand-secondary-foreground: 0 6% 22%; /* #3B3434 - Dark foreground */
+  --brand-accent: 11 73% 86%;            /* #F5C4BF - Light pink Highlights and accents */
+  --brand-accent-foreground: 0 6% 22%;   /* #3B3434 - Dark foreground */
+  --brand-neutral: 22 89% 85%;           /* #FCCCB8 - Light peach Secondary accents */
+  --brand-neutral-foreground: 194 66% 16%; /* #0E3644 - Dark teal foreground */
   
-  /* Wow Factors Department - Premium Purple Gradient */
-  --wow-primary: 270 80% 25%;
-  --wow-secondary: 280 90% 65%;
-  --wow-accent: 320 85% 70%;
+  /* Updated Department Integration - Using Your Brand Palette */
   
   /* Typography Hierarchy */
   --text-headline: 240 6% 10%;
@@ -79,14 +76,12 @@
   --text-body: 240 4% 60%;
   --text-meta: 240 5% 55%;
   
-  /* Department Colors - Semantic Tokens */
-  --dept-photography: 41 100% 58%;       /* Amber - Photography */
-  --dept-videography: 217 91% 60%;       /* Blue - Videography */
-  --dept-sales: 142 76% 47%;             /* Green - Sales success */
-  --dept-marketing: 188 86% 53%;         /* Cyan - Marketing */
-  --dept-operations: 220 9% 46%;         /* Gray - Operations */
-  --dept-hr: 330 81% 60%;                /* Pink - HR */
-  --dept-company: 270 80% 25%;           /* Brand Purple - Company */
+  /* Department Colors - Using Your Brand Palette */
+  --dept-sales: 18 87% 67%;              /* #F58E5F - Orange for Sales success */
+  --dept-marketing: 6 58% 67%;           /* #DD7D78 - Coral for Marketing */
+  --dept-operations: 194 32% 23%;        /* #26464F - Dark teal for Operations */
+  --dept-hr: 11 73% 86%;                 /* #F5C4BF - Light pink for HR */
+  --dept-company: 22 89% 85%;            /* #FCCCB8 - Light peach for Company */
   
   /* Review Status Colors - Light Mode */
   --review-positive: 142 76% 47%;        /* Green - 4-5 star reviews */
@@ -170,18 +165,18 @@
   --sidebar: 240 5% 10%;
   --sidebar-foreground: 240 4% 88%;
   --sidebar-border: 240 6% 20%;
-  --sidebar-primary: 270 80% 25%;
-  --sidebar-primary-foreground: 280 90% 95%;
-  --sidebar-accent: 240 6% 16%;
-  --sidebar-accent-foreground: 240 4% 85%;
-  --sidebar-ring: 270 80% 65%;
+  --sidebar-primary: 6 58% 67%;          /* #DD7D78 - Coral primary */
+  --sidebar-primary-foreground: 0 25% 93%; /* #F4E9E9 - Light background */
+  --sidebar-accent: 11 73% 86%;           /* #F5C4BF - Light pink accent */
+  --sidebar-accent-foreground: 0 6% 22%;  /* #3B3434 - Dark foreground */
+  --sidebar-ring: 18 87% 67%;             /* #F58E5F - Orange ring */
 
   --popover: 240 5% 14%;
   --popover-foreground: 240 4% 86%;
   --popover-border: 240 6% 24%;
 
-  --primary: 270 80% 25%;
-  --primary-foreground: 280 90% 95%;
+  --primary: 6 58% 67%;             /* #DD7D78 - Coral primary */
+  --primary-foreground: 0 25% 93%; /* #F4E9E9 - Light background */
 
   --secondary: 240 6% 20%;
   --secondary-foreground: 240 4% 80%;
@@ -189,19 +184,19 @@
   --muted: 240 5% 16%;
   --muted-foreground: 240 4% 60%;
 
-  --accent: 280 20% 18%;
-  --accent-foreground: 280 90% 80%;
+  --accent: 11 73% 86%;            /* #F5C4BF - Light pink accent */
+  --accent-foreground: 0 6% 22%;   /* #3B3434 - Dark foreground */
 
   --destructive: 0 84% 35%;
   --destructive-foreground: 0 0% 98%;
 
   --input: 240 8% 30%;
-  --ring: 270 80% 55%;
-  --chart-1: 270 90% 75%;
-  --chart-2: 280 95% 85%;
-  --chart-3: 320 90% 80%;
-  --chart-4: 200 90% 75%;
-  --chart-5: 240 80% 75%;
+  --ring: 6 58% 67%;               /* #DD7D78 - Coral ring */
+  --chart-1: 6 58% 67%;            /* #DD7D78 - Coral */
+  --chart-2: 18 87% 67%;           /* #F58E5F - Orange */
+  --chart-3: 11 73% 86%;           /* #F5C4BF - Light pink */
+  --chart-4: 194 32% 23%;          /* #26464F - Dark teal */
+  --chart-5: 22 89% 85%;           /* #FCCCB8 - Light peach */
 
   --shadow-2xs: 0px 2px 0px 0px hsl(240 4% 92% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(240 4% 92% / 0.00);

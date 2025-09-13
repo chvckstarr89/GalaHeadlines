@@ -16,11 +16,11 @@ interface FilterBarProps {
 
 const departments = [
   { id: 'all', label: 'All', icon: Grid, color: 'bg-gray-100 text-gray-800 hover:bg-gray-200' },
-  { id: 'sales', label: 'Sales', icon: TrendingUp, color: 'bg-green-100 text-green-800 hover:bg-green-200' },
-  { id: 'marketing', label: 'Marketing', icon: Users, color: 'bg-blue-100 text-blue-800 hover:bg-blue-200' },
-  { id: 'operations', label: 'Operations', icon: Settings, color: 'bg-gray-100 text-gray-800 hover:bg-gray-200' },
-  { id: 'hr', label: 'HR', icon: Building2, color: 'bg-pink-100 text-pink-800 hover:bg-pink-200' },
-  { id: 'company', label: 'Company', icon: DollarSign, color: 'bg-purple-100 text-purple-800 hover:bg-purple-200' },
+  { id: 'sales', label: 'Sales', icon: TrendingUp, color: 'bg-orange-100 text-orange-800 hover:bg-orange-200' },
+  { id: 'marketing', label: 'Marketing', icon: Users, color: 'bg-red-100 text-red-700 hover:bg-red-200' },
+  { id: 'operations', label: 'Operations', icon: Settings, color: 'bg-slate-100 text-slate-700 hover:bg-slate-200' },
+  { id: 'hr', label: 'HR', icon: Building2, color: 'bg-rose-100 text-rose-700 hover:bg-rose-200' },
+  { id: 'company', label: 'Company', icon: DollarSign, color: 'bg-orange-50 text-orange-700 hover:bg-orange-100' },
 ];
 
 export default function FilterBar({ activeFilter, onFilterChange, searchQuery, onSearchChange, onMenuToggle, isMenuOpen = false }: FilterBarProps) {
