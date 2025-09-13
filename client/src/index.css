@@ -14,13 +14,13 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  --background: 0 25% 98%;           /* Very subtle pink tint */
+  --background: 11 50% 95%;           /* Visible pink background tint */
   --foreground: 0 6% 22%;            /* #3B3434 - Dark foreground */
-  --border: 11 30% 92%;              /* Very light pink border */
+  --border: 6 40% 85%;               /* Coral-tinted border */
 
-  --card: 11 40% 96%;                /* Subtle pink card background */
+  --card: 0 25% 97%;                 /* Very light pink card background */
   --card-foreground: 0 6% 22%;       /* #3B3434 - Dark foreground */
-  --card-border: 11 30% 88%;         /* Light pink border */
+  --card-border: 11 40% 85%;         /* Light pink border */
 
   --sidebar: 11 40% 94%;             /* Light pink sidebar */
   --sidebar-foreground: 0 6% 22%;    /* #3B3434 - Dark foreground */
@@ -83,19 +83,19 @@
   --dept-hr: 11 73% 86%;                 /* #F5C4BF - Light pink for HR */
   --dept-company: 22 89% 85%;            /* #FCCCB8 - Light peach for Company */
   
-  /* Review Status Colors - Light Mode */
-  --review-positive: 142 76% 47%;        /* Green - 4-5 star reviews */
-  --review-positive-bg: 142 76% 95%;     /* Light green background */
-  --review-positive-border: 142 76% 35%; /* Darker green border */
-  --review-neutral: 45 93% 47%;          /* Amber - 3 star reviews */
-  --review-neutral-bg: 45 93% 95%;       /* Light amber background */
-  --review-neutral-border: 45 93% 35%;   /* Darker amber border */
-  --review-negative: 0 84% 47%;          /* Red - 1-2 star reviews */
-  --review-negative-bg: 0 84% 95%;       /* Light red background */
-  --review-negative-border: 0 84% 35%;   /* Darker red border */
-  --review-featured: 270 80% 25%;        /* Brand purple - Featured reviews */
-  --review-featured-bg: 270 80% 95%;     /* Light purple background */
-  --review-featured-border: 270 80% 35%; /* Darker purple border */
+  /* Review Status Colors - Using Your Brand Palette */
+  --review-positive: 6 58% 67%;          /* #DD7D78 - Coral for positive reviews */
+  --review-positive-bg: 11 60% 92%;      /* Light coral background */
+  --review-positive-border: 6 58% 55%;   /* Darker coral border */
+  --review-neutral: 18 87% 67%;          /* #F58E5F - Orange for neutral reviews */
+  --review-neutral-bg: 22 70% 90%;       /* Light orange background */
+  --review-neutral-border: 18 87% 55%;   /* Darker orange border */
+  --review-negative: 0 0% 40%;           /* #666666 - Gray for negative reviews */
+  --review-negative-bg: 0 15% 92%;       /* Light gray background */
+  --review-negative-border: 0 0% 30%;    /* Darker gray border */
+  --review-featured: 6 58% 67%;          /* #DD7D78 - Coral for featured reviews */
+  --review-featured-bg: 11 73% 90%;      /* Light pink background */
+  --review-featured-border: 6 58% 50%;   /* Darker coral border */
 
   --font-primary: "Playfair Display", Georgia, serif;
   --font-secondary: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -154,13 +154,13 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 240 6% 8%;
-  --foreground: 240 4% 92%;
-  --border: 240 6% 18%;
+  --background: 194 30% 12%;          /* Dark teal background */
+  --foreground: 0 25% 93%;            /* #F4E9E9 - Light foreground */
+  --border: 6 30% 25%;                /* Dark coral border */
 
-  --card: 240 5% 12%;
-  --card-foreground: 240 4% 90%;
-  --card-border: 240 6% 22%;
+  --card: 194 20% 16%;                /* Dark teal card */
+  --card-foreground: 0 25% 93%;       /* #F4E9E9 - Light foreground */
+  --card-border: 6 30% 30%;           /* Dark coral border */
 
   --sidebar: 240 5% 10%;
   --sidebar-foreground: 240 4% 88%;
@@ -207,19 +207,19 @@
   --shadow-xl: 0px 2px 0px 0px hsl(240 4% 92% / 0.00), 0px 8px 10px -1px hsl(240 4% 92% / 0.00);
   --shadow-2xl: 0px 2px 0px 0px hsl(240 4% 92% / 0.00);
   
-  /* Review Status Colors - Dark Mode */
-  --review-positive: 142 76% 55%;        /* Brighter green for dark mode */
-  --review-positive-bg: 142 76% 8%;      /* Dark green background */
-  --review-positive-border: 142 76% 45%; /* Lighter green border */
-  --review-neutral: 45 93% 55%;          /* Brighter amber for dark mode */
-  --review-neutral-bg: 45 93% 8%;        /* Dark amber background */
-  --review-neutral-border: 45 93% 45%;   /* Lighter amber border */
-  --review-negative: 0 84% 55%;          /* Brighter red for dark mode */
-  --review-negative-bg: 0 84% 8%;        /* Dark red background */
-  --review-negative-border: 0 84% 45%;   /* Lighter red border */
-  --review-featured: 270 80% 35%;        /* Brighter purple for dark mode */
-  --review-featured-bg: 270 80% 8%;      /* Dark purple background */
-  --review-featured-border: 270 80% 45%; /* Lighter purple border */
+  /* Review Status Colors - Dark Mode Using Your Brand Palette */
+  --review-positive: 6 58% 75%;          /* Lighter coral for dark mode */
+  --review-positive-bg: 6 30% 15%;       /* Dark coral background */
+  --review-positive-border: 6 58% 60%;   /* Coral border */
+  --review-neutral: 18 87% 75%;          /* Lighter orange for dark mode */
+  --review-neutral-bg: 18 40% 15%;       /* Dark orange background */
+  --review-neutral-border: 18 87% 60%;   /* Orange border */
+  --review-negative: 0 0% 60%;           /* Lighter gray for dark mode */
+  --review-negative-bg: 0 0% 20%;        /* Dark gray background */
+  --review-negative-border: 0 0% 45%;    /* Gray border */
+  --review-featured: 6 58% 75%;          /* Lighter coral for dark mode */
+  --review-featured-bg: 11 30% 15%;      /* Dark pink background */
+  --review-featured-border: 6 58% 65%;   /* Coral border */
 
 }
 
