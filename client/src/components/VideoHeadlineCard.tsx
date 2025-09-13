@@ -81,7 +81,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
       data-testid={`card-video-${headline.id}`}
     >
       <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${cardSizeClass} flex flex-col w-full`}>
-        <div className="flex-1 relative aspect-video">
+        <div className={`flex-1 relative ${headline.cardType === 'video-of-the-week' ? 'aspect-[16/9]' : 'aspect-video'}`}>
           {showPlayer ? (
             // Full Vimeo Player
             <iframe
