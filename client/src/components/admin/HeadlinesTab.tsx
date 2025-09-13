@@ -724,7 +724,7 @@ const HeadlinesTab = () => {
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <Card className={`transition-opacity duration-300 ${!headline.visible ? 'opacity-30' : 'opacity-100'}`}>
+                  <Card className={`transition-opacity duration-300 ${!headline.visible ? 'opacity-50' : 'opacity-100'}`}>
                     <CardHeader>
                       <div className="flex justify-between items-start gap-4">
                         <div className="flex-1 min-w-0">

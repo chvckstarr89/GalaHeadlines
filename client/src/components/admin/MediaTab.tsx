@@ -764,7 +764,7 @@ const MediaTab = () => {
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <Card className={`overflow-hidden ${!media.visible ? 'opacity-60' : ''}`}>
+                  <Card className={`overflow-hidden ${!media.visible ? 'opacity-50' : 'opacity-100'}`}>
                     <div className="aspect-square relative">
                       <img
                         src={media.type === 'video' ? media.thumbnail || media.url : media.url}

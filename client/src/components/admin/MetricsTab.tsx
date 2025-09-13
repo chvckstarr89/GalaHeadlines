@@ -746,7 +746,7 @@ const MetricsTab = () => {
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <Card className={`h-full ${!metric.visible ? 'opacity-60' : ''}`}>
+                    <Card className={`h-full ${!metric.visible ? 'opacity-50' : 'opacity-100'}`}>
                       <CardHeader className="pb-3">
                         <div className="flex justify-between items-start gap-2">
                           <div className="flex-1 min-w-0">
