@@ -117,7 +117,7 @@ export const InfiniteMovingCards = ({
     <div
       ref={containerRef}
       className={cn(
-        "scroller relative z-50 max-w-7xl overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,rgba(255,255,255,0.1)_5%,rgba(255,255,255,0.3)_10%,rgba(255,255,255,0.7)_15%,white_25%,white_75%,rgba(255,255,255,0.7)_85%,rgba(255,255,255,0.3)_90%,rgba(255,255,255,0.1)_95%,transparent_100%)]",
+        "scroller relative z-50 max-w-7xl overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,rgba(255,255,255,0.05)_2%,rgba(255,255,255,0.1)_4%,rgba(255,255,255,0.2)_6%,rgba(255,255,255,0.4)_8%,rgba(255,255,255,0.6)_12%,rgba(255,255,255,0.8)_16%,rgba(255,255,255,0.9)_20%,white_30%,white_70%,rgba(255,255,255,0.9)_80%,rgba(255,255,255,0.8)_84%,rgba(255,255,255,0.6)_88%,rgba(255,255,255,0.4)_92%,rgba(255,255,255,0.2)_94%,rgba(255,255,255,0.1)_96%,rgba(255,255,255,0.05)_98%,transparent_100%)]",
         className,
       )}
     >
