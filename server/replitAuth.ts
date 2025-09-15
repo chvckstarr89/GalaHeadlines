@@ -222,10 +222,7 @@ export async function setupAuth(app: Express) {
 
     // Helper function to resolve the correct domain for strategy lookup
     const resolveAuthDomain = (hostname: string): string => {
-      if (domainMap.has(hostname)) {
-        return domainMap.get(hostname)!;
-      }
-      // Fallback to first domain if hostname not found
+      // Always return canonical domain for stable strategy selection
       return domains[0];
     };
 
@@ -248,9 +245,32 @@ export async function setupAuth(app: Express) {
       const strategyName = `replitauth:${authDomain}`;
       console.log(`Callback from ${req.hostname}, using strategy: ${strategyName}`);
       
-      passport.authenticate(strategyName, {
-        successReturnToOrRedirect: "/",
-        failureRedirect: "/api/login",
+      passport.authenticate(strategyName, (err: any, user: any, info: any) => {
+        if (err) {
+          console.error("Callback authentication error:", err);
+          return res.redirect("/api/login");
+        }
+        
+        if (!user) {
+          console.log("Callback failed: no user", info);
+          return res.redirect("/api/login");
+        }
+        
+        req.logIn(user, (loginErr: any) => {
+          if (loginErr) {
+            console.error("Login error:", loginErr);
+            return res.redirect("/api/login");
+          }
+          
+          // Explicitly save session before redirect
+          (req as any).session.save((saveErr: any) => {
+            if (saveErr) {
+              console.error("Session save error:", saveErr);
+            }
+            console.log("Callback successful, redirecting to /admin");
+            res.redirect("/admin");
+          });
+        });
       })(req, res, next);
     });
 

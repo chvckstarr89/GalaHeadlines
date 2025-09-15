@@ -27,7 +27,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   });
 
-  // Redirect localhost/127.0.0.1 to canonical domain for stable sessions
+  // Redirect only localhost/127.0.0.1 to canonical domain for stable sessions
   if (process.env.REPLIT_DOMAINS) {
     const canonicalDomain = process.env.REPLIT_DOMAINS.split(',')[0].trim();
     app.use((req, res, next) => {
