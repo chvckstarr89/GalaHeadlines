@@ -8,11 +8,17 @@ import memoize from "memoizee";
 import connectPg from "connect-pg-simple";
 import { storage } from "./storage";
 
-if (!process.env.REPLIT_DOMAINS) {
+// Allow bypassing OIDC requirements in development mode
+// Auto-enable dev mode when OIDC requirements aren't met in development
+const isDev = process.env.AUTH_MODE === "dev" || 
+  (process.env.NODE_ENV === "development" && 
+   (!process.env.REPLIT_DOMAINS || !process.env.REPL_ID));
+
+if (!isDev && !process.env.REPLIT_DOMAINS) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
 }
 
-if (!process.env.REPL_ID) {
+if (!isDev && !process.env.REPL_ID) {
   throw new Error("Environment variable REPL_ID not provided");
 }
 
@@ -39,15 +45,31 @@ const getOidcConfig = memoize(
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  const pgStore = connectPg(session);
-  const sessionStore = new pgStore({
-    conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
-    ttl: sessionTtl,
-    tableName: "sessions",
-  });
-  
   const isProduction = process.env.NODE_ENV === "production";
+  
+  let sessionStore;
+  
+  // Use memory store in dev mode or if DATABASE_URL is not available
+  if (isDev || !process.env.DATABASE_URL) {
+    console.log("Using MemoryStore for sessions (development mode)");
+    sessionStore = new session.MemoryStore();
+  } else {
+    try {
+      const pgStore = connectPg(session);
+      sessionStore = new pgStore({
+        conString: process.env.DATABASE_URL,
+        createTableIfMissing: true, // Allow table creation in dev
+        ttl: sessionTtl,
+        tableName: "sessions",
+      });
+    } catch (error) {
+      console.warn("Failed to initialize PostgreSQL session store, falling back to MemoryStore:", error);
+      sessionStore = new session.MemoryStore();
+    }
+  }
+  
+  // Use secure cookies and SameSite=none when serving via HTTPS (Replit domains)
+  const useSecureCookies = Boolean(process.env.REPLIT_DOMAINS) || isProduction;
   
   return session({
     name: 'bellagala.sid', // Custom session name
@@ -57,8 +79,8 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: isProduction, // Only secure in production
-      sameSite: isProduction ? "none" : "lax", // Different settings for dev/prod
+      secure: useSecureCookies, // Secure when using HTTPS domains
+      sameSite: useSecureCookies ? "none" : "lax", // None for cross-site iframes
       maxAge: sessionTtl,
       path: '/', // Explicitly set path
       // domain is auto-detected based on the request
@@ -94,6 +116,62 @@ export async function setupAuth(app: Express) {
   app.use(getSession());
   app.use(passport.initialize());
   app.use(passport.session());
+
+  if (isDev) {
+    console.log("Setting up development authentication mode");
+    
+    // Development authentication bypass
+    app.get("/api/login", (req: any, res) => {
+      console.log("Development login attempt");
+      
+      // Create mock admin user for development
+      const mockUser = {
+        claims: {
+          sub: "dev-admin-user",
+          isAdmin: true,
+          exp: Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60), // 1 week
+        },
+        access_token: "dev-token",
+        refresh_token: null,
+        expires_at: Math.floor(Date.now() / 1000) + (7 * 24 * 60 * 60),
+      };
+      
+      req.login(mockUser, (err: any) => {
+        if (err) {
+          console.error("Development login error:", err);
+          return res.status(500).json({ message: "Login failed" });
+        }
+        
+        // Ensure user exists in storage
+        storage.upsertUser({
+          id: "dev-admin-user",
+          email: "dev-admin@localhost",
+          firstName: "Dev",
+          lastName: "Admin",
+          profileImageUrl: "https://via.placeholder.com/150",
+        }).catch(console.error);
+        
+        console.log("Development user logged in successfully");
+        res.redirect("/admin");
+      });
+    });
+    
+    app.get("/api/logout", (req, res) => {
+      req.logout((err) => {
+        if (err) {
+          console.error("Logout error:", err);
+          return res.status(500).json({ message: "Logout failed" });
+        }
+        res.redirect("/");
+      });
+    });
+    
+    passport.serializeUser((user: Express.User, cb) => cb(null, user));
+    passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+    
+    console.log("Development authentication setup completed");
+    return;
+  }
 
   try {
     const config = await getOidcConfig();
@@ -202,6 +280,11 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
+  // Skip token refresh for development users
+  if (isDev && user.claims?.sub === "dev-admin-user") {
+    return next();
+  }
+
   const now = Math.floor(Date.now() / 1000);
   if (now <= user.expires_at) {
     return next();
@@ -232,7 +315,12 @@ export const isAdmin: RequestHandler = async (req, res, next) => {
     return res.status(401).json({ message: "Unauthorized" });
   }
 
-  // Check token expiry and refresh if needed
+  // Allow development admin user
+  if (isDev && user.claims?.sub === "dev-admin-user" && user.claims?.isAdmin) {
+    return next();
+  }
+
+  // Check token expiry and refresh if needed for OIDC users
   const now = Math.floor(Date.now() / 1000);
   if (now > user.expires_at) {
     const refreshToken = user.refresh_token;
@@ -249,7 +337,7 @@ export const isAdmin: RequestHandler = async (req, res, next) => {
     }
   }
 
-  // Check if user has admin privileges
+  // Check if user has admin privileges in database
   try {
     const userId = user.claims.sub;
     const dbUser = await storage.getUser(userId);

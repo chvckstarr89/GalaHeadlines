@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { AlertCircle, ArrowLeft, FileText, FolderOpen, Star, BarChart3, Image, Users, Shield, Home } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileText, FolderOpen, Star, BarChart3, Image, Users, Shield, Home, Target } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // Import tab components (we'll create these)
@@ -28,6 +28,7 @@ import GalleryTab from '../components/admin/GalleryTab';
 import ReviewsTab from '../components/admin/ReviewsTab';
 import MetricsTab from '../components/admin/MetricsTab';
 import MediaTab from '../components/admin/MediaTab';
+import SalesTab from '../components/admin/SalesTab';
 import AdminToggleButton from '../components/AdminToggleButton';
 
 interface User {
@@ -73,7 +74,7 @@ const AdminDashboard = () => {
   // Parse tab from URL hash or default to headlines
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
-    if (hash && ['headlines', 'gallery', 'reviews', 'metrics', 'media'].includes(hash)) {
+    if (hash && ['sales', 'headlines', 'gallery', 'reviews', 'metrics', 'media'].includes(hash)) {
       setActiveTab(hash);
     }
   }, [location]);
@@ -157,6 +158,12 @@ const AdminDashboard = () => {
 
   const menuItems = [
     {
+      id: 'sales',
+      title: 'Sales & Goals',
+      icon: Target,
+      description: 'Configure sales sections, set weekly goals, and update actual numbers',
+    },
+    {
       id: 'headlines',
       title: 'Headlines',
       icon: FileText,
@@ -190,6 +197,8 @@ const AdminDashboard = () => {
 
   const renderTabContent = () => {
     switch (activeTab) {
+      case 'sales':
+        return <SalesTab />;
       case 'headlines':
         return <HeadlinesTab />;
       case 'gallery':

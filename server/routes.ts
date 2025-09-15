@@ -27,6 +27,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   });
 
+  // Redirect localhost/127.0.0.1 to canonical domain for stable sessions
+  if (process.env.REPLIT_DOMAINS) {
+    const canonicalDomain = process.env.REPLIT_DOMAINS.split(',')[0].trim();
+    app.use((req, res, next) => {
+      const hostname = req.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        const redirectUrl = `https://${canonicalDomain}${req.originalUrl}`;
+        console.log(`Redirecting ${hostname} to ${canonicalDomain}`);
+        return res.redirect(301, redirectUrl);
+      }
+      next();
+    });
+  }
+
   // Setup authentication
   await setupAuth(app);
 

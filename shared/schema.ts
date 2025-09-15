@@ -289,6 +289,7 @@ export type InsertSalesMetric = z.infer<typeof insertSalesMetricSchema>;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type InsertUserLike = z.infer<typeof insertUserLikeSchema>;
 export type InsertHeadlineComment = z.infer<typeof insertHeadlineCommentSchema>;
+export type InsertSalesSection = z.infer<typeof insertSalesSectionSchema>;
 
 // Select types
 export type User = typeof users.$inferSelect;
@@ -301,6 +302,7 @@ export type SalesMetric = typeof salesMetrics.$inferSelect;
 export type Review = typeof reviews.$inferSelect;
 export type UserLike = typeof userLikes.$inferSelect;
 export type HeadlineComment = typeof headlineComments.$inferSelect;
+export type SalesSection = typeof salesSections.$inferSelect;
 
 // Extended types for frontend use (with related data)
 export type HeadlineWithMedia = Headline & {
@@ -352,3 +354,35 @@ export const vimeoUploadRequestSchema = z.object({
   caption: z.string().optional(),
 });
 export type VimeoUploadRequest = z.infer<typeof vimeoUploadRequestSchema>;
+
+// Sales sections table - for tracking service and venue performance goals
+export const salesSections = pgTable("sales_sections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  label: text("label").notNull(), // "Photography", "Videography", "Edward Anne Estate", etc.
+  sectionId: text("section_id").notNull().unique(), // "photo_2025_mn", "venue_edward_2025", etc.
+  category: text("category").notNull().$type<"service" | "venue">(),
+  year: integer("year").notNull(),
+  market: text("market").$type<"mn" | "national">(), // Only for services, null for venues
+  goal: integer("goal").notNull().default(0),
+  actual: integer("actual").notNull().default(0),
+  colorToken: text("color_token").notNull().$type<"primary" | "teal" | "charcoal" | "gray">().default("primary"),
+  visible: boolean("visible").notNull().default(true),
+  computed: boolean("computed").notNull().default(false), // For calculated fields
+  iconKey: text("icon_key").default("auto"), // "photography", "video", "building", etc. or "auto" or "custom"
+  customIconUrl: text("custom_icon_url"), // For custom uploaded icons
+  backgroundImageUrl: text("background_image_url"), // Legacy background image
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  categoryIdx: index("sales_sections_category_idx").on(table.category),
+  yearIdx: index("sales_sections_year_idx").on(table.year),
+  marketIdx: index("sales_sections_market_idx").on(table.market),
+  visibleIdx: index("sales_sections_visible_idx").on(table.visible),
+  createdAtIdx: index("sales_sections_created_at_idx").on(table.createdAt),
+}));
+
+export const insertSalesSectionSchema = createInsertSchema(salesSections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
