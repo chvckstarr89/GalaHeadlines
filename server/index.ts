@@ -4,6 +4,13 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
+
+// Trust proxy for Replit infrastructure (CRITICAL for secure cookies)
+app.set('trust proxy', 1);
+
+// Disable ETags to prevent 304 responses on auth endpoints
+app.set('etag', false);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

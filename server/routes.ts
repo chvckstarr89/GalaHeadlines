@@ -48,6 +48,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth routes
   // Add a public check endpoint that doesn't require authentication
   app.get('/api/auth/check', async (req: any, res) => {
+    // Comprehensive anti-cache headers
+    res.set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    res.set('Surrogate-Control', 'no-store');
+    res.set('Vary', 'Cookie');
+    res.removeHeader('ETag');
+    
     if (req.isAuthenticated()) {
       try {
         const userId = req.user.claims.sub;
@@ -62,6 +70,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    // Comprehensive anti-cache headers
+    res.set('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    res.set('Surrogate-Control', 'no-store');
+    res.set('Vary', 'Cookie');
+    res.removeHeader('ETag');
+    
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
