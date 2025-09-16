@@ -10,10 +10,9 @@ import { storage } from "./storage";
 
 // Allow bypassing OIDC requirements in development mode
 // Auto-enable dev mode when OIDC requirements aren't met in development
-// TEMPORARY: Force dev mode for verification  
-const isDev = true; /* process.env.AUTH_MODE === "dev" || 
+const isDev = process.env.AUTH_MODE === "dev" || 
   (process.env.NODE_ENV === "development" && 
-   (!process.env.REPLIT_DOMAINS || !process.env.REPL_ID)); */
+   (!process.env.REPLIT_DOMAINS || !process.env.REPL_ID));
 
 if (!isDev && !process.env.REPLIT_DOMAINS) {
   throw new Error("Environment variable REPLIT_DOMAINS not provided");
