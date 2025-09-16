@@ -7,6 +7,7 @@ import { MasonryWithFocus, FocusableCard } from './MasonryWithFocus';
 import BellagalaInfiniteCards from './BellagalaInfiniteCards';
 import CleanHeadlineCard from './CleanHeadlineCard';
 import VideoHeadlineCard from './VideoHeadlineCard';
+import VisualHeadlineCard from './VisualHeadlineCard';
 import PhotoHeadlineCard from './PhotoHeadlineCard';
 import GalleryImageCard from './GalleryImageCard';
 import FloatingSidebar from './FloatingSidebar';
@@ -372,7 +373,24 @@ export default function BellagalaHeadlines() {
               const headline = content.item;
               
               // Check cardType first - Gallery of the Week and Video of the Week get special treatment
-              if (headline.cardType === 'gallery-of-the-week' || headline.cardType === 'video-of-the-week') {
+              if (headline.cardType === 'gallery-of-the-week') {
+                // Gallery of the Week should use VisualHeadlineCard for image galleries
+                return (
+                  <FocusableCard key={content.key} cardId={content.key}>
+                    <VisualHeadlineCard
+                      headline={{
+                        ...headline,
+                        cardSize: isSingleVideoMode ? 'extra-large' : 'large'
+                      }}
+                      onLike={handleLike}
+                      onClick={handleCardClick}
+                    />
+                  </FocusableCard>
+                );
+              }
+              
+              if (headline.cardType === 'video-of-the-week') {
+                // Video of the Week should use VideoHeadlineCard for video content
                 return (
                   <FocusableCard key={content.key} cardId={content.key}>
                     <VideoHeadlineCard
