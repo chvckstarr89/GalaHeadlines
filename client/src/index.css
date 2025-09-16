@@ -360,6 +360,14 @@
     inset: -1px;
   }
 
+  /* Override border adjustment for masonry grids to prevent card intersection */
+  .true-masonry-grid .border.hover-elevate::after,
+  .true-masonry-grid .border.active-elevate::after,
+  .true-masonry-grid .border.hover-elevate-2::after,
+  .true-masonry-grid .border.active-elevate-2::after {
+    inset: 0;
+  }
+
   /* True Masonry Grid styles */
   .true-masonry-grid {
     /* Grid template columns and rows are set via style prop */
