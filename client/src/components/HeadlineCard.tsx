@@ -147,6 +147,112 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
     setLastTap(now);
   };
 
+  // Special layout for Video of the Week - 16:9 aspect ratio
+  if (cardType === 'video-of-the-week') {
+    const videoMedia = headline.media && headline.media.length > 0 ? headline.media[0] : null;
+    
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+        className={`cursor-pointer ${columnSpanClass}`}
+        onClick={() => onClick?.(headline.id)}
+        onTouchEnd={handleDoubleTap}
+        data-testid={`card-video-week-${headline.id}`}
+      >
+        <Card className={`${minHeightClass} border border-card-border shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden relative`}>
+          {/* Video Container - Always 16:9 aspect ratio */}
+          <div className="aspect-[16/9] relative overflow-hidden">
+            {videoMedia && videoMedia.type === 'video' && (
+              <div className="absolute inset-0">
+                {/* Check if it's a Vimeo URL */}
+                {videoMedia.url.includes('vimeo.com') ? (
+                  <iframe
+                    src={`https://player.vimeo.com/video/${videoMedia.url.split('/').pop()}?autoplay=0&byline=0&portrait=0&title=0`}
+                    className="w-full h-full"
+                    frameBorder="0"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowFullScreen
+                    title={headline.title}
+                  />
+                ) : videoMedia.url.includes('youtube.com') || videoMedia.url.includes('youtu.be') ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${videoMedia.url.includes('youtu.be') ? 
+                      videoMedia.url.split('/').pop() : 
+                      new URL(videoMedia.url).searchParams.get('v')}?rel=0&modestbranding=1`}
+                    className="w-full h-full"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title={headline.title}
+                  />
+                ) : videoMedia.url.endsWith('.mp4') ? (
+                  <video
+                    className="w-full h-full object-cover"
+                    controls
+                    preload="metadata"
+                  >
+                    <source src={videoMedia.url} type="video/mp4" />
+                    Your browser does not support the video tag.
+                  </video>
+                ) : (
+                  // Fallback for unknown video formats
+                  <div className="w-full h-full bg-gray-900 flex items-center justify-center">
+                    <div className="text-center text-white">
+                      <div className="text-4xl mb-2">🎬</div>
+                      <p>Video content</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Overlaid Badges */}
+                <div className="absolute top-3 left-3 flex gap-2 z-10">
+                  <Badge 
+                    className="bg-gradient-to-r from-red-500/30 to-pink-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold"
+                    data-testid="badge-video-week"
+                  >
+                    🎬 VIDEO OF THE WEEK
+                  </Badge>
+                </div>
+
+                {/* Engagement Overlay - Bottom Right */}
+                <div className="absolute bottom-3 right-3 flex items-center gap-2 z-10">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onLike?.(headline.id);
+                    }}
+                    className={`p-2 bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 ${headline.likes > 0 ? 'text-red-400' : 'text-white'}`}
+                    data-testid={`button-like-${headline.id}`}
+                  >
+                    <Heart className={`w-4 h-4 ${headline.likes > 0 ? 'fill-current' : ''}`} />
+                    <span className="ml-1 text-xs">{headline.likes}</span>
+                  </Button>
+                </div>
+
+                {/* Title Overlay - Bottom Left */}
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 z-10">
+                  <h3 className="font-bold text-white text-lg leading-tight line-clamp-2">
+                    {headline.title}
+                  </h3>
+                  {headline.subtitle && (
+                    <h4 className="font-medium text-white/90 text-sm mt-1 line-clamp-1">
+                      {headline.subtitle}
+                    </h4>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </Card>
+      </motion.div>
+    );
+  }
+
   // Special full bleed layout for Gallery of the Week
   if (cardType === 'gallery-of-the-week') {
     return (
