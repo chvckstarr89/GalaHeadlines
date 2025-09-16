@@ -153,13 +153,6 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                   <Camera className="w-3 h-3 mr-1" />
                   GALLERY OF THE WEEK
                 </Badge>
-                
-                {hasImages && (
-                  <Badge className="bg-black/40 text-white border-white/20 backdrop-blur-sm">
-                    <Camera className="w-3 h-3 mr-1" />
-                    {headline.media.filter(m => m.type === 'image').length}
-                  </Badge>
-                )}
               </div>
 
               {/* Engagement Overlay - Bottom Right */}
