@@ -241,7 +241,7 @@ export default function HeadlineDetailModal({
                   <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
-                      <span>{format(headline.createdAt, 'MMM d, yyyy')}</span>
+                      <span>{headline.createdAt ? format(new Date(headline.createdAt), 'MMM d, yyyy') : 'No date'}</span>
                     </div>
                   </div>
                 </div>

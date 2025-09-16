@@ -45,6 +45,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
   await setupAuth(app);
 
+  // Alias routes for testing compatibility 
+  app.get('/login', (req, res) => res.redirect('/api/login'));
+  app.get('/logout', (req, res) => res.redirect('/api/logout'));
+
   // Auth routes
   // Add a public check endpoint that doesn't require authentication
   app.get('/api/auth/check', async (req: any, res) => {

@@ -170,7 +170,7 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
                 {/* Check if it's a Vimeo URL */}
                 {videoMedia.url.includes('vimeo.com') ? (
                   <iframe
-                    src={`https://player.vimeo.com/video/${videoMedia.url.split('/').pop()}?autoplay=0&byline=0&portrait=0&title=0`}
+                    src={`https://player.vimeo.com/video/${videoMedia.url.split('/').pop()}?badge=0&autopause=0&player_id=0&app_id=58479`}
                     className="w-full h-full"
                     frameBorder="0"
                     allow="autoplay; fullscreen; picture-in-picture"
