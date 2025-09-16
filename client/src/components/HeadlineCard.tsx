@@ -147,6 +147,84 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
     setLastTap(now);
   };
 
+  // Special full bleed layout for Gallery of the Week
+  if (cardType === 'gallery-of-the-week') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+        className={`cursor-pointer ${columnSpanClass}`}
+        onClick={() => onClick?.(headline.id)}
+        onTouchEnd={handleDoubleTap}
+        data-testid={`card-gallery-week-${headline.id}`}
+      >
+        <Card className={`${minHeightClass} border border-card-border shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden relative`}>
+          {/* Full Bleed Carousel */}
+          {headline.media && headline.media.length > 0 && (
+            <div className="absolute inset-0">
+              <MediaCarousel 
+                media={headline.media.map(asset => ({
+                  id: asset.id,
+                  type: asset.type,
+                  url: asset.url,
+                  thumbnail: asset.thumbnail,
+                  alt: asset.alt,
+                  caption: asset.caption,
+                  aspectRatio: asset.aspectRatio
+                }))}
+                className=""
+                autoPlay={true}
+                showControls={true}
+              />
+              
+              {/* Overlaid Badges */}
+              <div className="absolute top-3 left-3 flex gap-2 z-10">
+                <Badge 
+                  className="bg-gradient-to-r from-purple-500/30 to-pink-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold"
+                  data-testid="badge-of-week-gallery"
+                >
+                  <Camera className="w-3 h-3 mr-1" />
+                  GALLERY OF THE WEEK
+                </Badge>
+              </div>
+
+              {/* Engagement Overlay - Bottom Right */}
+              <div className="absolute bottom-3 right-3 flex items-center gap-2 z-10">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onLike?.(headline.id);
+                  }}
+                  className={`p-2 bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 ${headline.likes > 0 ? 'text-red-400' : 'text-white'}`}
+                  data-testid={`button-like-${headline.id}`}
+                >
+                  <Heart className={`w-4 h-4 ${headline.likes > 0 ? 'fill-current' : ''}`} />
+                  <span className="ml-1 text-xs">{headline.likes}</span>
+                </Button>
+              </div>
+
+              {/* Title Overlay - Bottom Left */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 z-10">
+                <h3 className="font-bold text-white text-lg leading-tight line-clamp-2">
+                  {headline.title}
+                </h3>
+                {headline.subtitle && (
+                  <h4 className="font-medium text-white/90 text-sm mt-1 line-clamp-1">
+                    {headline.subtitle}
+                  </h4>
+                )}
+              </div>
+            </div>
+          )}
+        </Card>
+      </motion.div>
+    );
+  }
+
   // Function to render media content based on available data
   const renderMediaContent = () => {
     // Force 16:9 aspect ratio for Video of the Week cards
