@@ -9,6 +9,7 @@ import {
   insertHeadlineSchema,
   insertGalleryCollectionSchema,
   insertSalesMetricSchema,
+  insertSalesSectionSchema,
   insertReviewSchema,
   insertMediaAssetSchema,
   insertHeadlineCommentSchema,
@@ -596,6 +597,126 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting metric:", error);
       res.status(500).json({ message: "Failed to delete metric" });
+    }
+  });
+
+  // SALES SECTIONS ROUTES (Services and Venues)
+  // GET /api/sales-sections - Public route to fetch sales sections (admin sees all)
+  app.get('/api/sales-sections', async (req, res) => {
+    try {
+      const {
+        category,
+        year,
+        market,
+        includeHidden,
+        limit = 50,
+        offset = 0
+      } = req.query;
+
+      // Check if user is admin
+      const isUserAdmin = req.isAuthenticated && req.isAuthenticated() && req.user?.claims?.isAdmin;
+      
+      const options: any = {
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+
+      // Only show visible sections unless admin or explicitly requesting hidden
+      if (!isUserAdmin && includeHidden !== 'true') {
+        options.visible = true;
+      }
+
+      if (category) options.category = category;
+      if (year) options.year = parseInt(year as string);
+      if (market) options.market = market;
+
+      const sections = await storage.getSalesSections(options);
+      res.json(sections);
+    } catch (error) {
+      console.error("Error fetching sales sections:", error);
+      res.status(500).json({ message: "Failed to fetch sales sections" });
+    }
+  });
+
+  // GET /api/sales-sections/:id - Public route to fetch single sales section
+  app.get('/api/sales-sections/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const section = await storage.getSalesSection(id);
+      
+      if (!section) {
+        return res.status(404).json({ message: "Sales section not found" });
+      }
+      
+      if (!section.visible) {
+        return res.status(404).json({ message: "Sales section not found" });
+      }
+
+      res.json(section);
+    } catch (error) {
+      console.error("Error fetching sales section:", error);
+      res.status(500).json({ message: "Failed to fetch sales section" });
+    }
+  });
+
+  // POST /api/sales-sections - Admin only route to create sales section
+  app.post('/api/sales-sections', isAdmin, async (req, res) => {
+    try {
+      const result = insertSalesSectionSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const section = await storage.createSalesSection(result.data);
+      res.status(201).json(section);
+    } catch (error) {
+      console.error("Error creating sales section:", error);
+      res.status(500).json({ message: "Failed to create sales section" });
+    }
+  });
+
+  // PATCH /api/sales-sections/:id - Admin only route to update sales section
+  app.patch('/api/sales-sections/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const result = insertSalesSectionSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const section = await storage.updateSalesSection(id, result.data);
+      
+      if (!section) {
+        return res.status(404).json({ message: "Sales section not found" });
+      }
+
+      res.json(section);
+    } catch (error) {
+      console.error("Error updating sales section:", error);
+      res.status(500).json({ message: "Failed to update sales section" });
+    }
+  });
+
+  // DELETE /api/sales-sections/:id - Admin only route to delete sales section
+  app.delete('/api/sales-sections/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const success = await storage.deleteSalesSection(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Sales section not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting sales section:", error);
+      res.status(500).json({ message: "Failed to delete sales section" });
     }
   });
 

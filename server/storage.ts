@@ -16,6 +16,8 @@ import {
   type InsertGalleryCollectionMedia,
   type SalesMetric,
   type InsertSalesMetric,
+  type SalesSection,
+  type InsertSalesSection,
   type Review,
   type InsertReview,
   type InsertUserLike,
@@ -28,6 +30,7 @@ import {
   galleryCollections,
   galleryCollectionMedia,
   salesMetrics,
+  salesSections,
   reviews,
   userLikes,
   headlineComments,
@@ -86,6 +89,13 @@ export interface IStorage {
   createSalesMetric(metric: InsertSalesMetric): Promise<SalesMetric>;
   updateSalesMetric(id: string, updates: Partial<InsertSalesMetric>): Promise<SalesMetric | undefined>;
   deleteSalesMetric(id: string): Promise<boolean>;
+
+  // Sales sections operations (Services and Venues)
+  getSalesSection(id: string): Promise<SalesSection | undefined>;
+  getSalesSections(options?: { category?: "service" | "venue"; year?: number; market?: "mn" | "national"; visible?: boolean; limit?: number; offset?: number }): Promise<SalesSection[]>;
+  createSalesSection(section: InsertSalesSection): Promise<SalesSection>;
+  updateSalesSection(id: string, updates: Partial<InsertSalesSection>): Promise<SalesSection | undefined>;
+  deleteSalesSection(id: string): Promise<boolean>;
 
   // Review operations
   getReview(id: string): Promise<Review | undefined>;
@@ -501,6 +511,57 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSalesMetric(id: string): Promise<boolean> {
     const result = await db.delete(salesMetrics).where(eq(salesMetrics.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  // Sales sections operations (Services and Venues)
+  async getSalesSection(id: string): Promise<SalesSection | undefined> {
+    const result = await db.select().from(salesSections).where(eq(salesSections.id, id));
+    return result[0];
+  }
+
+  async getSalesSections(options?: { category?: "service" | "venue"; year?: number; market?: "mn" | "national"; visible?: boolean; limit?: number; offset?: number }): Promise<SalesSection[]> {
+    const conditions = [];
+    if (options?.category) {
+      conditions.push(eq(salesSections.category, options.category));
+    }
+    if (options?.year) {
+      conditions.push(eq(salesSections.year, options.year));
+    }
+    if (options?.market) {
+      conditions.push(eq(salesSections.market, options.market));
+    }
+    if (options?.visible !== undefined) {
+      conditions.push(eq(salesSections.visible, options.visible));
+    }
+    
+    const baseQuery = db.select().from(salesSections);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(asc(salesSections.label)); // Sort by label for consistent ordering
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    return await offsetQuery;
+  }
+
+  async createSalesSection(section: InsertSalesSection): Promise<SalesSection> {
+    const result = await db.insert(salesSections).values(section as any).returning();
+    return result[0];
+  }
+
+  async updateSalesSection(id: string, updates: Partial<InsertSalesSection>): Promise<SalesSection | undefined> {
+    const result = await db.update(salesSections)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      } as any)
+      .where(eq(salesSections.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteSalesSection(id: string): Promise<boolean> {
+    const result = await db.delete(salesSections).where(eq(salesSections.id, id));
     return (result.rowCount ?? 0) > 0;
   }
 
