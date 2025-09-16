@@ -37,6 +37,7 @@ function transformHeadlineToVisual(headline: HeadlineWithMedia): VisualHeadline 
     ctaText: headline.ctaText || undefined,
     ctaUrl: headline.ctaUrl || undefined,
     cardSize: headline.cardSize || 'medium',
+    cardType: headline.cardType || 'regular', // ✅ FIXED: Include cardType in transformation
     visible: headline.visible
   };
 }
