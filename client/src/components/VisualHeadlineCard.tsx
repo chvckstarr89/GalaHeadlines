@@ -125,7 +125,7 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      whileHover={{ y: -8, transition: { duration: 0.2 } }}
+      whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
       className={`cursor-pointer ${columnSpanClass}`}
       onClick={() => onClick?.(headline.id)}
       onTouchEnd={handleDoubleTap}

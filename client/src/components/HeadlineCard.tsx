@@ -210,7 +210,6 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
       whileHover={{ 
-        y: -12, 
         scale: 1.02,
         transition: { 
           duration: 0.4, 
