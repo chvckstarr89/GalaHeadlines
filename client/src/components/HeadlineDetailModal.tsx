@@ -229,7 +229,7 @@ export default function HeadlineDetailModal({
                     variant="secondary" 
                     className={cn(deptConfig.bgColor, deptConfig.color, "font-medium")}
                   >
-                    {headline.department.charAt(0).toUpperCase() + headline.department.slice(1)}
+                    {headline.department ? headline.department.charAt(0).toUpperCase() + headline.department.slice(1) : 'Department'}
                   </Badge>
                   
                   <h2 className="text-2xl font-bold">{headline.title}</h2>
