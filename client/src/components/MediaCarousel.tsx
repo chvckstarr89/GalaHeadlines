@@ -166,7 +166,7 @@ export default function MediaCarousel({
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
+              className="absolute right-4 bottom-1/2 translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
               onClick={goToNext}
             >
               <ChevronRight className="w-5 h-5" />
