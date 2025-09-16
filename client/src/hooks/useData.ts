@@ -386,6 +386,137 @@ export function useInfiniteMetrics(options?: {
   });
 }
 
+// Sales sections hooks (Services and Venues)
+export function useSalesSections(options?: {
+  category?: "service" | "venue";
+  year?: number;
+  market?: "mn" | "national";
+  visible?: boolean;
+  limit?: number;
+  offset?: number;
+}) {
+  const queryParams = new URLSearchParams();
+  if (options?.category) queryParams.set('category', options.category);
+  if (options?.year) queryParams.set('year', options.year.toString());
+  if (options?.market) queryParams.set('market', options.market);
+  if (options?.visible !== undefined) queryParams.set('visible', options.visible.toString());
+  if (options?.limit) queryParams.set('limit', options.limit.toString());
+  if (options?.offset) queryParams.set('offset', options.offset.toString());
+  
+  const queryString = queryParams.toString();
+  const url = `/api/sales-sections${queryString ? `?${queryString}` : ''}`;
+
+  return useQuery({
+    queryKey: ['/api/sales-sections', options],
+    queryFn: async () => {
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch sales sections: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+}
+
+export function useSalesSection(id: string) {
+  return useQuery({
+    queryKey: ['/api/sales-sections/single', id],
+    queryFn: async () => {
+      const response = await fetch(`/api/sales-sections/${id}`, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch sales section: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    enabled: !!id,
+  });
+}
+
+// Sales sections mutations
+export function useCreateSalesSection() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (section: any) => {
+      const response = await apiRequest('POST', '/api/sales-sections', section);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-sections'] });
+    },
+  });
+}
+
+export function useUpdateSalesSection() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
+      const response = await apiRequest('PATCH', `/api/sales-sections/${id}`, updates);
+      return response.json();
+    },
+    // Optimistic updates for immediate UI feedback
+    onMutate: async ({ id, updates }) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['/api/sales-sections'] });
+      
+      // Snapshot the previous value
+      const previousSections = queryClient.getQueriesData({ queryKey: ['/api/sales-sections'] });
+      const previousSingleSection = queryClient.getQueryData(['/api/sales-sections/single', id]);
+      
+      // Optimistically update the cache for all sales-sections queries
+      queryClient.setQueriesData({ queryKey: ['/api/sales-sections'] }, (old: any) => {
+        if (!old) return old;
+        return old.map((item: any) => 
+          item.id === id ? { ...item, ...updates } : item
+        );
+      });
+      
+      // Optimistically update the single section cache if it exists
+      if (previousSingleSection) {
+        queryClient.setQueryData(['/api/sales-sections/single', id], (old: any) => 
+          old ? { ...old, ...updates } : old
+        );
+      }
+      
+      // Return a context object with the snapshotted values
+      return { previousSections, previousSingleSection, id };
+    },
+    // If the mutation fails, use the context returned from onMutate to roll back
+    onError: (err, { id }, context) => {
+      if (context?.previousSections) {
+        context.previousSections.forEach(([queryKey, data]) => {
+          queryClient.setQueryData(queryKey, data);
+        });
+      }
+      if (context?.previousSingleSection) {
+        queryClient.setQueryData(['/api/sales-sections/single', id], context.previousSingleSection);
+      }
+    },
+    // Always refetch after error or success to ensure consistency
+    onSettled: (data, error, { id }) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-sections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-sections/single', id] });
+    },
+  });
+}
+
+export function useDeleteSalesSection() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest('DELETE', `/api/sales-sections/${id}`);
+      return id;
+    },
+    onSuccess: (id) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/sales-sections'] });
+      queryClient.removeQueries({ queryKey: ['/api/sales-sections/single', id] });
+    },
+  });
+}
+
 // Reviews hooks
 export function useReviews(options?: {
   featured?: boolean;

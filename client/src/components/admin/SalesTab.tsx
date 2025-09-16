@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Input } from '@/components/ui/input';
 import {
   Card,
   CardContent,
@@ -16,38 +17,134 @@ import {
   TrendingUp,
   Users,
   MapPin,
+  Loader2,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useSalesSections, useUpdateSalesSection } from '@/hooks/useData';
+import type { SalesSection } from '@shared/schema';
 
 const SalesTab = () => {
   const { toast } = useToast();
   const [activeView, setActiveView] = useState<'services' | 'venues'>('services');
+  const [editingItem, setEditingItem] = useState<string | null>(null);
+  const [editingValue, setEditingValue] = useState<string>('');
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  
+  // Fetch real data from API with proper typing
+  const { data: salesSections, isLoading, error } = useSalesSections({
+    category: activeView === 'services' ? 'service' : 'venue',
+    year: 2025,
+    market: activeView === 'services' ? 'mn' : undefined, // Only services have market
+  });
+  
+  const updateMutation = useUpdateSalesSection();
 
-  // TODO: We'll add the real data fetching later
-  const mockServices = [
-    { id: '1', label: 'Photography', goal: 667, actual: 565, market: 'mn', year: 2025 },
-    { id: '2', label: 'Videography', goal: 434, actual: 353, market: 'mn', year: 2025 },
-    { id: '3', label: 'Disc Jockey', goal: 1139, actual: 989, market: 'mn', year: 2025 },
-    { id: '4', label: 'Floral', goal: 417, actual: 390, market: 'mn', year: 2025 },
-    { id: '5', label: 'Event Planning', goal: 143, actual: 175, market: 'mn', year: 2025 },
-    { id: '6', label: 'Photo Booth', goal: 188, actual: 220, market: 'mn', year: 2025 },
-  ];
-
-  const mockVenues = [
-    { id: '1', label: 'Edward Anne Estate', goal: 135, actual: 116, year: 2025 },
-    { id: '2', label: 'Van Dusen Mansion', goal: 140, actual: 135, year: 2025 },
-    { id: '3', label: 'Equestria West', goal: 135, actual: 113, year: 2025 },
-    { id: '4', label: 'Woodland Glasshaus', goal: 55, actual: 87, year: 2025 },
-    { id: '5', label: "A'BULAE", goal: 140, actual: 106, year: 2025 },
-    { id: '6', label: 'Le VENERÉ', goal: 75, actual: 65, year: 2025 },
-    { id: '7', label: 'Cedarhurst Mansion', goal: 85, actual: 92, year: 2025 },
-  ];
-
-  const currentData = activeView === 'services' ? mockServices : mockVenues;
+  const currentData: SalesSection[] = salesSections || [];
 
   const calculateProgress = (actual: number, goal: number) => {
     return goal > 0 ? (actual / goal) * 100 : 0;
   };
+
+  // Inline editing handlers
+  const handleStartEdit = (item: SalesSection) => {
+    setEditingItem(item.id);
+    setEditingValue(item.actual.toString());
+  };
+
+  const handleSaveEdit = async (itemId: string) => {
+    if (isSaving || !editingValue.trim()) {
+      // Handle empty value by reverting to original value
+      if (!editingValue.trim()) {
+        const originalItem = currentData.find(item => item.id === itemId);
+        if (originalItem) {
+          setEditingValue(originalItem.actual.toString());
+          toast({
+            title: "Empty Value",
+            description: "Value cannot be empty, reverted to original",
+            variant: "destructive",
+          });
+        }
+      }
+      return;
+    }
+    
+    const newActual = parseInt(editingValue, 10);
+    if (isNaN(newActual) || newActual < 0) {
+      toast({
+        title: "Invalid Value",
+        description: "Please enter a valid positive number",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSaving(true);
+
+    try {
+      await updateMutation.mutateAsync({
+        id: itemId,
+        updates: { actual: newActual }
+      });
+      
+      toast({
+        title: "Updated Successfully",
+        description: "Actual value has been updated",
+      });
+      
+      setEditingItem(null);
+      setEditingValue('');
+    } catch (error) {
+      toast({
+        title: "Update Failed",
+        description: "Failed to update the actual value",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingItem(null);
+    setEditingValue('');
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent, itemId: string) => {
+    if (e.key === 'Enter') {
+      e.preventDefault(); // Prevent blur from firing
+      handleSaveEdit(itemId);
+    } else if (e.key === 'Escape') {
+      handleCancelEdit();
+    }
+  };
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <div className="p-6 space-y-6">
+        <div className="flex items-center justify-center min-h-64">
+          <div className="flex items-center gap-2">
+            <Loader2 className="w-6 h-6 animate-spin" />
+            <span className="text-muted-foreground">Loading sales data...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="p-6 space-y-6">
+        <div className="flex items-center justify-center min-h-64">
+          <div className="text-center space-y-2">
+            <p className="text-destructive">Failed to load sales data</p>
+            <p className="text-sm text-muted-foreground">{error.message}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6">
@@ -149,9 +246,31 @@ const SalesTab = () => {
                       
                       <div className="text-center">
                         <p className="text-xs text-muted-foreground mb-1">ACTUAL</p>
-                        <p className="font-semibold text-lg cursor-pointer hover:bg-muted rounded px-2 py-1 transition-colors" title="Click to edit">
-                          {item.actual}
-                        </p>
+                        {editingItem === item.id ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              type="number"
+                              min="0"
+                              value={editingValue}
+                              onChange={(e) => setEditingValue(e.target.value)}
+                              onKeyDown={(e) => handleKeyDown(e, item.id)}
+                              onBlur={() => !isSaving && handleSaveEdit(item.id)}
+                              disabled={isSaving}
+                              className="w-20 text-center font-semibold"
+                              autoFocus
+                              data-testid={`input-actual-${item.id}`}
+                            />
+                          </div>
+                        ) : (
+                          <p 
+                            className="font-semibold text-lg cursor-pointer hover:bg-muted rounded px-2 py-1 transition-colors" 
+                            title="Click to edit"
+                            onClick={() => handleStartEdit(item)}
+                            data-testid={`text-actual-${item.id}`}
+                          >
+                            {item.actual}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -165,6 +284,7 @@ const SalesTab = () => {
                         <Button
                           variant="ghost"
                           size="sm"
+                          onClick={() => handleStartEdit(item)}
                           data-testid={`button-edit-${item.id}`}
                         >
                           Edit
