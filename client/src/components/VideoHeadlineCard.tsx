@@ -1,10 +1,12 @@
-import { useState } from 'react';
+getEnhancedCardLayout
+  enhancedLayout
+    import { useState } from 'react';
 import { Heart, Play, Camera, Video, Settings, TrendingUp, Megaphone, Users, Building2, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { type VisualHeadline } from './VisualHeadlineCard';
-import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
+import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout, getEnhancedCardLayout } from '@/lib/layout';;
 
 interface VideoHeadlineCardProps {
   headline: VisualHeadline;
@@ -50,9 +52,10 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
   const vimeoId = videoMedia ? getVimeoId(videoMedia.url) : null;
 
   const cardSize: CardSize = headline.cardSize || 'medium';
-  const cardSizeClass = isFullScreen ? 'aspect-video min-h-[50vh] lg:min-h-[60vh]' : sizeToMinHeight(cardSize);
-  const columnSpanClass = isFullScreen ? 'w-full' : sizeToColClass(cardSize);
-
+  // Get enhanced layout for special card types (gallery-of-the-week, video-of-the-week)
+    const enhancedLayout = getEnhancedCardLayout(cardSize, headline.cardType);
+    const cardSizeClass = isFullScreen ? 'aspect-video min-h-[50vh] lg:min-h-[60vh]' : enhancedLayout.minHeightClass;
+    const columnSpanClass = isFullScreen ? 'w-full' : enhancedLayout.columnSpanClass;
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsLiked(!isLiked);
