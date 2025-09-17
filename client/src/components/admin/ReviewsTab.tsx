@@ -51,6 +51,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Separator } from '@/components/ui/separator';
+import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Star,
   Plus,
@@ -61,6 +63,11 @@ import {
   User,
   MapPin,
   Quote,
+  Upload,
+  FileText,
+  Check,
+  X,
+  AlertCircle,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
@@ -77,8 +84,13 @@ const reviewFormSchema = insertReviewSchema.omit({
 
 type ReviewFormData = z.infer<typeof reviewFormSchema>;
 
-interface Review {
-  id: string;
+interface BulkUploadResult {
+  success: Review[];
+  errors: { row: number; error: string; data?: any }[];
+  total: number;
+}
+
+interface ParsedReview {
   rating: number;
   content: string;
   clientName: string;
@@ -87,9 +99,23 @@ interface Review {
   artistMarket?: string;
   eventType: string;
   eventDate?: string;
-  featured: boolean;
+  featured?: boolean;
+  visible?: boolean;
+}
+
+interface Review {
+  id: string;
+  rating: number;
+  content: string;
+  clientName: string;
+  artistName?: string | null;
+  artistDivision?: string | null;
+  artistMarket?: string | null;
+  eventType: string;
+  eventDate?: string | null;
+  featured: boolean | null;
   visible: boolean;
-  orderIndex: number;
+  orderIndex: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -102,6 +128,15 @@ const ReviewsTab = () => {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
+  
+  // Bulk upload state
+  const [isBulkUploadOpen, setIsBulkUploadOpen] = useState(false);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadFormat, setUploadFormat] = useState<'csv' | 'text'>('csv');
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadResults, setUploadResults] = useState<BulkUploadResult | null>(null);
+  
   const { toast } = useToast();
 
   // Fetch reviews with admin visibility (includes hidden items)
@@ -298,6 +333,274 @@ const ReviewsTab = () => {
       id: review.id, 
       visible: !review.visible 
     });
+  };
+
+  // File parsing functions
+  const parseCSV = (content: string): ParsedReview[] => {
+    // Handle both CRLF and LF line endings
+    const normalizedContent = content.replace(/\r\n/g, '\n').trim();
+    const lines = normalizedContent.split('\n');
+    
+    if (lines.length < 2) {
+      throw new Error('CSV file must have at least a header row and one data row');
+    }
+    
+    // Simple CSV parser that handles basic quoted fields
+    const parseCSVLine = (line: string): string[] => {
+      const values: string[] = [];
+      let currentValue = '';
+      let inQuotes = false;
+      let i = 0;
+      
+      while (i < line.length) {
+        const char = line[i];
+        
+        if (char === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            // Escaped quote
+            currentValue += '"';
+            i += 2;
+          } else {
+            inQuotes = !inQuotes;
+            i++;
+          }
+        } else if (char === ',' && !inQuotes) {
+          values.push(currentValue.trim());
+          currentValue = '';
+          i++;
+        } else {
+          currentValue += char;
+          i++;
+        }
+      }
+      values.push(currentValue.trim());
+      return values;
+    };
+    
+    const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+    
+    return lines.slice(1)
+      .filter(line => line.trim()) // Remove empty lines
+      .map((line, index) => {
+        const values = parseCSVLine(line);
+        const review: any = {};
+        
+        headers.forEach((header, i) => {
+        const value = values[i] || '';
+        switch (header.toLowerCase()) {
+          case 'rating':
+            review.rating = parseInt(value) || 5;
+            break;
+          case 'content':
+          case 'review':
+          case 'review content':
+            review.content = value;
+            break;
+          case 'client name':
+          case 'clientname':
+          case 'client':
+            review.clientName = value;
+            break;
+          case 'artist name':
+          case 'artistname':
+          case 'artist':
+            review.artistName = value || undefined;
+            break;
+          case 'artist division':
+          case 'artistdivision':
+          case 'division':
+            review.artistDivision = value || undefined;
+            break;
+          case 'artist market':
+          case 'artistmarket':
+          case 'market':
+            review.artistMarket = value || undefined;
+            break;
+          case 'event type':
+          case 'eventtype':
+          case 'event':
+            review.eventType = value || 'Wedding';
+            break;
+          case 'event date':
+          case 'eventdate':
+          case 'date':
+            review.eventDate = value || undefined;
+            break;
+          case 'featured':
+            review.featured = value.toLowerCase() === 'true' || value === '1';
+            break;
+          case 'visible':
+            review.visible = value.toLowerCase() !== 'false' && value !== '0';
+            break;
+        }
+      });
+
+      // Set defaults
+      review.featured = review.featured || false;
+      review.visible = review.visible !== undefined ? review.visible : true;
+      
+      return review;
+    });
+  };
+
+  const parseText = (content: string): ParsedReview[] => {
+    const reviewBlocks = content.trim().split(/\n\s*\n/);
+    
+    return reviewBlocks.map((block) => {
+      const lines = block.trim().split('\n');
+      const review: any = {
+        rating: 5,
+        featured: false,
+        visible: true,
+        eventType: 'Wedding'
+      };
+      
+      lines.forEach(line => {
+        const colonIndex = line.indexOf(':');
+        if (colonIndex === -1) {
+          if (!review.content && line.trim()) {
+            review.content = line.trim();
+          }
+          return;
+        }
+        
+        const key = line.substring(0, colonIndex).trim().toLowerCase();
+        const value = line.substring(colonIndex + 1).trim();
+        
+        switch (key) {
+          case 'rating':
+          case 'stars':
+            review.rating = parseInt(value) || 5;
+            break;
+          case 'content':
+          case 'review':
+          case 'comment':
+            review.content = value;
+            break;
+          case 'client':
+          case 'client name':
+          case 'name':
+            review.clientName = value;
+            break;
+          case 'artist':
+          case 'artist name':
+            review.artistName = value || undefined;
+            break;
+          case 'division':
+          case 'artist division':
+            review.artistDivision = value || undefined;
+            break;
+          case 'market':
+          case 'artist market':
+            review.artistMarket = value || undefined;
+            break;
+          case 'event':
+          case 'event type':
+            review.eventType = value || 'Wedding';
+            break;
+          case 'date':
+          case 'event date':
+            review.eventDate = value || undefined;
+            break;
+          case 'featured':
+            review.featured = value.toLowerCase() === 'true' || value === 'yes';
+            break;
+          case 'visible':
+            review.visible = value.toLowerCase() !== 'false' && value !== 'no';
+            break;
+        }
+      });
+      
+      return review;
+    });
+  };
+
+  // Bulk upload processing
+  const processBulkUpload = async (reviews: ParsedReview[]): Promise<BulkUploadResult> => {
+    const result: BulkUploadResult = {
+      success: [],
+      errors: [],
+      total: reviews.length
+    };
+
+    for (let i = 0; i < reviews.length; i++) {
+      try {
+        const review = reviews[i];
+        
+        // Validate required fields
+        if (!review.content || !review.clientName) {
+          result.errors.push({
+            row: i + 1,
+            error: 'Missing required fields (content, client name)',
+            data: review
+          });
+          continue;
+        }
+
+        // Normalize eventDate to ISO format like single review flow
+        const payload = { ...review, orderIndex: 0 };
+        if (payload.eventDate && payload.eventDate.trim() !== '') {
+          payload.eventDate = new Date(payload.eventDate).toISOString();
+        } else {
+          payload.eventDate = undefined;
+        }
+
+        // Create review with proper error handling
+        const response = await apiRequest('POST', '/api/reviews', payload);
+        result.success.push(response as unknown as Review);
+        
+      } catch (error: any) {
+        result.errors.push({
+          row: i + 1,
+          error: error.message || 'Failed to create review',
+          data: reviews[i]
+        });
+      } finally {
+        // Always update progress regardless of success/failure
+        setUploadProgress(Math.round(((i + 1) / reviews.length) * 100));
+      }
+    }
+
+    return result;
+  };
+
+  const handleBulkUpload = async () => {
+    if (!uploadFile) return;
+
+    setIsUploading(true);
+    setUploadProgress(0);
+    setUploadResults(null);
+
+    try {
+      const content = await uploadFile.text();
+      let parsedReviews: ParsedReview[];
+
+      if (uploadFormat === 'csv') {
+        parsedReviews = parseCSV(content);
+      } else {
+        parsedReviews = parseText(content);
+      }
+
+      const results = await processBulkUpload(parsedReviews);
+      setUploadResults(results);
+      
+      // Refresh the reviews list
+      queryClient.invalidateQueries({ queryKey: ['/api/reviews'] });
+
+      toast({
+        title: "Bulk Upload Complete",
+        description: `${results.success.length} reviews uploaded successfully, ${results.errors.length} errors`,
+      });
+
+    } catch (error: any) {
+      toast({
+        title: "Upload Failed",
+        description: error.message || "Failed to process file",
+        variant: "destructive",
+      });
+    }
+
+    setIsUploading(false);
   };
 
   const ratingOptions = [
@@ -613,14 +916,25 @@ const ReviewsTab = () => {
             Manage client testimonials and feedback
           </p>
         </div>
-        <Button 
-          onClick={() => setIsCreateDialogOpen(true)}
-          className="self-start"
-          data-testid="button-create-review"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Review
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            onClick={() => setIsBulkUploadOpen(true)}
+            variant="outline"
+            className="self-start"
+            data-testid="button-bulk-upload"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Bulk Upload
+          </Button>
+          <Button 
+            onClick={() => setIsCreateDialogOpen(true)}
+            className="self-start"
+            data-testid="button-create-review"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Review
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -860,6 +1174,174 @@ const ReviewsTab = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Bulk Upload Dialog */}
+      <Dialog open={isBulkUploadOpen} onOpenChange={setIsBulkUploadOpen}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Bulk Upload Reviews</DialogTitle>
+            <DialogDescription>
+              Upload multiple reviews at once using CSV or text format
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Format Selection */}
+            <Tabs value={uploadFormat} onValueChange={(value) => setUploadFormat(value as 'csv' | 'text')}>
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="csv" data-testid="tab-csv-format">CSV Format</TabsTrigger>
+                <TabsTrigger value="text" data-testid="tab-text-format">Text Format</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="csv" className="mt-4 space-y-4">
+                <div className="bg-muted p-4 rounded-lg">
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <FileText className="w-4 h-4" />
+                    CSV Format Guidelines
+                  </h4>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Upload a CSV file with the following column headers:
+                  </p>
+                  <code className="text-xs bg-background p-2 rounded block">
+                    Rating,Content,Client Name,Artist Name,Artist Division,Artist Market,Event Type,Event Date,Featured,Visible
+                  </code>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    * Only Rating, Content, and Client Name are required
+                  </p>
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="text" className="mt-4 space-y-4">
+                <div className="bg-muted p-4 rounded-lg">
+                  <h4 className="font-medium mb-2 flex items-center gap-2">
+                    <FileText className="w-4 h-4" />
+                    Text Format Guidelines
+                  </h4>
+                  <p className="text-sm text-muted-foreground mb-2">
+                    Each review should be separated by a blank line with format:
+                  </p>
+                  <code className="text-xs bg-background p-2 rounded block whitespace-pre">
+{`Rating: 5
+Content: Amazing service and photos!
+Client: John Smith
+Artist: Jane Doe
+Division: Photography
+Market: Minnesota
+Event: Wedding
+Date: 2024-01-15
+Featured: true
+Visible: true`}
+                  </code>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    * Only Rating, Content, and Client are required
+                  </p>
+                </div>
+              </TabsContent>
+            </Tabs>
+
+            {/* File Upload */}
+            <div className="border-2 border-dashed border-border rounded-lg p-8 text-center">
+              <div className="flex flex-col items-center gap-4">
+                <Upload className="w-8 h-8 text-muted-foreground" />
+                <div>
+                  <p className="font-medium">Choose file to upload</p>
+                  <p className="text-sm text-muted-foreground">
+                    {uploadFormat === 'csv' ? 'CSV files (.csv)' : 'Text files (.txt)'}
+                  </p>
+                </div>
+                <Input
+                  type="file"
+                  accept={uploadFormat === 'csv' ? '.csv' : '.txt'}
+                  onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                  className="max-w-xs"
+                  data-testid="input-bulk-upload-file"
+                />
+                {uploadFile && (
+                  <div className="flex items-center gap-2 text-sm text-green-600">
+                    <Check className="w-4 h-4" />
+                    {uploadFile.name}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Progress */}
+            {isUploading && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span>Uploading reviews...</span>
+                  <span>{uploadProgress}%</span>
+                </div>
+                <Progress value={uploadProgress} className="w-full" />
+              </div>
+            )}
+
+            {/* Results */}
+            {uploadResults && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                    <div className="text-2xl font-bold text-green-600">{uploadResults.success.length}</div>
+                    <div className="text-sm text-green-700">Successful</div>
+                  </div>
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
+                    <div className="text-2xl font-bold text-red-600">{uploadResults.errors.length}</div>
+                    <div className="text-sm text-red-700">Errors</div>
+                  </div>
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                    <div className="text-2xl font-bold text-blue-600">{uploadResults.total}</div>
+                    <div className="text-sm text-blue-700">Total</div>
+                  </div>
+                </div>
+
+                {uploadResults.errors.length > 0 && (
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-destructive flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4" />
+                      Upload Errors
+                    </h4>
+                    <div className="max-h-40 overflow-y-auto space-y-1">
+                      {uploadResults.errors.map((error, index) => (
+                        <div key={index} className="bg-destructive/10 border border-destructive/20 rounded p-2 text-sm">
+                          <strong>Row {error.row}:</strong> {error.error}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <Separator />
+
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setIsBulkUploadOpen(false);
+                setUploadFile(null);
+                setUploadResults(null);
+                setUploadProgress(0);
+              }}
+              disabled={isUploading}
+            >
+              {uploadResults ? 'Close' : 'Cancel'}
+            </Button>
+            <Button
+              onClick={handleBulkUpload}
+              disabled={!uploadFile || isUploading}
+              data-testid="button-start-bulk-upload"
+            >
+              {isUploading && (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+              )}
+              {isUploading ? 'Uploading...' : 'Start Upload'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
