@@ -355,7 +355,7 @@ const SalesTab = () => {
         <div>
           <h2 className="text-3xl font-bold text-foreground">Sales & Goals Management</h2>
           <p className="text-muted-foreground mt-1">
-            Configure sales sections, set weekly goals, and update actual numbers.
+            Configure sales sections, set annual goals, and update actual numbers.
           </p>
         </div>
       </div>
@@ -659,12 +659,12 @@ const SalesTab = () => {
                   name="goal"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Weekly Goal</FormLabel>
+                      <FormLabel>Annual Goal</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
                           min="0" 
-                          placeholder="10" 
+                          placeholder="500" 
                           {...field}
                           onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                           data-testid="input-service-goal"
@@ -783,12 +783,12 @@ const SalesTab = () => {
                   name="goal"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Weekly Goal</FormLabel>
+                      <FormLabel>Annual Goal</FormLabel>
                       <FormControl>
                         <Input 
                           type="number" 
                           min="0" 
-                          placeholder="5" 
+                          placeholder="250" 
                           {...field}
                           onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                           data-testid="input-venue-goal"
