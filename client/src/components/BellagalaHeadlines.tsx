@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+cardType
+  gallery-of-the-WebGLTransformFeedbackvideo-of-the-WebGLTransformFeedbackimport { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Users, BarChart3, Calendar, Loader2, AlertCircle } from 'lucide-react';
 import { AuroraBrandInverse } from './AuroraBackground';
