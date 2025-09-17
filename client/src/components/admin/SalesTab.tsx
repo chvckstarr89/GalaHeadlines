@@ -1,6 +1,40 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Input } from '@/components/ui/input';
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import {
   Card,
   CardContent,
@@ -18,28 +52,93 @@ import {
   Users,
   MapPin,
   Loader2,
+  Building2,
+  Camera,
+  Video,
+  Trash2,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useSalesSections, useUpdateSalesSection } from '@/hooks/useData';
-import type { SalesSection } from '@shared/schema';
+import { 
+  useSalesSections, 
+  useUpdateSalesSection, 
+  useCreateSalesSection, 
+  useDeleteSalesSection 
+} from '@/hooks/useData';
+import type { SalesSection, InsertSalesSection } from '@shared/schema';
+
+// Form schemas
+const serviceFormSchema = z.object({
+  label: z.string().min(1, 'Label is required'),
+  sectionId: z.string().min(1, 'Section ID is required'),
+  goal: z.number().min(0, 'Goal must be 0 or greater'),
+  market: z.enum(['mn', 'national'], { required_error: 'Market is required' }),
+  colorToken: z.enum(['primary', 'teal', 'charcoal', 'gray']).default('primary'),
+  iconKey: z.string().default('auto'),
+  visible: z.boolean().default(true),
+});
+
+const venueFormSchema = z.object({
+  label: z.string().min(1, 'Label is required'),
+  sectionId: z.string().min(1, 'Section ID is required'),
+  goal: z.number().min(0, 'Goal must be 0 or greater'),
+  colorToken: z.enum(['primary', 'teal', 'charcoal', 'gray']).default('primary'),
+  iconKey: z.string().default('auto'),
+  visible: z.boolean().default(true),
+});
+
+type ServiceFormData = z.infer<typeof serviceFormSchema>;
+type VenueFormData = z.infer<typeof venueFormSchema>;
 
 const SalesTab = () => {
   const { toast } = useToast();
   const [activeView, setActiveView] = useState<'services' | 'venues'>('services');
+  const [selectedMarket, setSelectedMarket] = useState<'mn' | 'national' | 'all'>('all');
   const [editingItem, setEditingItem] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  
+  // Dialog states
+  const [showAddDialog, setShowAddDialog] = useState<boolean>(false);
+  const [deleteItem, setDeleteItem] = useState<SalesSection | null>(null);
   
   // Fetch real data from API with proper typing
   const { data: salesSections, isLoading, error } = useSalesSections({
     category: activeView === 'services' ? 'service' : 'venue',
     year: 2025,
-    market: activeView === 'services' ? 'mn' : undefined, // Only services have market
+    market: activeView === 'services' && selectedMarket !== 'all' ? selectedMarket : undefined,
   });
   
   const updateMutation = useUpdateSalesSection();
+  const createMutation = useCreateSalesSection();
+  const deleteMutation = useDeleteSalesSection();
 
   const currentData: SalesSection[] = salesSections || [];
+
+  // Forms
+  const serviceForm = useForm<ServiceFormData>({
+    resolver: zodResolver(serviceFormSchema),
+    defaultValues: {
+      label: '',
+      sectionId: '',
+      goal: 0,
+      market: 'mn',
+      colorToken: 'primary',
+      iconKey: 'auto',
+      visible: true,
+    },
+  });
+
+  const venueForm = useForm<VenueFormData>({
+    resolver: zodResolver(venueFormSchema),
+    defaultValues: {
+      label: '',
+      sectionId: '',
+      goal: 0,
+      colorToken: 'primary',
+      iconKey: 'auto',
+      visible: true,
+    },
+  });
 
   const calculateProgress = (actual: number, goal: number) => {
     return goal > 0 ? (actual / goal) * 100 : 0;
@@ -96,7 +195,7 @@ const SalesTab = () => {
     } catch (error) {
       toast({
         title: "Update Failed",
-        description: "Failed to update the actual value",
+        description: error instanceof Error ? error.message : "Failed to update the actual value",
         variant: "destructive",
       });
     } finally {
@@ -115,6 +214,109 @@ const SalesTab = () => {
       handleSaveEdit(itemId);
     } else if (e.key === 'Escape') {
       handleCancelEdit();
+    }
+  };
+
+  // Add handlers
+  const handleAddClick = () => {
+    // Reset forms
+    serviceForm.reset();
+    venueForm.reset();
+    setShowAddDialog(true);
+  };
+
+  const handleServiceSubmit = async (data: ServiceFormData) => {
+    try {
+      const newSection: Omit<InsertSalesSection, 'id' | 'createdAt' | 'updatedAt'> = {
+        ...data,
+        category: 'service' as const,
+        year: 2025,
+        actual: 0,
+        computed: false,
+      };
+
+      await createMutation.mutateAsync(newSection);
+      
+      toast({
+        title: "Service Added",
+        description: `${data.label} has been added successfully`,
+      });
+      
+      setShowAddDialog(false);
+      serviceForm.reset();
+    } catch (error) {
+      toast({
+        title: "Failed to Add Service",
+        description: error instanceof Error ? error.message : "There was an error adding the service. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleVenueSubmit = async (data: VenueFormData) => {
+    try {
+      const { ...venueData } = data;
+      const newSection: Omit<InsertSalesSection, 'id' | 'createdAt' | 'updatedAt'> = {
+        ...venueData,
+        category: 'venue' as const,
+        year: 2025,
+        // Omit market field entirely for venues
+        actual: 0,
+        computed: false,
+      };
+
+      await createMutation.mutateAsync(newSection);
+      
+      toast({
+        title: "Venue Added",
+        description: `${data.label} has been added successfully`,
+      });
+      
+      setShowAddDialog(false);
+      venueForm.reset();
+    } catch (error) {
+      toast({
+        title: "Failed to Add Venue",
+        description: error instanceof Error ? error.message : "There was an error adding the venue. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Delete handlers
+  const handleDeleteClick = (item: SalesSection) => {
+    setDeleteItem(item);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteItem) return;
+
+    try {
+      await deleteMutation.mutateAsync(deleteItem.id);
+      
+      toast({
+        title: "Deleted Successfully",
+        description: `${deleteItem.label} has been deleted`,
+      });
+      
+      setDeleteItem(null);
+    } catch (error) {
+      toast({
+        title: "Delete Failed",
+        description: error instanceof Error ? error.message : "Failed to delete the item. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Auto-generate section ID based on label
+  const generateSectionId = (label: string, category: 'service' | 'venue'): string => {
+    const sanitized = label.toLowerCase().replace(/[^a-z0-9]/g, '_');
+    const year = 2025;
+    if (category === 'service') {
+      return `${sanitized}_${year}_mn`;
+    } else {
+      return `${sanitized}_${year}`;
     }
   };
 
@@ -139,7 +341,7 @@ const SalesTab = () => {
         <div className="flex items-center justify-center min-h-64">
           <div className="text-center space-y-2">
             <p className="text-destructive">Failed to load sales data</p>
-            <p className="text-sm text-muted-foreground">{error.message}</p>
+            <p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : 'An unknown error occurred'}</p>
           </div>
         </div>
       </div>
@@ -186,13 +388,40 @@ const SalesTab = () => {
             2025
           </Badge>
           {activeView === 'services' && (
-            <Badge variant="outline" className="text-sm">
-              <MapPin className="w-3 h-3 mr-1" />
-              Minnesota
-            </Badge>
+            <div className="flex bg-muted rounded-lg p-1">
+              <Button
+                variant={selectedMarket === 'all' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setSelectedMarket('all')}
+                className="px-3"
+                data-testid="button-market-all"
+              >
+                All Markets
+              </Button>
+              <Button
+                variant={selectedMarket === 'mn' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setSelectedMarket('mn')}
+                className="px-3"
+                data-testid="button-market-mn"
+              >
+                <MapPin className="w-3 h-3 mr-1" />
+                MN
+              </Button>
+              <Button
+                variant={selectedMarket === 'national' ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setSelectedMarket('national')}
+                className="px-3"
+                data-testid="button-market-national"
+              >
+                National
+              </Button>
+            </div>
           )}
           <Button 
             size="sm" 
+            onClick={handleAddClick}
             className="ml-4"
             data-testid={`button-add-${activeView === 'services' ? 'service' : 'venue'}`}
           >
@@ -292,10 +521,11 @@ const SalesTab = () => {
                         <Button
                           variant="ghost"
                           size="sm"
+                          onClick={() => handleDeleteClick(item)}
                           className="text-red-600 hover:text-red-700"
                           data-testid={`button-delete-${item.id}`}
                         >
-                          Delete
+                          <Trash2 className="w-4 h-4" />
                         </Button>
                       </div>
                     </div>
@@ -350,16 +580,291 @@ const SalesTab = () => {
               <div>
                 <p className="text-sm text-muted-foreground">Performance</p>
                 <p className="text-2xl font-bold">
-                  {(
+                  {currentData.length > 0 ? (
                     (currentData.reduce((sum, item) => sum + item.actual, 0) /
                     currentData.reduce((sum, item) => sum + item.goal, 0)) * 100
-                  ).toFixed(0)}%
+                  ).toFixed(0) : '0'}%
                 </p>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
+
+      {/* Add Dialog */}
+      <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {activeView === 'services' ? (
+                <>
+                  <Camera className="w-5 h-5" />
+                  Add New Service
+                </>
+              ) : (
+                <>
+                  <Building2 className="w-5 h-5" />
+                  Add New Venue
+                </>
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              Create a new {activeView === 'services' ? 'service' : 'venue'} entry for 2025 goal tracking.
+            </DialogDescription>
+          </DialogHeader>
+
+          {activeView === 'services' ? (
+            <Form {...serviceForm}>
+              <form onSubmit={serviceForm.handleSubmit(handleServiceSubmit)} className="space-y-4">
+                <FormField
+                  control={serviceForm.control}
+                  name="label"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Service Name</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Photography" 
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            // Auto-generate section ID
+                            const sectionId = generateSectionId(e.target.value, 'service');
+                            serviceForm.setValue('sectionId', sectionId);
+                          }}
+                          data-testid="input-service-label"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={serviceForm.control}
+                  name="sectionId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Section ID</FormLabel>
+                      <FormControl>
+                        <Input placeholder="photo_2025_mn" {...field} data-testid="input-service-section-id" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={serviceForm.control}
+                  name="goal"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Weekly Goal</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          min="0" 
+                          placeholder="10" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          data-testid="input-service-goal"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={serviceForm.control}
+                  name="market"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Market</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-service-market">
+                            <SelectValue placeholder="Select market" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="mn">Minnesota</SelectItem>
+                          <SelectItem value="national">National</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={serviceForm.control}
+                  name="colorToken"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Color Theme</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-service-color">
+                            <SelectValue placeholder="Select color" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="primary">Primary</SelectItem>
+                          <SelectItem value="teal">Teal</SelectItem>
+                          <SelectItem value="charcoal">Charcoal</SelectItem>
+                          <SelectItem value="gray">Gray</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-2 pt-4">
+                  <Button type="submit" disabled={createMutation.isPending} data-testid="button-save-service">
+                    {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    Add Service
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setShowAddDialog(false)}
+                    data-testid="button-cancel-service"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          ) : (
+            <Form {...venueForm}>
+              <form onSubmit={venueForm.handleSubmit(handleVenueSubmit)} className="space-y-4">
+                <FormField
+                  control={venueForm.control}
+                  name="label"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Venue Name</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Edward Anne Estate" 
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            // Auto-generate section ID
+                            const sectionId = generateSectionId(e.target.value, 'venue');
+                            venueForm.setValue('sectionId', sectionId);
+                          }}
+                          data-testid="input-venue-label"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={venueForm.control}
+                  name="sectionId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Section ID</FormLabel>
+                      <FormControl>
+                        <Input placeholder="edward_anne_estate_2025" {...field} data-testid="input-venue-section-id" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={venueForm.control}
+                  name="goal"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Weekly Goal</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          min="0" 
+                          placeholder="5" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          data-testid="input-venue-goal"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={venueForm.control}
+                  name="colorToken"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Color Theme</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-venue-color">
+                            <SelectValue placeholder="Select color" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="primary">Primary</SelectItem>
+                          <SelectItem value="teal">Teal</SelectItem>
+                          <SelectItem value="charcoal">Charcoal</SelectItem>
+                          <SelectItem value="gray">Gray</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-2 pt-4">
+                  <Button type="submit" disabled={createMutation.isPending} data-testid="button-save-venue">
+                    {createMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    Add Venue
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setShowAddDialog(false)}
+                    data-testid="button-cancel-venue"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteItem} onOpenChange={() => setDeleteItem(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete "{deleteItem?.label}" and all its data. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteConfirm}
+              className="bg-red-600 hover:bg-red-700"
+              data-testid="button-confirm-delete"
+            >
+              {deleteMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
