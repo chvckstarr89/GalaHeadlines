@@ -99,6 +99,8 @@ const SalesTab = () => {
   
   // Dialog states
   const [showAddDialog, setShowAddDialog] = useState<boolean>(false);
+  const [showEditDialog, setShowEditDialog] = useState<boolean>(false);
+  const [editingSection, setEditingSection] = useState<SalesSection | null>(null);
   const [deleteItem, setDeleteItem] = useState<SalesSection | null>(null);
   
   // Fetch real data from API with proper typing
@@ -129,6 +131,32 @@ const SalesTab = () => {
   });
 
   const venueForm = useForm<VenueFormData>({
+    resolver: zodResolver(venueFormSchema),
+    defaultValues: {
+      label: '',
+      sectionId: '',
+      goal: 0,
+      colorToken: 'primary',
+      iconKey: 'auto',
+      visible: true,
+    },
+  });
+
+  // Edit forms
+  const editServiceForm = useForm<ServiceFormData>({
+    resolver: zodResolver(serviceFormSchema),
+    defaultValues: {
+      label: '',
+      sectionId: '',
+      goal: 0,
+      market: 'mn',
+      colorToken: 'primary',
+      iconKey: 'auto',
+      visible: true,
+    },
+  });
+
+  const editVenueForm = useForm<VenueFormData>({
     resolver: zodResolver(venueFormSchema),
     defaultValues: {
       label: '',
@@ -225,6 +253,34 @@ const SalesTab = () => {
     setShowAddDialog(true);
   };
 
+  // Edit handlers
+  const handleEditClick = (item: SalesSection) => {
+    setEditingSection(item);
+    
+    if (item.category === 'service') {
+      editServiceForm.reset({
+        label: item.label,
+        sectionId: item.sectionId,
+        goal: item.goal,
+        market: item.market as 'mn' | 'national',
+        colorToken: item.colorToken as 'primary' | 'teal' | 'charcoal' | 'gray',
+        iconKey: item.iconKey || 'auto',
+        visible: item.visible,
+      });
+    } else {
+      editVenueForm.reset({
+        label: item.label,
+        sectionId: item.sectionId,
+        goal: item.goal,
+        colorToken: item.colorToken as 'primary' | 'teal' | 'charcoal' | 'gray',
+        iconKey: item.iconKey || 'auto',
+        visible: item.visible,
+      });
+    }
+    
+    setShowEditDialog(true);
+  };
+
   const handleServiceSubmit = async (data: ServiceFormData) => {
     try {
       const newSection: Omit<InsertSalesSection, 'id' | 'createdAt' | 'updatedAt'> = {
@@ -278,6 +334,78 @@ const SalesTab = () => {
       toast({
         title: "Failed to Add Venue",
         description: error instanceof Error ? error.message : "There was an error adding the venue. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Edit submission handlers
+  const handleEditServiceSubmit = async (data: ServiceFormData) => {
+    if (!editingSection) return;
+    
+    try {
+      const updates = {
+        label: data.label,
+        sectionId: data.sectionId,
+        goal: data.goal,
+        market: data.market,
+        colorToken: data.colorToken,
+        iconKey: data.iconKey,
+        visible: data.visible,
+      };
+
+      await updateMutation.mutateAsync({
+        id: editingSection.id,
+        updates
+      });
+      
+      toast({
+        title: "Service Updated",
+        description: `${data.label} has been updated successfully`,
+      });
+      
+      setShowEditDialog(false);
+      setEditingSection(null);
+      editServiceForm.reset();
+    } catch (error) {
+      toast({
+        title: "Failed to Update Service",
+        description: error instanceof Error ? error.message : "There was an error updating the service. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleEditVenueSubmit = async (data: VenueFormData) => {
+    if (!editingSection) return;
+    
+    try {
+      const updates = {
+        label: data.label,
+        sectionId: data.sectionId,
+        goal: data.goal,
+        colorToken: data.colorToken,
+        iconKey: data.iconKey,
+        visible: data.visible,
+      };
+
+      await updateMutation.mutateAsync({
+        id: editingSection.id,
+        updates
+      });
+      
+      toast({
+        title: "Venue Updated",
+        description: `${data.label} has been updated successfully`,
+      });
+      
+      setShowEditDialog(false);
+      setEditingSection(null);
+      editVenueForm.reset();
+    } catch (error) {
+      toast({
+        title: "Failed to Update Venue",
+        description: error instanceof Error ? error.message : "There was an error updating the venue. Please try again.",
         variant: "destructive",
       });
     }
@@ -513,7 +641,7 @@ const SalesTab = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleStartEdit(item)}
+                          onClick={() => handleEditClick(item)}
                           data-testid={`button-edit-${item.id}`}
                         >
                           Edit
@@ -833,6 +961,246 @@ const SalesTab = () => {
                     variant="outline" 
                     onClick={() => setShowAddDialog(false)}
                     data-testid="button-cancel-venue"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {editingSection?.category === 'service' ? (
+                <>
+                  <Camera className="w-5 h-5" />
+                  Edit Service
+                </>
+              ) : (
+                <>
+                  <Building2 className="w-5 h-5" />
+                  Edit Venue
+                </>
+              )}
+            </DialogTitle>
+            <DialogDescription>
+              Update the {editingSection?.category === 'service' ? 'service' : 'venue'} details and settings.
+            </DialogDescription>
+          </DialogHeader>
+
+          {editingSection?.category === 'service' ? (
+            <Form {...editServiceForm}>
+              <form onSubmit={editServiceForm.handleSubmit(handleEditServiceSubmit)} className="space-y-4">
+                <FormField
+                  control={editServiceForm.control}
+                  name="label"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Service Name</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Photography" 
+                          {...field}
+                          data-testid="input-edit-service-label"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editServiceForm.control}
+                  name="sectionId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Section ID</FormLabel>
+                      <FormControl>
+                        <Input placeholder="photo_2025_mn" {...field} data-testid="input-edit-service-section-id" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editServiceForm.control}
+                  name="goal"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Annual Goal</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          min="0" 
+                          placeholder="500" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          data-testid="input-edit-service-goal"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editServiceForm.control}
+                  name="market"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Market</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-edit-service-market">
+                            <SelectValue placeholder="Select market" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="mn">Minnesota</SelectItem>
+                          <SelectItem value="national">National</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editServiceForm.control}
+                  name="colorToken"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Color Theme</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-edit-service-color">
+                            <SelectValue placeholder="Select color" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="primary">Primary</SelectItem>
+                          <SelectItem value="teal">Teal</SelectItem>
+                          <SelectItem value="charcoal">Charcoal</SelectItem>
+                          <SelectItem value="gray">Gray</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-2 pt-4">
+                  <Button type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit-service">
+                    {updateMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    Save Changes
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setShowEditDialog(false)}
+                    data-testid="button-cancel-edit-service"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          ) : (
+            <Form {...editVenueForm}>
+              <form onSubmit={editVenueForm.handleSubmit(handleEditVenueSubmit)} className="space-y-4">
+                <FormField
+                  control={editVenueForm.control}
+                  name="label"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Venue Name</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Edward Anne Estate" 
+                          {...field}
+                          data-testid="input-edit-venue-label"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editVenueForm.control}
+                  name="sectionId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Section ID</FormLabel>
+                      <FormControl>
+                        <Input placeholder="edward_anne_estate_2025" {...field} data-testid="input-edit-venue-section-id" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editVenueForm.control}
+                  name="goal"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Annual Goal</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="number" 
+                          min="0" 
+                          placeholder="250" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          data-testid="input-edit-venue-goal"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={editVenueForm.control}
+                  name="colorToken"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Color Theme</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-edit-venue-color">
+                            <SelectValue placeholder="Select color" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="primary">Primary</SelectItem>
+                          <SelectItem value="teal">Teal</SelectItem>
+                          <SelectItem value="charcoal">Charcoal</SelectItem>
+                          <SelectItem value="gray">Gray</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-2 pt-4">
+                  <Button type="submit" disabled={updateMutation.isPending} data-testid="button-save-edit-venue">
+                    {updateMutation.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    Save Changes
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setShowEditDialog(false)}
+                    data-testid="button-cancel-edit-venue"
                   >
                     Cancel
                   </Button>
