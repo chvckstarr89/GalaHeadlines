@@ -178,9 +178,9 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                   {headline.title}
                 </h3>
                 {headline.subtitle && (
-                  <h4 className="font-normal font-serif text-white/90 text-base mt-1">
+                  <p className="font-normal font-serif text-white/90 text-base mt-1">
                     {headline.subtitle}
-                  </h4>
+                  </p>
                 )}
               </div>
             </div>
@@ -271,9 +271,9 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
             </h3>
             
             {headline.subtitle && (
-              <h4 className="font-medium text-base opacity-90 line-clamp-1">
+              <p className="font-normal font-serif text-base opacity-90">
                 {headline.subtitle}
-              </h4>
+              </p>
             )}
 
             <div 
