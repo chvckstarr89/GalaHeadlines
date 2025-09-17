@@ -159,6 +159,7 @@ export default function MediaCarousel({
               size="icon"
               className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
               onClick={goToPrevious}
+              data-testid="button-carousel-previous"
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
@@ -166,8 +167,9 @@ export default function MediaCarousel({
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-4 bottom-4 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
+              className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
               onClick={goToNext}
+              data-testid="button-carousel-next"
             >
               <ChevronRight className="w-5 h-5" />
             </Button>
