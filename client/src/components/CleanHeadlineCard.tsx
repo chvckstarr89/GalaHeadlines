@@ -103,6 +103,13 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
                 {headline.title}
               </h3>
               
+              {/* Content as subheading */}
+              <h4 
+                className="text-sm line-clamp-2 leading-relaxed mb-3 hidden md:block"
+                style={{ color: 'hsl(var(--text-body))' }}
+                dangerouslySetInnerHTML={{ __html: headline.content }}
+              />
+              
               {/* Simplified metadata with department icon */}
               <div className="flex items-center gap-2 text-xs mb-3" style={{ color: 'hsl(var(--text-meta))' }}>
                 <DepartmentIcon className="w-3 h-3" />
@@ -116,21 +123,13 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
                 })}
               </div>
 
-              {/* Quick announcement - prominently displayed */}
+              {/* Subtitle as content */}
               {headline.subtitle && (
                 <p className="text-base font-normal font-serif leading-relaxed mb-4" style={{ color: 'hsl(var(--text-headline))' }}>
                   {headline.subtitle}
                 </p>
               )}
 
-              {/* Content preview - condensed */}
-              {size !== 'compact' && (
-                <div 
-                  className="text-sm line-clamp-2 leading-relaxed mb-4 hidden md:block"
-                  style={{ color: 'hsl(var(--text-body))' }}
-                  dangerouslySetInnerHTML={{ __html: headline.content }}
-                />
-              )}
             </div>
 
             {/* Thumbnail Image - larger for better visibility */}
