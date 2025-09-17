@@ -29,6 +29,7 @@ import ReviewsTab from '../components/admin/ReviewsTab';
 import MetricsTab from '../components/admin/MetricsTab';
 import MediaTab from '../components/admin/MediaTab';
 import SalesTab from '../components/admin/SalesTab';
+import UsersTab from '../components/admin/UsersTab';
 import AdminToggleButton from '../components/AdminToggleButton';
 
 interface User {
@@ -48,33 +49,26 @@ const AdminDashboard = () => {
   // Get current user and verify admin access
   const { data: user, isLoading: userLoading, error: userError } = useUser();
 
-  // Check authentication and admin status
+  // Check admin access using both legacy isAdmin and new role field
+  const hasAdminAccess = user?.isAdmin || user?.role === 'admin';
+  const isActiveUser = user?.status !== 'suspended';
+  
+  // Don't redirect away from admin - show access denied UI instead
   useEffect(() => {
     if (!userLoading && !user) {
+      // Only show toast, don't auto-redirect
       toast({
-        title: "Authentication Required",
+        title: "Authentication Required", 
         description: "Please log in to access the admin dashboard.",
         variant: "destructive",
       });
-      window.location.href = '/api/login';
-      return;
     }
-
-    if (!userLoading && user && !user.isAdmin) {
-      toast({
-        title: "Access Denied",
-        description: "You need admin privileges to access this area.",
-        variant: "destructive",
-      });
-      setLocation('/');
-      return;
-    }
-  }, [user, userLoading, toast, setLocation]);
+  }, [user, userLoading, toast]);
 
   // Parse tab from URL hash or default to headlines
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
-    if (hash && ['sales', 'headlines', 'gallery', 'reviews', 'metrics', 'media'].includes(hash)) {
+    if (hash && ['sales', 'headlines', 'gallery', 'reviews', 'metrics', 'media', 'users'].includes(hash)) {
       setActiveTab(hash);
     }
   }, [location]);
@@ -126,8 +120,8 @@ const AdminDashboard = () => {
     );
   }
 
-  // Access denied for non-admin users
-  if (!user.isAdmin) {
+  // Access denied for non-admin users (don't redirect, show UI)
+  if (user && !hasAdminAccess) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Card className="w-full max-w-md">
@@ -139,12 +133,17 @@ const AdminDashboard = () => {
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground mb-4">
-              You don't have admin privileges to access this dashboard.
+              You need admin privileges to access this dashboard. Your account status: {user.role || 'pending'}
             </p>
-            <Button variant="outline" onClick={() => setLocation('/')} className="w-full">
-              <Home className="w-4 h-4 mr-2" />
-              Return to Headlines
-            </Button>
+            <div className="space-y-2">
+              <Button variant="outline" onClick={() => setLocation('/')} className="w-full">
+                <Home className="w-4 h-4 mr-2" />
+                Return to Headlines
+              </Button>
+              <Button variant="ghost" onClick={() => window.location.href = '/api/logout'} className="w-full">
+                Logout
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -193,6 +192,12 @@ const AdminDashboard = () => {
       icon: Image,
       description: 'Organize images, videos and files',
     },
+    {
+      id: 'users',
+      title: 'User Management',
+      icon: Users,
+      description: 'Manage user accounts, roles, and permissions',
+    },
   ];
 
   const renderTabContent = () => {
@@ -209,6 +214,8 @@ const AdminDashboard = () => {
         return <MetricsTab />;
       case 'media':
         return <MediaTab />;
+      case 'users':
+        return <UsersTab />;
       default:
         return <HeadlinesTab />;
     }

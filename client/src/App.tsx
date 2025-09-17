@@ -13,6 +13,7 @@ function Router() {
       <Route path="/" component={BellagalaHeadlines} />
       <Route path="/headlines" component={BellagalaHeadlines} />
       <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/:rest*" component={AdminDashboard} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

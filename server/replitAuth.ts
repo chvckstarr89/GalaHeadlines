@@ -102,13 +102,78 @@ function updateUserSession(
 async function upsertUser(
   claims: any,
 ) {
-  await storage.upsertUser({
+  const userData = {
     id: claims["sub"],
     email: claims["email"],
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
-  });
+  };
+  
+  // Upsert the user
+  await storage.upsertUser(userData);
+  
+  // After upserting, handle role assignment and backward compatibility
+  try {
+    // Check if this is the first user (bootstrap admin)
+    const allUsers = await storage.listUsers({});
+    const hasExistingAdmin = allUsers.some(u => u.role === 'admin' || u.isAdmin);
+    
+    // Get the just-created user
+    const user = allUsers.find(u => u.id === userData.id);
+    
+    if (user) {
+      let needsUpdate = false;
+      let updates: any = {};
+      
+      // Bootstrap: If no admin exists, make this user admin
+      if (!hasExistingAdmin) {
+        updates.role = 'admin';
+        updates.status = 'active';
+        updates.isAdmin = true;
+        needsUpdate = true;
+        console.log(`Bootstrapping first admin user: ${user.email}`);
+      }
+      // Backward compatibility: If user has isAdmin=true but no role, set role=admin
+      else if (user.isAdmin && user.role !== 'admin') {
+        updates.role = 'admin';
+        updates.status = 'active';
+        needsUpdate = true;
+        console.log(`Migrating legacy admin user to role-based system: ${user.email}`);
+      }
+      // Default: New users get viewer role and pending status
+      else if (!user.role) {
+        updates.role = 'viewer';
+        updates.status = 'pending';
+        needsUpdate = true;
+      }
+      
+      if (needsUpdate) {
+        // Update user with new role/status via upsert (more reliable than separate updates)
+        await storage.upsertUser({
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profileImageUrl: user.profileImageUrl,
+          role: updates.role || user.role,
+          status: updates.status || user.status,
+          isAdmin: updates.isAdmin !== undefined ? updates.isAdmin : user.isAdmin
+        });
+        
+        // Diagnostic logging to verify role assignment
+        const updatedUser = await storage.getUser(user.id);
+        console.log(`Role assignment completed for ${user.email}:`, {
+          role: updatedUser?.role,
+          status: updatedUser?.status,
+          isAdmin: updatedUser?.isAdmin
+        });
+      }
+    }
+  } catch (error) {
+    console.error('Error handling role assignment during upsert:', error);
+    // Don't throw - authentication should continue even if role assignment fails
+  }
 }
 
 export async function setupAuth(app: Express) {
@@ -142,13 +207,32 @@ export async function setupAuth(app: Express) {
           return res.status(500).json({ message: "Login failed" });
         }
         
-        // Ensure user exists in storage
-        storage.upsertUser({
-          id: "dev-admin-user",
-          email: "dev-admin@localhost",
-          firstName: "Dev",
-          lastName: "Admin",
-          profileImageUrl: "https://via.placeholder.com/150",
+        // Ensure dev admin user exists in storage with proper role
+        Promise.resolve().then(async () => {
+          await storage.upsertUser({
+            id: "dev-admin-user",
+            email: "dev-admin@localhost",
+            firstName: "Dev", 
+            lastName: "Admin",
+            profileImageUrl: "https://via.placeholder.com/150",
+          });
+          
+          // Ensure dev user has admin role via upsert
+          try {
+            await storage.upsertUser({
+              id: "dev-admin-user",
+              email: "dev-admin@localhost",
+              firstName: "Dev",
+              lastName: "Admin",
+              profileImageUrl: "https://via.placeholder.com/150",
+              role: "admin",
+              status: "active",
+              isAdmin: true
+            });
+            console.log("Development admin user role assigned successfully");
+          } catch (error) {
+            console.error("Error assigning dev admin role:", error);
+          }
         }).catch(console.error);
         
         console.log("Development user logged in successfully");
@@ -478,8 +562,11 @@ export const requireRole = (...allowedRoles: UserRole[]): RequestHandler => {
       return res.status(403).json({ message: "Account activation required" });
     }
 
-    // Check if user has required role
-    if (!allowedRoles.includes(authorizedUser.role)) {
+    // Check if user has required role (with backward compatibility for isAdmin)
+    const hasRequiredRole = allowedRoles.includes(authorizedUser.role);
+    const hasLegacyAdminAccess = allowedRoles.includes("admin") && authorizedUser.isAdmin === true;
+    
+    if (!hasRequiredRole && !hasLegacyAdminAccess) {
       return res.status(403).json({ message: "Insufficient permissions" });
     }
 
