@@ -22,10 +22,44 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  isAdmin: boolean("is_admin").default(false), // For admin access control
+  isAdmin: boolean("is_admin").default(false), // For admin access control - kept for backward compatibility
+  role: text("role").$type<"admin" | "editor" | "viewer" | "pending" | "suspended">().default("pending"),
+  status: text("status").$type<"active" | "suspended" | "invited">().default("active"),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// User invitations table
+export const invites = pgTable("invites", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  role: text("role").$type<"admin" | "editor" | "viewer">().notNull(),
+  inviterId: varchar("inviter_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  token: varchar("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  acceptedAt: timestamp("accepted_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  emailIdx: index("invites_email_idx").on(table.email),
+  tokenIdx: index("invites_token_idx").on(table.token),
+  expiresAtIdx: index("invites_expires_at_idx").on(table.expiresAt),
+}));
+
+// Audit log table for tracking user management actions
+export const auditLogs = pgTable("audit_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  actorId: varchar("actor_id").references(() => users.id, { onDelete: "set null" }),
+  action: text("action").notNull(), // "user_role_changed", "user_suspended", "invite_sent", etc.
+  entityType: text("entity_type").notNull(), // "user", "invite", etc.
+  entityId: varchar("entity_id").notNull(),
+  metadata: jsonb("metadata"), // Additional context like old/new values
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  createdAtIdx: index("audit_logs_created_at_idx").on(table.createdAt),
+  entityTypeIdx: index("audit_logs_entity_type_idx").on(table.entityType),
+  actorIdIdx: index("audit_logs_actor_id_idx").on(table.actorId),
+}));
 
 // Media assets table - stores all images and videos
 export const mediaAssets = pgTable("media_assets", {
@@ -291,6 +325,14 @@ export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type InsertUserLike = z.infer<typeof insertUserLikeSchema>;
 export type InsertHeadlineComment = z.infer<typeof insertHeadlineCommentSchema>;
 export type InsertSalesSection = z.infer<typeof insertSalesSectionSchema>;
+export type InsertInvite = z.infer<typeof insertInviteSchema>;
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type RoleUpdate = z.infer<typeof roleUpdateSchema>;
+export type StatusUpdate = z.infer<typeof statusUpdateSchema>;
+export type UserQuery = z.infer<typeof userQuerySchema>;
+export type InviteCreate = z.infer<typeof inviteCreateSchema>;
+export type InviteAccept = z.infer<typeof inviteAcceptSchema>;
+export type AuditQuery = z.infer<typeof auditQuerySchema>;
 
 // Select types
 export type User = typeof users.$inferSelect;
@@ -304,6 +346,8 @@ export type Review = typeof reviews.$inferSelect;
 export type UserLike = typeof userLikes.$inferSelect;
 export type HeadlineComment = typeof headlineComments.$inferSelect;
 export type SalesSection = typeof salesSections.$inferSelect;
+export type Invite = typeof invites.$inferSelect;
+export type AuditLog = typeof auditLogs.$inferSelect;
 
 // Extended types for frontend use (with related data)
 export type HeadlineWithMedia = Headline & {
@@ -386,4 +430,49 @@ export const insertSalesSectionSchema = createInsertSchema(salesSections).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+// User management Zod schemas
+export const insertInviteSchema = createInsertSchema(invites).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+// User management validation schemas
+export const roleUpdateSchema = z.object({
+  role: z.enum(["admin", "editor", "viewer", "pending", "suspended"]),
+});
+
+export const statusUpdateSchema = z.object({
+  status: z.enum(["active", "suspended", "invited"]),
+});
+
+export const userQuerySchema = z.object({
+  q: z.string().optional(), // Search query
+  role: z.enum(["admin", "editor", "viewer", "pending", "suspended"]).optional(),
+  status: z.enum(["active", "suspended", "invited"]).optional(),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const inviteCreateSchema = z.object({
+  email: z.string().email("Valid email address is required"),
+  role: z.enum(["admin", "editor", "viewer"]),
+});
+
+export const inviteAcceptSchema = z.object({
+  token: z.string().min(1, "Token is required"),
+});
+
+export const auditQuerySchema = z.object({
+  entityType: z.string().optional(),
+  entityId: z.string().optional(),
+  actorId: z.string().optional(),
+  limit: z.coerce.number().int().positive().max(100).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
 });
