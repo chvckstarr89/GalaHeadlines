@@ -93,6 +93,7 @@ const SalesTab = () => {
   const { toast } = useToast();
   const [activeView, setActiveView] = useState<'services' | 'venues'>('services');
   const [selectedMarket, setSelectedMarket] = useState<'mn' | 'national' | 'all'>('all');
+  const [selectedYear, setSelectedYear] = useState<2025 | 2026>(2025);
   const [editingItem, setEditingItem] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -106,7 +107,7 @@ const SalesTab = () => {
   // Fetch real data from API with proper typing
   const { data: salesSections, isLoading, error } = useSalesSections({
     category: activeView === 'services' ? 'service' : 'venue',
-    year: 2025,
+    year: selectedYear,
     market: activeView === 'services' && selectedMarket !== 'all' ? selectedMarket : undefined,
   });
   
@@ -440,7 +441,7 @@ const SalesTab = () => {
   // Auto-generate section ID based on label
   const generateSectionId = (label: string, category: 'service' | 'venue'): string => {
     const sanitized = label.toLowerCase().replace(/[^a-z0-9]/g, '_');
-    const year = 2025;
+    const year = selectedYear;
     if (category === 'service') {
       return `${sanitized}_${year}_mn`;
     } else {
@@ -512,9 +513,26 @@ const SalesTab = () => {
         </div>
         
         <div className="flex items-center gap-2 ml-auto">
-          <Badge variant="outline" className="text-sm">
-            2025
-          </Badge>
+          <div className="flex bg-muted rounded-lg p-1">
+            <Button
+              variant={selectedYear === 2025 ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setSelectedYear(2025)}
+              className="px-3"
+              data-testid="button-year-2025"
+            >
+              2025
+            </Button>
+            <Button
+              variant={selectedYear === 2026 ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setSelectedYear(2026)}
+              className="px-3"
+              data-testid="button-year-2026"
+            >
+              2026
+            </Button>
+          </div>
           {activeView === 'services' && (
             <div className="flex bg-muted rounded-lg p-1">
               <Button
@@ -737,7 +755,7 @@ const SalesTab = () => {
               )}
             </DialogTitle>
             <DialogDescription>
-              Create a new {activeView === 'services' ? 'service' : 'venue'} entry for 2025 goal tracking.
+              Create a new {activeView === 'services' ? 'service' : 'venue'} entry for {selectedYear} goal tracking.
             </DialogDescription>
           </DialogHeader>
 
@@ -775,7 +793,7 @@ const SalesTab = () => {
                     <FormItem>
                       <FormLabel>Section ID</FormLabel>
                       <FormControl>
-                        <Input placeholder="photo_2025_mn" {...field} data-testid="input-service-section-id" />
+                        <Input placeholder={`photo_${selectedYear}_mn`} {...field} data-testid="input-service-section-id" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -899,7 +917,7 @@ const SalesTab = () => {
                     <FormItem>
                       <FormLabel>Section ID</FormLabel>
                       <FormControl>
-                        <Input placeholder="edward_anne_estate_2025" {...field} data-testid="input-venue-section-id" />
+                        <Input placeholder={`edward_anne_estate_${selectedYear}`} {...field} data-testid="input-venue-section-id" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
