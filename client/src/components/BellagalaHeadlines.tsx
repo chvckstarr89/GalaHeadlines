@@ -383,7 +383,7 @@ export default function BellagalaHeadlines() {
                         cardSize: isSingleVideoMode ? 'extra-large' : 'large'
                       }}
                       onLike={handleLike}
-                      onClick={handleCardClick}
+                      onClick={(id) => handleCardClick(headline)}
                     />
                   </FocusableCard>
                 );
