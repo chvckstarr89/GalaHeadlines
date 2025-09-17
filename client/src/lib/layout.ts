@@ -95,10 +95,17 @@ export function getEnhancedCardLayout(
 ) {
   // Special featured cards get enhanced treatment
   if (cardType === "gallery-of-the-week" || cardType === "video-of-the-week") {
+    // Video of the Week gets 2 columns, Gallery of the Week gets 1 column
+    const shouldSpanTwoColumns = cardType === "video-of-the-week";
+    
     return {
-      columnSpanConfig: { base: 1, md: 2, lg: 2 }, // Always 2 columns on md+ for prominence
-      columnSpanClass: "col-span-1 md:col-span-2 lg:col-span-2",
-      masonrySpan: 2 as const,
+      columnSpanConfig: shouldSpanTwoColumns 
+        ? { base: 1, md: 2, lg: 2 } // Video spans 2 columns on md+
+        : { base: 1, md: 1, lg: 1 }, // Gallery stays 1 column
+      columnSpanClass: shouldSpanTwoColumns
+        ? "col-span-1 md:col-span-2 lg:col-span-2"
+        : "col-span-1",
+      masonrySpan: shouldSpanTwoColumns ? 2 as const : 1 as const,
       minHeightClass:
         cardType === "video-of-the-week" ? "aspect-video" : "min-h-[400px]", // Larger height for special cards      isSpecialFeatured: true
     };
