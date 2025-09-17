@@ -1,12 +1,10 @@
-getEnhancedCardLayout
-  enhancedLayout
-    import { useState } from 'react';
+import { useState } from 'react';
 import { Heart, Play, Camera, Video, Settings, TrendingUp, Megaphone, Users, Building2, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { type VisualHeadline } from './VisualHeadlineCard';
-import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout, getEnhancedCardLayout } from '@/lib/layout';;
+import { sizeToColClass, sizeToMinHeight, type CardSize, getEnhancedCardLayout } from '@/lib/layout';
 
 interface VideoHeadlineCardProps {
   headline: VisualHeadline;
