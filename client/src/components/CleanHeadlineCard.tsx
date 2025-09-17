@@ -116,11 +116,13 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
                 })}
               </div>
 
-              {/* Optional subtitle - single line */}
+              {/* Quick announcement - prominently displayed */}
               {headline.subtitle && (
-                <p className="text-sm mb-3 line-clamp-1" style={{ color: 'hsl(var(--text-subtitle))' }}>
-                  {headline.subtitle}
-                </p>
+                <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-3 mb-4 border-l-4 border-purple-400">
+                  <p className="text-base font-semibold line-clamp-2 leading-relaxed" style={{ color: 'hsl(var(--text-headline))' }}>
+                    {headline.subtitle}
+                  </p>
+                </div>
               )}
 
               {/* Content preview - condensed */}
