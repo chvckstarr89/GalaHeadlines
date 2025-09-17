@@ -41,25 +41,6 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   createUser(user: InsertUser): Promise<User>;
-  getUsers(options?: {
-    isAdmin?: boolean;
-    limit?: number;
-    offset?: number;
-    search?: string; // Search by name or email
-    sortBy?: "createdAt" | "lastLoginAt" | "lastActiveAt" | "pageViews" | "sessionCount";
-    sortOrder?: "asc" | "desc";
-  }): Promise<User[]>;
-  getUsersCount(options?: { isAdmin?: boolean; search?: string }): Promise<number>;
-  updateUserRole(id: string, isAdmin: boolean): Promise<User | undefined>;
-  getUserAnalytics(): Promise<{
-    totalUsers: number;
-    adminUsers: number;
-    activeUsers: number; // Users who logged in within last 30 days
-    totalPageViews: number;
-    totalSessions: number;
-    averagePageViewsPerUser: number;
-    averageSessionsPerUser: number;
-  }>;
 
   // Media operations
   getMediaAsset(id: string): Promise<MediaAsset | undefined>;
@@ -128,10 +109,6 @@ export interface IStorage {
   createHeadlineComment(userId: string | null, comment: InsertHeadlineComment): Promise<HeadlineComment>;
   updateHeadlineComment(id: string, updates: Partial<InsertHeadlineComment>, actorId: string, isAdmin?: boolean): Promise<HeadlineComment | undefined>;
   deleteHeadlineComment(id: string, actorId: string, isAdmin?: boolean): Promise<boolean>;
-
-  // User engagement tracking operations
-  updateUserActivity(userId: string): Promise<boolean>; // Updates lastActiveAt and increments pageViews
-  updateUserLogin(userId: string): Promise<boolean>; // Updates lastLoginAt and increments sessionCount
 }
 
 export class DatabaseStorage implements IStorage {
@@ -159,122 +136,6 @@ export class DatabaseStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values(insertUser as any).returning();
     return result[0];
-  }
-
-  async getUsers(options?: {
-    isAdmin?: boolean;
-    limit?: number;
-    offset?: number;
-    search?: string;
-    sortBy?: "createdAt" | "lastLoginAt" | "lastActiveAt" | "pageViews" | "sessionCount";
-    sortOrder?: "asc" | "desc";
-  }): Promise<User[]> {
-    const conditions = [];
-    
-    if (options?.isAdmin !== undefined) {
-      conditions.push(eq(users.isAdmin, options.isAdmin));
-    }
-    
-    if (options?.search) {
-      const searchTerm = `%${options.search}%`;
-      conditions.push(
-        sql`(${users.firstName} ILIKE ${searchTerm} OR ${users.lastName} ILIKE ${searchTerm} OR ${users.email} ILIKE ${searchTerm})`
-      );
-    }
-    
-    const baseQuery = db.select().from(users);
-    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
-    
-    // Apply sorting
-    const orderedQuery = options?.sortBy 
-      ? whereQuery.orderBy(options?.sortOrder === "asc" ? asc(users[options.sortBy]) : desc(users[options.sortBy]))
-      : whereQuery.orderBy(desc(users.createdAt));
-    
-    // Apply pagination
-    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
-    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
-    
-    return await offsetQuery;
-  }
-
-  async getUsersCount(options?: { isAdmin?: boolean; search?: string }): Promise<number> {
-    const conditions = [];
-    
-    if (options?.isAdmin !== undefined) {
-      conditions.push(eq(users.isAdmin, options.isAdmin));
-    }
-    
-    if (options?.search) {
-      const searchTerm = `%${options.search}%`;
-      conditions.push(
-        sql`(${users.firstName} ILIKE ${searchTerm} OR ${users.lastName} ILIKE ${searchTerm} OR ${users.email} ILIKE ${searchTerm})`
-      );
-    }
-    
-    const baseQuery = db.select({ count: count() }).from(users);
-    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
-    
-    const result = await whereQuery;
-    return result[0].count;
-  }
-
-  async updateUserRole(id: string, isAdmin: boolean): Promise<User | undefined> {
-    const result = await db
-      .update(users)
-      .set({ 
-        isAdmin,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, id))
-      .returning();
-    return result[0];
-  }
-
-  async getUserAnalytics(): Promise<{
-    totalUsers: number;
-    adminUsers: number;
-    activeUsers: number;
-    totalPageViews: number;
-    totalSessions: number;
-    averagePageViewsPerUser: number;
-    averageSessionsPerUser: number;
-  }> {
-    // Get basic counts
-    const totalUsersResult = await db.select({ count: count() }).from(users);
-    const totalUsers = totalUsersResult[0].count;
-    
-    const adminUsersResult = await db.select({ count: count() }).from(users).where(eq(users.isAdmin, true));
-    const adminUsers = adminUsersResult[0].count;
-    
-    // Get active users (logged in within last 30 days)
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    const activeUsersResult = await db
-      .select({ count: count() })
-      .from(users)
-      .where(sql`${users.lastLoginAt} >= ${thirtyDaysAgo}`);
-    const activeUsers = activeUsersResult[0].count;
-    
-    // Get engagement totals
-    const engagementResult = await db
-      .select({
-        totalPageViews: sql<number>`COALESCE(SUM(${users.pageViews}), 0)`,
-        totalSessions: sql<number>`COALESCE(SUM(${users.sessionCount}), 0)`,
-      })
-      .from(users);
-    
-    const { totalPageViews, totalSessions } = engagementResult[0];
-    
-    return {
-      totalUsers,
-      adminUsers,
-      activeUsers,
-      totalPageViews,
-      totalSessions,
-      averagePageViewsPerUser: totalUsers > 0 ? totalPageViews / totalUsers : 0,
-      averageSessionsPerUser: totalUsers > 0 ? totalSessions / totalUsers : 0,
-    };
   }
 
   // Media operations
@@ -849,43 +710,6 @@ export class DatabaseStorage implements IStorage {
     });
     
     return success;
-  }
-
-  // User engagement tracking operations
-  async updateUserActivity(userId: string): Promise<boolean> {
-    try {
-      const result = await db
-        .update(users)
-        .set({
-          lastActiveAt: new Date(),
-          pageViews: sql`${users.pageViews} + 1`,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, userId));
-      
-      return (result.rowCount ?? 0) > 0;
-    } catch (error) {
-      console.error("Error updating user activity:", error);
-      return false;
-    }
-  }
-
-  async updateUserLogin(userId: string): Promise<boolean> {
-    try {
-      const result = await db
-        .update(users)
-        .set({
-          lastLoginAt: new Date(),
-          sessionCount: sql`${users.sessionCount} + 1`,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, userId));
-      
-      return (result.rowCount ?? 0) > 0;
-    } catch (error) {
-      console.error("Error updating user login:", error);
-      return false;
-    }
   }
 }
 

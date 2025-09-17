@@ -29,7 +29,6 @@ import ReviewsTab from '../components/admin/ReviewsTab';
 import MetricsTab from '../components/admin/MetricsTab';
 import MediaTab from '../components/admin/MediaTab';
 import SalesTab from '../components/admin/SalesTab';
-import UsersTab from '../components/admin/UsersTab';
 import AdminToggleButton from '../components/AdminToggleButton';
 
 interface User {
@@ -75,7 +74,7 @@ const AdminDashboard = () => {
   // Parse tab from URL hash or default to headlines
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
-    if (hash && ['sales', 'headlines', 'gallery', 'reviews', 'metrics', 'media', 'users'].includes(hash)) {
+    if (hash && ['sales', 'headlines', 'gallery', 'reviews', 'metrics', 'media'].includes(hash)) {
       setActiveTab(hash);
     }
   }, [location]);
@@ -194,12 +193,6 @@ const AdminDashboard = () => {
       icon: Image,
       description: 'Organize images, videos and files',
     },
-    {
-      id: 'users',
-      title: 'User Management',
-      icon: Users,
-      description: 'View user analytics and manage user accounts and permissions',
-    },
   ];
 
   const renderTabContent = () => {
@@ -216,8 +209,6 @@ const AdminDashboard = () => {
         return <MetricsTab />;
       case 'media':
         return <MediaTab />;
-      case 'users':
-        return <UsersTab />;
       default:
         return <HeadlinesTab />;
     }
