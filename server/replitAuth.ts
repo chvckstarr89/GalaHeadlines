@@ -565,6 +565,70 @@ export const isAdmin: RequestHandler = async (req, res, next) => {
   }
 };
 
+// CSRF protection middleware for admin routes
+export const csrfProtection: RequestHandler = (req, res, next) => {
+  // Skip CSRF check for GET requests (idempotent)
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    return next();
+  }
+
+  // Skip in development mode for ease of testing
+  if (isDev) {
+    return next();
+  }
+
+  const origin = req.get('Origin');
+  const referer = req.get('Referer');
+  const host = req.get('Host');
+  
+  if (!host) {
+    return res.status(403).json({ message: "Missing Host header" });
+  }
+
+  let isValidOrigin = false;
+
+  // Check Origin header if present (preferred)
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost === host) {
+        isValidOrigin = true;
+      } else {
+        console.warn(`CSRF attack blocked: Origin ${originHost} does not match host ${host}`);
+      }
+    } catch (error) {
+      console.warn(`CSRF check failed: Invalid Origin header ${origin}`);
+    }
+  }
+  // Fallback to Referer header if Origin not present
+  else if (referer) {
+    try {
+      const refererHost = new URL(referer).host;
+      if (refererHost === host) {
+        isValidOrigin = true;
+      } else {
+        console.warn(`CSRF attack blocked: Referer ${refererHost} does not match host ${host}`);
+      }
+    } catch (error) {
+      console.warn(`CSRF check failed: Invalid Referer header ${referer}`);
+    }
+  }
+  // Neither Origin nor Referer present - block as potential CSRF
+  else {
+    console.warn(`CSRF attack blocked: Missing both Origin and Referer headers`);
+    return res.status(403).json({ message: "Cross-origin requests not allowed" });
+  }
+
+  if (!isValidOrigin) {
+    return res.status(403).json({ message: "Cross-origin requests not allowed" });
+  }
+
+  next();
+};
+
+// Admin middleware with CSRF protection
+export const requireAdminWithCSRF = [csrfProtection, requireRole("admin")];
+
 // Convenience middleware for common role combinations
 export const requireAdmin = requireRole("admin");
 export const requireEditor = requireRole("admin", "editor");

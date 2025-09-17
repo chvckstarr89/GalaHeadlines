@@ -4,7 +4,7 @@ import multer from "multer";
 import fs from 'fs';
 import path from 'path';
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, isAdmin } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAdmin, requireAdmin, requireAdminWithCSRF } from "./replitAuth";
 import {
   insertHeadlineSchema,
   insertGalleryCollectionSchema,
@@ -16,6 +16,9 @@ import {
   uploadSignRequestSchema,
   uploadCompleteRequestSchema,
   vimeoUploadRequestSchema,
+  insertInviteSchema,
+  roleUpdateSchema,
+  statusUpdateSchema,
 } from "@shared/schema";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
@@ -151,7 +154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/headlines - Admin only route to create headline
-  app.post('/api/headlines', isAdmin, async (req, res) => {
+  app.post('/api/headlines', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = insertHeadlineSchema.safeParse(req.body);
       if (!result.success) {
@@ -171,7 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PATCH /api/headlines/:id - Admin only route to update headline
-  app.patch('/api/headlines/:id', isAdmin, async (req, res) => {
+  app.patch('/api/headlines/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const { mediaIds, ...updates } = req.body;
@@ -215,7 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/headlines/:id - Admin only route to delete headline
-  app.delete('/api/headlines/:id', isAdmin, async (req, res) => {
+  app.delete('/api/headlines/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteHeadline(id);
@@ -417,7 +420,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/gallery - Admin only route to create gallery
-  app.post('/api/gallery', isAdmin, async (req, res) => {
+  app.post('/api/gallery', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = insertGalleryCollectionSchema.safeParse(req.body);
       if (!result.success) {
@@ -437,7 +440,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/gallery/bulk-create - Admin only route to create gallery with media assets
-  app.post('/api/gallery/bulk-create', isAdmin, async (req, res) => {
+  app.post('/api/gallery/bulk-create', requireAdminWithCSRF, async (req, res) => {
     try {
       const { mediaAssets, ...galleryData } = req.body;
       
@@ -483,7 +486,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PATCH /api/gallery/:id - Admin only route to update gallery
-  app.patch('/api/gallery/:id', isAdmin, async (req, res) => {
+  app.patch('/api/gallery/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -501,7 +504,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/gallery/:id - Admin only route to delete gallery
-  app.delete('/api/gallery/:id', isAdmin, async (req, res) => {
+  app.delete('/api/gallery/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteGalleryCollection(id);
@@ -567,7 +570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/metrics - Admin only route to create metric
-  app.post('/api/metrics', isAdmin, async (req, res) => {
+  app.post('/api/metrics', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = insertSalesMetricSchema.safeParse(req.body);
       if (!result.success) {
@@ -586,7 +589,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PATCH /api/metrics/:id - Admin only route to update metric
-  app.patch('/api/metrics/:id', isAdmin, async (req, res) => {
+  app.patch('/api/metrics/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -604,7 +607,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/metrics/:id - Admin only route to delete metric
-  app.delete('/api/metrics/:id', isAdmin, async (req, res) => {
+  app.delete('/api/metrics/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteSalesMetric(id);
@@ -680,7 +683,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/sales-sections - Admin only route to create sales section
-  app.post('/api/sales-sections', isAdmin, async (req, res) => {
+  app.post('/api/sales-sections', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = insertSalesSectionSchema.safeParse(req.body);
       if (!result.success) {
@@ -699,7 +702,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PATCH /api/sales-sections/:id - Admin only route to update sales section
-  app.patch('/api/sales-sections/:id', isAdmin, async (req, res) => {
+  app.patch('/api/sales-sections/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const result = insertSalesSectionSchema.partial().safeParse(req.body);
@@ -724,7 +727,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/sales-sections/:id - Admin only route to delete sales section
-  app.delete('/api/sales-sections/:id', isAdmin, async (req, res) => {
+  app.delete('/api/sales-sections/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteSalesSection(id);
@@ -792,7 +795,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/reviews - Admin only route to create review
-  app.post('/api/reviews', isAdmin, async (req, res) => {
+  app.post('/api/reviews', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = insertReviewSchema.safeParse(req.body);
       if (!result.success) {
@@ -817,7 +820,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PATCH /api/reviews/:id - Admin only route to update review
-  app.patch('/api/reviews/:id', isAdmin, async (req, res) => {
+  app.patch('/api/reviews/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       
@@ -844,7 +847,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/reviews/:id - Admin only route to delete review
-  app.delete('/api/reviews/:id', isAdmin, async (req, res) => {
+  app.delete('/api/reviews/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteReview(id);
@@ -910,7 +913,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/media - Admin only route to create media asset
-  app.post('/api/media', isAdmin, async (req, res) => {
+  app.post('/api/media', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = insertMediaAssetSchema.safeParse(req.body);
       if (!result.success) {
@@ -929,7 +932,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PATCH /api/media/:id - Admin only route to update media asset
-  app.patch('/api/media/:id', isAdmin, async (req, res) => {
+  app.patch('/api/media/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -947,7 +950,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/media/:id - Admin only route to delete media asset
-  app.delete('/api/media/:id', isAdmin, async (req, res) => {
+  app.delete('/api/media/:id', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const success = await storage.deleteMediaAsset(id);
@@ -965,7 +968,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // MEDIA RELATIONSHIP ROUTES
   // POST /api/headlines/:id/media - Admin only route to add media to headline
-  app.post('/api/headlines/:id/media', isAdmin, async (req, res) => {
+  app.post('/api/headlines/:id/media', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const { mediaId, orderIndex } = req.body;
@@ -987,7 +990,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/headlines/:id/media/:mediaId - Admin only route to remove media from headline
-  app.delete('/api/headlines/:id/media/:mediaId', isAdmin, async (req, res) => {
+  app.delete('/api/headlines/:id/media/:mediaId', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id, mediaId } = req.params;
 
@@ -1004,7 +1007,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/gallery/:id/media - Admin only route to add media to gallery
-  app.post('/api/gallery/:id/media', isAdmin, async (req, res) => {
+  app.post('/api/gallery/:id/media', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id } = req.params;
       const { mediaId, orderIndex } = req.body;
@@ -1026,7 +1029,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // DELETE /api/gallery/:id/media/:mediaId - Admin only route to remove media from gallery
-  app.delete('/api/gallery/:id/media/:mediaId', isAdmin, async (req, res) => {
+  app.delete('/api/gallery/:id/media/:mediaId', requireAdminWithCSRF, async (req, res) => {
     try {
       const { id, mediaId } = req.params;
 
@@ -1090,7 +1093,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // UPLOAD ROUTES
   // POST /api/upload/sign - Generate upload info (bypassing GCS signed URLs)
-  app.post('/api/upload/sign', isAdmin, async (req, res) => {
+  app.post('/api/upload/sign', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = uploadSignRequestSchema.safeParse(req.body);
       if (!result.success) {
@@ -1162,7 +1165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/upload/direct - Direct file upload endpoint (bypassing GCS signed URLs)
-  app.post('/api/upload/direct', isAdmin, upload.single('file'), async (req, res) => {
+  app.post('/api/upload/direct', requireAdminWithCSRF, upload.single('file'), async (req, res) => {
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
@@ -1200,7 +1203,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/upload/complete - Complete upload and create media asset record
-  app.post('/api/upload/complete', isAdmin, async (req, res) => {
+  app.post('/api/upload/complete', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = uploadCompleteRequestSchema.safeParse(req.body);
       if (!result.success) {
@@ -1238,7 +1241,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // POST /api/upload/vimeo - Handle Vimeo URL and create video media asset
-  app.post('/api/upload/vimeo', isAdmin, async (req, res) => {
+  app.post('/api/upload/vimeo', requireAdminWithCSRF, async (req, res) => {
     try {
       const result = vimeoUploadRequestSchema.safeParse(req.body);
       if (!result.success) {
@@ -1277,6 +1280,218 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error processing Vimeo URL:", error);
       res.status(500).json({ message: "Failed to process Vimeo URL" });
+    }
+  });
+
+  // USER MANAGEMENT ROUTES
+  
+  // GET /api/users - Admin only route to list users with filtering
+  app.get('/api/users', requireAdmin, async (req: any, res) => {
+    try {
+      const {
+        q,
+        role,
+        status,
+        limit = 20,
+        offset = 0
+      } = req.query;
+
+      const query = {
+        q: q as string,
+        role: role as any,
+        status: status as any,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      };
+
+      const users = await storage.listUsers(query);
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  // PATCH /api/users/:id/role - Admin only route to update user role
+  app.patch('/api/users/:id/role', requireAdminWithCSRF, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const actorId = req.user.claims.sub;
+      
+      const result = roleUpdateSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const user = await storage.updateUserRole(id, result.data, actorId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating user role:", error);
+      res.status(500).json({ message: "Failed to update user role" });
+    }
+  });
+
+  // PATCH /api/users/:id/status - Admin only route to update user status
+  app.patch('/api/users/:id/status', requireAdminWithCSRF, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const actorId = req.user.claims.sub;
+      
+      const result = statusUpdateSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const user = await storage.updateUserStatus(id, result.data, actorId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating user status:", error);
+      res.status(500).json({ message: "Failed to update user status" });
+    }
+  });
+
+  // INVITE MANAGEMENT ROUTES
+  
+  // POST /api/invites - Admin only route to create user invitation
+  app.post('/api/invites', requireAdminWithCSRF, async (req: any, res) => {
+    try {
+      const inviterId = req.user.claims.sub;
+      
+      const result = insertInviteSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          message: "Invalid request data",
+          errors: result.error.errors 
+        });
+      }
+
+      const invite = await storage.createInvite(result.data as any, inviterId);
+      res.status(201).json(invite);
+    } catch (error) {
+      console.error("Error creating invite:", error);
+      res.status(500).json({ message: "Failed to create invite" });
+    }
+  });
+
+  // GET /api/invites - Admin only route to list pending invitations
+  app.get('/api/invites', requireAdmin, async (req: any, res) => {
+    try {
+      const {
+        status,
+        limit = 20,
+        offset = 0
+      } = req.query;
+
+      const query = {
+        status: status as any,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      };
+
+      const invites = await storage.listInvites(query);
+      res.json(invites);
+    } catch (error) {
+      console.error("Error fetching invites:", error);
+      res.status(500).json({ message: "Failed to fetch invites" });
+    }
+  });
+
+  // GET /api/invites/token/:token - Public route to get invite details by token
+  app.get('/api/invites/token/:token', async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      const invite = await storage.getInviteByToken(token);
+      if (!invite) {
+        return res.status(404).json({ message: "Invite not found or expired" });
+      }
+
+      // Return invite details without sensitive information
+      const { id, email, role, expiresAt, createdAt } = invite;
+      res.json({ id, email, role, expiresAt, createdAt });
+    } catch (error) {
+      console.error("Error fetching invite:", error);
+      res.status(500).json({ message: "Failed to fetch invite" });
+    }
+  });
+
+  // POST /api/invites/:token/accept - Authenticated route to accept invitation
+  app.post('/api/invites/:token/accept', isAuthenticated, async (req: any, res) => {
+    try {
+      const { token } = req.params;
+      const userId = req.user.claims.sub;
+
+      const result = await storage.acceptInvite(token, userId);
+      if (!result) {
+        return res.status(404).json({ message: "Invite not found or expired" });
+      }
+
+      res.json({ 
+        message: "Invite accepted successfully",
+        user: result.user 
+      });
+    } catch (error) {
+      console.error("Error accepting invite:", error);
+      res.status(500).json({ message: "Failed to accept invite" });
+    }
+  });
+
+  // DELETE /api/invites/:id - Admin only route to revoke invitation
+  app.delete('/api/invites/:id', requireAdminWithCSRF, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const actorId = req.user.claims.sub;
+
+      const success = await storage.revokeInvite(id, actorId);
+      if (!success) {
+        return res.status(404).json({ message: "Invite not found" });
+      }
+
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error revoking invite:", error);
+      res.status(500).json({ message: "Failed to revoke invite" });
+    }
+  });
+
+  // AUDIT LOG ROUTES
+  
+  // GET /api/audit-logs - Admin only route to list audit logs
+  app.get('/api/audit-logs', requireAdmin, async (req: any, res) => {
+    try {
+      const {
+        action,
+        entityType,
+        limit = 50,
+        offset = 0
+      } = req.query;
+
+      const query = {
+        action: action as string,
+        entityType: entityType as string,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string)
+      };
+
+      const logs = await storage.listAuditLogs(query);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching audit logs:", error);
+      res.status(500).json({ message: "Failed to fetch audit logs" });
     }
   });
 
