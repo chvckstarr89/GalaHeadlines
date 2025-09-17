@@ -170,7 +170,7 @@ export default function MediaCarousel({
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-[91px] top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm z-20"
+              className="absolute right-[66px] top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm z-20"
               onClick={(e) => {
                 e.stopPropagation();
                 goToNext();
