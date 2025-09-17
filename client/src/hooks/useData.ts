@@ -786,6 +786,111 @@ export function useUser() {
   });
 }
 
+// Users management hooks
+export function useUsers(options?: {
+  isAdmin?: boolean;
+  limit?: number;
+  offset?: number;
+  search?: string;
+  sortBy?: 'createdAt' | 'lastLoginAt' | 'lastActiveAt' | 'pageViews' | 'sessionCount';
+  sortOrder?: 'asc' | 'desc';
+}) {
+  const queryParams = new URLSearchParams();
+  if (options?.isAdmin !== undefined) queryParams.set('isAdmin', options.isAdmin.toString());
+  if (options?.limit) queryParams.set('limit', options.limit.toString());
+  if (options?.offset) queryParams.set('offset', options.offset.toString());
+  if (options?.search) queryParams.set('search', options.search);
+  if (options?.sortBy) queryParams.set('sortBy', options.sortBy);
+  if (options?.sortOrder) queryParams.set('sortOrder', options.sortOrder);
+  
+  const queryString = queryParams.toString();
+  const url = `/api/users${queryString ? `?${queryString}` : ''}`;
+
+  return useQuery({
+    queryKey: ['/api/users', options],
+    queryFn: async () => {
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch users: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+}
+
+export function useUsersCount(options?: {
+  isAdmin?: boolean;
+  search?: string;
+}) {
+  const queryParams = new URLSearchParams();
+  if (options?.isAdmin !== undefined) queryParams.set('isAdmin', options.isAdmin.toString());
+  if (options?.search) queryParams.set('search', options.search);
+  
+  const queryString = queryParams.toString();
+  const url = `/api/users/count${queryString ? `?${queryString}` : ''}`;
+
+  return useQuery({
+    queryKey: ['/api/users/count', options],
+    queryFn: async () => {
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch users count: ${response.statusText}`);
+      }
+      const data = await response.json();
+      return data.count || 0;
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+}
+
+export function useUserAnalytics() {
+  return useQuery({
+    queryKey: ['/api/users/analytics'],
+    queryFn: async () => {
+      const response = await fetch('/api/users/analytics', { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`Failed to fetch user analytics: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    staleTime: 15 * 60 * 1000, // 15 minutes for analytics
+  });
+}
+
+export function useUpdateUserRole() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ userId, isAdmin }: { userId: string; isAdmin: boolean }) => {
+      const response = await apiRequest('PATCH', `/api/users/${userId}/role`, { isAdmin });
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate all user-related queries to refresh the data
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/users/analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/users/count'] });
+    },
+  });
+}
+
+export function useUpdateUser() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ userId, updates }: { userId: string; updates: { firstName?: string; lastName?: string; email?: string; profileImageUrl?: string } }) => {
+      const response = await apiRequest('PATCH', `/api/users/${userId}`, updates);
+      return response.json();
+    },
+    onSuccess: () => {
+      // Invalidate all user-related queries to refresh the data
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+    },
+  });
+}
+
 // Media hooks
 export function useMedia(options?: {
   type?: 'image' | 'video';
