@@ -132,6 +132,18 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                     <Play className="w-6 h-6 text-white ml-1" />
                   </div>
                 </button>
+
+                {/* Title and Subtitle Overlay - Bottom Left */}
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 z-10">
+                  <h3 className="font-bold text-white text-lg leading-tight line-clamp-2">
+                    {headline.title}
+                  </h3>
+                  {headline.subtitle && (
+                    <p className="font-normal font-serif text-white/90 text-base mt-1">
+                      {headline.subtitle}
+                    </p>
+                  )}
+                </div>
               </>
             )}
           </div>
