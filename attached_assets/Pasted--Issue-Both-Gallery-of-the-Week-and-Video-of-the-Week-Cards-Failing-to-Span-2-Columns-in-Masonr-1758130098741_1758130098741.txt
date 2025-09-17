@@ -1,0 +1,43 @@
+
+Issue: Both "Gallery of the Week" and "Video of the Week" Cards Failing to Span 2 Columns in Masonry Layout
+
+I'm experiencing a layout issue where both "Gallery of the Week" and "Video of the Week" cards are displaying at single-column width instead of the intended 2-column span, making them the same width as regular cards (Instagram Post, Animation of the day, Photo of the day).
+
+Current Behavior:
+
+Gallery of the Week card: Displaying at single-column width (should be 2 columns)
+Video of the Week card: Displaying at single-column width (should be 2 columns)
+Regular cards: Displaying at single-column width (correct behavior)
+All cards appear to be the same width, but Gallery and Video should be wider
+Technical Details: Both special cards are configured in getEnhancedCardLayout() function in /client/src/lib/layout.ts (lines 97-105) with:
+
+columnSpanConfig: { base: 1, md: 2, lg: 2 } - Should be 2 columns on md+ breakpoints
+columnSpanClass: "col-span-1 md:col-span-2 lg:col-span-2"
+masonrySpan: 2 as const
+Files to Investigate:
+
+/client/src/components/VideoHeadlineCard.tsx - Video card component implementation
+/client/src/lib/layout.ts - Layout configuration system
+Parent container/grid CSS that renders the masonry layout
+Any CSS that might be overriding the col-span-2 classes
+Root Cause Analysis Needed:
+
+CSS Grid Issue: Are the col-span-1 md:col-span-2 lg:col-span-2 classes being applied but not taking effect due to grid container configuration?
+CSS Specificity: Are other CSS rules overriding the column span classes?
+Masonry Implementation: Is the masonry grid system properly configured to handle 2-column spans?
+Parent Container: Does the parent grid container have the correct number of columns defined (needs at least 2 columns for spanning to work)?
+Responsive Breakpoints: Are we viewing at a breakpoint where the 2-column span should be active (md: 768px+ or lg: 1024px+)?
+Questions to Address:
+
+Is the masonry grid container properly defined with grid-cols-2 or higher on medium+ breakpoints?
+Are the columnSpanClass values being correctly applied to the DOM elements?
+Is there a CSS cascade issue preventing the column span from taking effect?
+Should the enhanced cards be 3+ columns wide instead of 2, or should we fix the 2-column implementation?
+Expected Outcome: Both Gallery of the Week and Video of the Week cards should be visibly wider than regular single-column cards, spanning 2 columns in the masonry grid on medium+ screen sizes while maintaining their respective aspect ratios.
+
+Debug Steps Needed:
+
+Inspect DOM to verify col-span-2 classes are present on enhanced cards
+Check parent grid container configuration and column definitions
+Verify CSS grid or masonry grid implementation supports multi-column spanning
+Test at different screen sizes to confirm responsive behavior
