@@ -1031,9 +1031,10 @@ const ReviewsTab = () => {
                 >
                   <Card className={`${!review.visible ? 'opacity-50' : 'opacity-100'}`}>
                     <CardHeader>
-                      <div className="flex justify-between items-start gap-4">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2">
+                      <div className="space-y-4">
+                        {/* Top row: Rating, Featured badge, and action buttons */}
+                        <div className="flex justify-between items-center gap-4">
+                          <div className="flex items-center gap-3">
                             {renderStars(review.rating)}
                             {review.featured && (
                               <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
@@ -1041,60 +1042,60 @@ const ReviewsTab = () => {
                               </Badge>
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground mb-2">
-                            <span className="flex items-center gap-1 font-medium">
-                              <User className="w-3 h-3" />
-                              {review.clientName}
-                            </span>
-                            {review.eventType && (
-                              <Badge variant="outline" className="text-xs">
-                                {review.eventType}
-                              </Badge>
-                            )}
-                            {review.artistName && review.artistDivision && (
-                              <span className="flex items-center gap-1">
-                                {review.artistName} - {review.artistDivision}
-                              </span>
-                            )}
-                            {review.artistMarket && (
-                              <span className="flex items-center gap-1">
-                                <MapPin className="w-3 h-3" />
-                                {review.artistMarket}
-                              </span>
-                            )}
-                            <span className="flex items-center gap-1">
-                              <Calendar className="w-3 h-3" />
-                              {review.eventDate 
-                                ? format(new Date(review.eventDate), 'MMM d, yyyy')
-                                : format(new Date(review.createdAt), 'MMM d, yyyy')}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 shrink-0">
                             <Switch
                               checked={review.visible}
                               onCheckedChange={(checked) => toggleVisibilityMutation.mutate({ id: review.id, visible: checked })}
                               disabled={toggleVisibilityMutation.isPending}
                               data-testid={`switch-visibility-${review.id}`}
                             />
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEdit(review)}
+                              data-testid={`button-edit-review-${review.id}`}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDelete(review)}
+                              data-testid={`button-delete-review-${review.id}`}
+                            >
+                              <Trash2 className="w-4 h-4 text-red-600" />
+                            </Button>
                           </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEdit(review)}
-                            data-testid={`button-edit-review-${review.id}`}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDelete(review)}
-                            data-testid={`button-delete-review-${review.id}`}
-                          >
-                            <Trash2 className="w-4 h-4 text-red-600" />
-                          </Button>
+                        </div>
+                        
+                        {/* Bottom row: Client info and metadata */}
+                        <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1 font-medium">
+                            <User className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{review.clientName}</span>
+                          </span>
+                          {review.eventType && (
+                            <Badge variant="outline" className="text-xs shrink-0">
+                              {review.eventType}
+                            </Badge>
+                          )}
+                          {review.artistName && review.artistDivision && (
+                            <span className="flex items-center gap-1 truncate">
+                              <span className="truncate">{review.artistName} - {review.artistDivision}</span>
+                            </span>
+                          )}
+                          {review.artistMarket && (
+                            <span className="flex items-center gap-1 shrink-0">
+                              <MapPin className="w-3 h-3" />
+                              {review.artistMarket}
+                            </span>
+                          )}
+                          <span className="flex items-center gap-1 shrink-0">
+                            <Calendar className="w-3 h-3" />
+                            {review.eventDate 
+                              ? format(new Date(review.eventDate), 'MMM d, yyyy')
+                              : format(new Date(review.createdAt), 'MMM d, yyyy')}
+                          </span>
                         </div>
                       </div>
                     </CardHeader>
