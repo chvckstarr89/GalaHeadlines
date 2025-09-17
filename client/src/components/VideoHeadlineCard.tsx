@@ -81,12 +81,12 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
       data-testid={`card-video-${headline.id}`}
     >
       <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${cardSizeClass} flex flex-col w-full`}>
-        <div className={`flex-1 relative ${headline.cardType === 'video-of-the-week' ? 'aspect-[16/9]' : 'aspect-video'}`}>
+        <div className="flex-1 relative aspect-[16/9] bg-black">
           {showPlayer ? (
             // Full Vimeo Player
             <iframe
-              src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&title=0&byline=0&portrait=0`}
-              className="w-full h-full"
+              src={`https://player.vimeo.com/video/${vimeoId}?badge=0&autopause=0&player_id=0&app_id=58479&title=0&byline=0&portrait=0`}
+              className="w-full h-full absolute inset-0"
               frameBorder="0"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
