@@ -209,7 +209,7 @@ export const InfiniteMovingCards = ({
         {[...(reviews || []), ...(reviews || [])].map((review, idx) => {
           const status = getReviewStatus(review.rating, review.featured);
           const { text: truncatedContent, isTruncated } = truncateText(review.content);
-          const displayTitle = `${review.artistName || 'Bellagala'} • ${review.artistDivision || 'Team'} • ${review.eventType}`;
+          const displayTitle = `${review.artistName || 'Bellagala'} • ${review.artistDivision || 'Team'}`;
           
           return (
             <li
