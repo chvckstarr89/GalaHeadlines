@@ -157,8 +157,11 @@ export default function MediaCarousel({
             <Button
               variant="ghost"
               size="icon"
-              className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
-              onClick={goToPrevious}
+              className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm z-20"
+              onClick={(e) => {
+                e.stopPropagation();
+                goToPrevious();
+              }}
               data-testid="button-carousel-previous"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -167,8 +170,11 @@ export default function MediaCarousel({
             <Button
               variant="ghost"
               size="icon"
-              className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm"
-              onClick={goToNext}
+              className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm z-20"
+              onClick={(e) => {
+                e.stopPropagation();
+                goToNext();
+              }}
               data-testid="button-carousel-next"
             >
               <ChevronRight className="w-5 h-5" />
@@ -214,12 +220,16 @@ export default function MediaCarousel({
             {media.map((_, index) => (
               <button
                 key={index}
-                onClick={() => goToIndex(index)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  goToIndex(index);
+                }}
                 className="relative h-1 bg-white/30 rounded-full transition-all duration-300 hover:bg-white/50"
                 style={{
                   width: index === currentIndex ? '24px' : '8px',
                 }}
                 aria-label={`Go to media ${index + 1}`}
+                data-testid={`button-carousel-dot-${index}`}
               >
                 {index === currentIndex && (
                   <div className="absolute inset-0 bg-white rounded-full transition-all duration-300" />
