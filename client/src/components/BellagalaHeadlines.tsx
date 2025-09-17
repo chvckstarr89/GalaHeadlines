@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Users, BarChart3, Calendar, Loader2, AlertCircle } from 'lucide-react';
+import { getEnhancedCardLayout } from '@/lib/layout';
 import { AuroraBrandInverse } from './AuroraBackground';
 import TrueMasonryGrid, { MasonryItem } from './TrueMasonryGrid';
 import { MasonryWithFocus, FocusableCard } from './MasonryWithFocus';
@@ -375,8 +376,9 @@ export default function BellagalaHeadlines() {
               // Check cardType first - Gallery of the Week and Video of the Week get special treatment
               if (headline.cardType === 'gallery-of-the-week') {
                 // Gallery of the Week should use VisualHeadlineCard for image galleries
+                const galleryLayout = getEnhancedCardLayout(isSingleVideoMode ? 'extra-large' : 'large', 'gallery-of-the-week');
                 return (
-                  <FocusableCard key={content.key} cardId={content.key}>
+                  <FocusableCard key={content.key} cardId={content.key} columnSpan={galleryLayout.masonrySpan}>
                     <VisualHeadlineCard
                       headline={{
                         ...headline,
@@ -391,8 +393,9 @@ export default function BellagalaHeadlines() {
               
               if (headline.cardType === 'video-of-the-week') {
                 // Video of the Week should use VideoHeadlineCard for video content
+                const videoLayout = getEnhancedCardLayout(isSingleVideoMode ? 'extra-large' : 'large', 'video-of-the-week');
                 return (
-                  <FocusableCard key={content.key} cardId={content.key}>
+                  <FocusableCard key={content.key} cardId={content.key} columnSpan={videoLayout.masonrySpan}>
                     <VideoHeadlineCard
                       headline={{
                         ...headline,
