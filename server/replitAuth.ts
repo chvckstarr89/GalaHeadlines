@@ -142,13 +142,16 @@ export async function setupAuth(app: Express) {
           return res.status(500).json({ message: "Login failed" });
         }
         
-        // Ensure user exists in storage
+        // Ensure user exists in storage and track login session
         storage.upsertUser({
           id: "dev-admin-user",
           email: "dev-admin@localhost",
           firstName: "Dev",
           lastName: "Admin",
           profileImageUrl: "https://via.placeholder.com/150",
+        }).then(() => {
+          // Track the login session
+          return storage.updateUserLogin("dev-admin-user");
         }).catch(console.error);
         
         console.log("Development user logged in successfully");
@@ -185,6 +188,13 @@ export async function setupAuth(app: Express) {
         const user = {};
         updateUserSession(user, tokens);
         await upsertUser(tokens.claims());
+        
+        // Track the login session
+        const userId = tokens.claims()?.sub;
+        if (userId) {
+          await storage.updateUserLogin(userId);
+        }
+        
         verified(null, user);
       } catch (error) {
         console.error("Error in auth verify function:", error);

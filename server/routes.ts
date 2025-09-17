@@ -45,6 +45,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
   await setupAuth(app);
 
+  // ENGAGEMENT TRACKING MIDDLEWARE
+  // Middleware to track user activity (page views and last active time)
+  const trackUserActivity = async (req: any, res: any, next: any) => {
+    // Only track for authenticated users
+    if (req.isAuthenticated() && req.user?.claims?.sub) {
+      const userId = req.user.claims.sub;
+      
+      // Update user activity asynchronously without blocking the request
+      storage.updateUserActivity(userId).catch(error => {
+        console.error(`Failed to track activity for user ${userId}:`, error);
+      });
+    }
+    
+    next();
+  };
+
+  // Apply activity tracking middleware to all API routes
+  app.use('/api', trackUserActivity);
+
   // Alias routes for testing compatibility 
   app.get('/login', (req, res) => res.redirect('/api/login'));
   app.get('/logout', (req, res) => res.redirect('/api/logout'));

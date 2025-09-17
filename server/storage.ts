@@ -128,6 +128,10 @@ export interface IStorage {
   createHeadlineComment(userId: string | null, comment: InsertHeadlineComment): Promise<HeadlineComment>;
   updateHeadlineComment(id: string, updates: Partial<InsertHeadlineComment>, actorId: string, isAdmin?: boolean): Promise<HeadlineComment | undefined>;
   deleteHeadlineComment(id: string, actorId: string, isAdmin?: boolean): Promise<boolean>;
+
+  // User engagement tracking operations
+  updateUserActivity(userId: string): Promise<boolean>; // Updates lastActiveAt and increments pageViews
+  updateUserLogin(userId: string): Promise<boolean>; // Updates lastLoginAt and increments sessionCount
 }
 
 export class DatabaseStorage implements IStorage {
@@ -845,6 +849,43 @@ export class DatabaseStorage implements IStorage {
     });
     
     return success;
+  }
+
+  // User engagement tracking operations
+  async updateUserActivity(userId: string): Promise<boolean> {
+    try {
+      const result = await db
+        .update(users)
+        .set({
+          lastActiveAt: new Date(),
+          pageViews: sql`${users.pageViews} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+      
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      console.error("Error updating user activity:", error);
+      return false;
+    }
+  }
+
+  async updateUserLogin(userId: string): Promise<boolean> {
+    try {
+      const result = await db
+        .update(users)
+        .set({
+          lastLoginAt: new Date(),
+          sessionCount: sql`${users.sessionCount} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+      
+      return (result.rowCount ?? 0) > 0;
+    } catch (error) {
+      console.error("Error updating user login:", error);
+      return false;
+    }
   }
 }
 
