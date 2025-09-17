@@ -769,7 +769,7 @@ const ReviewsTab = () => {
             control={form.control}
             name="eventType"
             render={({ field }) => (
-              <FormItem>
+              <>
                 <FormLabel>Event Type *</FormLabel>
                 <FormControl>
                   <Select value={field.value} onValueChange={field.onChange}>
@@ -786,7 +786,7 @@ const ReviewsTab = () => {
                   </Select>
                 </FormControl>
                 <FormMessage />
-              </FormItem>
+              </>
             )}
           />
           <FormField
