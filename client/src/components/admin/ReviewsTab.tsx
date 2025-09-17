@@ -1204,7 +1204,7 @@ const ReviewsTab = () => {
                     Upload a CSV file with the following column headers:
                   </p>
                   <code className="text-xs bg-background p-2 rounded block">
-                    Rating,Content,Client Name,Artist Name,Artist Division,Artist Market,Event Type,Event Date,Featured,Visible
+                    Rating,Content,Client Name,Artist Name,Artist Division,Artist Market,Event Date,Featured,Visible
                   </code>
                   <p className="text-xs text-muted-foreground mt-2">
                     * Only Rating, Content, and Client Name are required
@@ -1228,7 +1228,6 @@ Client: John Smith
 Artist: Jane Doe
 Division: Photography
 Market: Minnesota
-Event: Wedding
 Date: 2024-01-15
 Featured: true
 Visible: true`}
