@@ -118,7 +118,7 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
 
               {/* Quick announcement - prominently displayed */}
               {headline.subtitle && (
-                <p className="text-base font-semibold leading-relaxed mb-4" style={{ color: 'hsl(var(--text-headline))' }}>
+                <p className="text-base font-normal font-serif leading-relaxed mb-4" style={{ color: 'hsl(var(--text-headline))' }}>
                   {headline.subtitle}
                 </p>
               )}
