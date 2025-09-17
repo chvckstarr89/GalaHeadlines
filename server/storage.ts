@@ -1,4 +1,4 @@
-import { and, eq, desc, asc, count, sql } from "drizzle-orm";
+import { and, eq, desc, asc, count, sql, or, ilike, gt, isNull } from "drizzle-orm";
 import { db } from "./db";
 import {
   type User,
@@ -23,7 +23,18 @@ import {
   type InsertUserLike,
   type HeadlineComment,
   type InsertHeadlineComment,
+  type Invite,
+  type InsertInvite,
+  type AuditLog,
+  type InsertAuditLog,
+  type UserQuery,
+  type RoleUpdate,
+  type StatusUpdate,
+  type InviteCreate,
+  type AuditQuery,
   users,
+  invites,
+  auditLogs,
   mediaAssets,
   headlines,
   headlineMedia,
@@ -35,6 +46,8 @@ import {
   userLikes,
   headlineComments,
 } from "@shared/schema";
+
+import { randomBytes } from "crypto";
 
 export interface IStorage {
   // User operations (Replit Auth compatible)
@@ -109,6 +122,27 @@ export interface IStorage {
   createHeadlineComment(userId: string | null, comment: InsertHeadlineComment): Promise<HeadlineComment>;
   updateHeadlineComment(id: string, updates: Partial<InsertHeadlineComment>, actorId: string, isAdmin?: boolean): Promise<HeadlineComment | undefined>;
   deleteHeadlineComment(id: string, actorId: string, isAdmin?: boolean): Promise<boolean>;
+
+  // User management operations
+  getUserByEmail(email: string): Promise<User | undefined>;
+  listUsers(query: UserQuery): Promise<User[]>;
+  updateUserRole(id: string, roleData: RoleUpdate, actorId: string): Promise<User | undefined>;
+  updateUserStatus(id: string, statusData: StatusUpdate, actorId: string): Promise<User | undefined>;
+  activateUser(id: string, actorId: string): Promise<User | undefined>;
+  suspendUser(id: string, actorId: string): Promise<User | undefined>;
+  updateLastLogin(id: string): Promise<void>;
+
+  // Invite management operations
+  createInvite(inviteData: InviteCreate, inviterId: string): Promise<Invite>;
+  getInviteByToken(token: string): Promise<Invite | undefined>;
+  getInviteByEmail(email: string): Promise<Invite | undefined>;
+  acceptInvite(token: string, userId: string): Promise<{ invite: Invite; user: User } | undefined>;
+  listInvites(query: { email?: string; limit?: number; offset?: number }): Promise<Invite[]>;
+  revokeInvite(id: string, actorId: string): Promise<boolean>;
+
+  // Audit log operations
+  createAuditLog(logData: InsertAuditLog): Promise<AuditLog>;
+  listAuditLogs(query: AuditQuery): Promise<AuditLog[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -710,6 +744,302 @@ export class DatabaseStorage implements IStorage {
     });
     
     return success;
+  }
+
+  // User management operations
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.email, email));
+    return result[0];
+  }
+
+  async listUsers(query: UserQuery): Promise<User[]> {
+    const conditions = [];
+    
+    // Search by name or email
+    if (query.q) {
+      const searchTerm = `%${query.q}%`;
+      conditions.push(
+        or(
+          ilike(users.firstName, searchTerm),
+          ilike(users.lastName, searchTerm),
+          ilike(users.email, searchTerm)
+        )
+      );
+    }
+    
+    // Filter by role
+    if (query.role) {
+      conditions.push(eq(users.role, query.role));
+    }
+    
+    // Filter by status
+    if (query.status) {
+      conditions.push(eq(users.status, query.status));
+    }
+    
+    const baseQuery = db.select().from(users);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(users.createdAt));
+    const limitedQuery = orderedQuery.limit(query.limit || 20);
+    const offsetQuery = limitedQuery.offset(query.offset || 0);
+    
+    return await offsetQuery;
+  }
+
+  async updateUserRole(id: string, roleData: RoleUpdate, actorId: string): Promise<User | undefined> {
+    const result = await db.transaction(async (tx) => {
+      // Update user role
+      const updated = await tx.update(users)
+        .set({
+          role: roleData.role,
+          // Update isAdmin for backward compatibility
+          isAdmin: roleData.role === 'admin',
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, id))
+        .returning();
+      
+      if (updated.length > 0) {
+        // Create audit log
+        await tx.insert(auditLogs).values({
+          actorId,
+          action: 'user_role_changed',
+          entityType: 'user',
+          entityId: id,
+          metadata: { newRole: roleData.role }
+        });
+        
+        return updated[0];
+      }
+      return undefined;
+    });
+    
+    return result;
+  }
+
+  async updateUserStatus(id: string, statusData: StatusUpdate, actorId: string): Promise<User | undefined> {
+    const result = await db.transaction(async (tx) => {
+      const updated = await tx.update(users)
+        .set({
+          status: statusData.status,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, id))
+        .returning();
+      
+      if (updated.length > 0) {
+        await tx.insert(auditLogs).values({
+          actorId,
+          action: 'user_status_changed',
+          entityType: 'user',
+          entityId: id,
+          metadata: { newStatus: statusData.status }
+        });
+        
+        return updated[0];
+      }
+      return undefined;
+    });
+    
+    return result;
+  }
+
+  async activateUser(id: string, actorId: string): Promise<User | undefined> {
+    return this.updateUserStatus(id, { status: 'active' }, actorId);
+  }
+
+  async suspendUser(id: string, actorId: string): Promise<User | undefined> {
+    return this.updateUserStatus(id, { status: 'suspended' }, actorId);
+  }
+
+  async updateLastLogin(id: string): Promise<void> {
+    await db.update(users)
+      .set({ 
+        lastLoginAt: new Date(),
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, id));
+  }
+
+  // Invite management operations
+  async createInvite(inviteData: InviteCreate, inviterId: string): Promise<Invite> {
+    // Generate secure token
+    const token = randomBytes(32).toString('hex');
+    
+    // Set expiration (7 days from now)
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+    
+    const result = await db.transaction(async (tx) => {
+      // First, delete any existing pending invites for this email to allow re-invites
+      await tx.delete(invites)
+        .where(and(
+          eq(invites.email, inviteData.email),
+          isNull(invites.acceptedAt)
+        ));
+      
+      const invite = await tx.insert(invites).values({
+        email: inviteData.email,
+        role: inviteData.role,
+        inviterId,
+        token,
+        expiresAt
+      }).returning();
+      
+      // Create audit log
+      await tx.insert(auditLogs).values({
+        actorId: inviterId,
+        action: 'invite_sent',
+        entityType: 'invite',
+        entityId: invite[0].id,
+        metadata: { email: inviteData.email, role: inviteData.role }
+      });
+      
+      return invite[0];
+    });
+    
+    return result;
+  }
+
+  async getInviteByToken(token: string): Promise<Invite | undefined> {
+    const result = await db.select().from(invites)
+      .where(and(
+        eq(invites.token, token),
+        gt(invites.expiresAt, new Date()),
+        isNull(invites.acceptedAt)
+      ));
+    return result[0];
+  }
+
+  async getInviteByEmail(email: string): Promise<Invite | undefined> {
+    const result = await db.select().from(invites)
+      .where(and(
+        eq(invites.email, email),
+        gt(invites.expiresAt, new Date()),
+        isNull(invites.acceptedAt)
+      ))
+      .orderBy(desc(invites.createdAt));
+    return result[0];
+  }
+
+  async acceptInvite(token: string, userId: string): Promise<{ invite: Invite; user: User } | undefined> {
+    const invite = await this.getInviteByToken(token);
+    if (!invite) return undefined;
+    
+    const result = await db.transaction(async (tx) => {
+      // Mark invite as accepted
+      const acceptedInvite = await tx.update(invites)
+        .set({ acceptedAt: new Date() })
+        .where(eq(invites.id, invite.id))
+        .returning();
+      
+      // Update user role and status
+      const updatedUser = await tx.update(users)
+        .set({
+          role: invite.role,
+          status: 'active',
+          isAdmin: invite.role === 'admin',
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId))
+        .returning();
+      
+      // Create audit log
+      await tx.insert(auditLogs).values({
+        actorId: userId,
+        action: 'invite_accepted',
+        entityType: 'invite',
+        entityId: invite.id,
+        metadata: { email: invite.email, role: invite.role }
+      });
+      
+      return {
+        invite: acceptedInvite[0],
+        user: updatedUser[0]
+      };
+    });
+    
+    return result;
+  }
+
+  async listInvites(query: { email?: string; limit?: number; offset?: number }): Promise<Invite[]> {
+    const conditions = [];
+    
+    if (query.email) {
+      conditions.push(eq(invites.email, query.email));
+    }
+    
+    // Only show pending invites (not expired or accepted)
+    conditions.push(
+      and(
+        gt(invites.expiresAt, new Date()),
+        isNull(invites.acceptedAt)
+      )
+    );
+    
+    const baseQuery = db.select().from(invites);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(invites.createdAt));
+    const limitedQuery = orderedQuery.limit(query.limit || 20);
+    const offsetQuery = limitedQuery.offset(query.offset || 0);
+    
+    return await offsetQuery;
+  }
+
+  async revokeInvite(id: string, actorId: string): Promise<boolean> {
+    const result = await db.transaction(async (tx) => {
+      // Mark invite as expired by setting expiresAt to past
+      const revoked = await tx.update(invites)
+        .set({ expiresAt: new Date(0) }) // Set to epoch time
+        .where(eq(invites.id, id))
+        .returning();
+      
+      if (revoked.length > 0) {
+        await tx.insert(auditLogs).values({
+          actorId,
+          action: 'invite_revoked',
+          entityType: 'invite',
+          entityId: id,
+          metadata: { email: revoked[0].email }
+        });
+        
+        return true;
+      }
+      
+      return false;
+    });
+    
+    return result;
+  }
+
+  // Audit log operations
+  async createAuditLog(logData: InsertAuditLog): Promise<AuditLog> {
+    const result = await db.insert(auditLogs).values(logData as any).returning();
+    return result[0];
+  }
+
+  async listAuditLogs(query: AuditQuery): Promise<AuditLog[]> {
+    const conditions = [];
+    
+    if (query.entityType) {
+      conditions.push(eq(auditLogs.entityType, query.entityType));
+    }
+    
+    if (query.entityId) {
+      conditions.push(eq(auditLogs.entityId, query.entityId));
+    }
+    
+    if (query.actorId) {
+      conditions.push(eq(auditLogs.actorId, query.actorId));
+    }
+    
+    const baseQuery = db.select().from(auditLogs);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(auditLogs.createdAt));
+    const limitedQuery = orderedQuery.limit(query.limit || 50);
+    const offsetQuery = limitedQuery.offset(query.offset || 0);
+    
+    return await offsetQuery;
   }
 }
 
