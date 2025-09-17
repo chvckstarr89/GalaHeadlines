@@ -320,14 +320,177 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
-    return next();
+    
+    // Save session to persist updated tokens
+    (req as any).session.save((saveErr: any) => {
+      if (saveErr) {
+        console.error("Session save error after token refresh:", saveErr);
+      }
+      return next();
+    });
   } catch (error) {
     res.status(401).json({ message: "Unauthorized" });
     return;
   }
 };
 
+// Role-based authorization middleware
+type UserRole = "admin" | "editor" | "viewer" | "pending" | "suspended";
+type UserStatus = "active" | "suspended" | "invited";
+
+interface AuthorizedUser {
+  id: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  isAdmin: boolean;
+}
+
+// Helper function to get and validate user from database
+const getAuthorizedUser = async (req: any): Promise<AuthorizedUser | null> => {
+  if (!req.isAuthenticated()) {
+    return null;
+  }
+
+  const user = req.user as any;
+  if (!user.expires_at) {
+    return null;
+  }
+
+  // Handle development user
+  if (isDev && user.claims?.sub === "dev-admin-user") {
+    return {
+      id: "dev-admin-user",
+      email: "dev-admin@localhost",
+      role: "admin" as UserRole,
+      status: "active" as UserStatus,
+      isAdmin: true
+    };
+  }
+
+  // Check token expiry and refresh if needed for OIDC users
+  const now = Math.floor(Date.now() / 1000);
+  if (now > user.expires_at) {
+    const refreshToken = user.refresh_token;
+    if (!refreshToken) {
+      return null;
+    }
+
+    try {
+      const config = await getOidcConfig();
+      const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
+      updateUserSession(user, tokenResponse);
+      
+      // Save session to persist updated tokens - await to prevent race conditions
+      try {
+        await new Promise<void>((resolve, reject) => {
+          (req as any).session.save((saveErr: any) => {
+            if (saveErr) {
+              console.error("Session save error after token refresh in getAuthorizedUser:", saveErr);
+              reject(saveErr);
+            } else {
+              resolve();
+            }
+          });
+        });
+      } catch (saveError) {
+        console.error("Failed to save session after token refresh:", saveError);
+        return null;
+      }
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Get user from database
+  try {
+    const userId = user.claims.sub;
+    const dbUser = await storage.getUser(userId);
+    if (!dbUser) {
+      return null;
+    }
+
+    // Update last login time
+    await storage.updateLastLogin(userId);
+
+    return {
+      id: dbUser.id,
+      email: dbUser.email || "unknown@example.com",
+      role: (dbUser.role as UserRole) || "pending",
+      status: (dbUser.status as UserStatus) || "active",
+      isAdmin: dbUser.isAdmin || false
+    };
+  } catch (error) {
+    console.error("Error getting user from database:", error);
+    return null;
+  }
+};
+
+// Enhanced authentication middleware that adds user info to request
+export const authenticateUser: RequestHandler = async (req: any, res, next) => {
+  const authorizedUser = await getAuthorizedUser(req);
+  
+  if (!authorizedUser) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  // Check if user is suspended (by status or role)
+  if (authorizedUser.status === "suspended" || authorizedUser.role === "suspended") {
+    return res.status(403).json({ message: "Account suspended" });
+  }
+
+  // Check if user is invited (not yet activated)
+  if (authorizedUser.status === "invited") {
+    return res.status(403).json({ message: "Account activation required" });
+  }
+
+  // Check if user is pending (invited but not activated)
+  if (authorizedUser.role === "pending") {
+    return res.status(403).json({ message: "Account activation required" });
+  }
+
+  // Add user info to request for use in route handlers
+  req.authorizedUser = authorizedUser;
+  next();
+};
+
+// Role-based authorization middleware factory
+export const requireRole = (...allowedRoles: UserRole[]): RequestHandler => {
+  return async (req: any, res, next) => {
+    const authorizedUser = await getAuthorizedUser(req);
+    
+    if (!authorizedUser) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    // Check if user is suspended (by status or role)
+    if (authorizedUser.status === "suspended" || authorizedUser.role === "suspended") {
+      return res.status(403).json({ message: "Account suspended" });
+    }
+
+    // Check if user is invited (not yet activated)
+    if (authorizedUser.status === "invited") {
+      return res.status(403).json({ message: "Account activation required" });
+    }
+
+    // Check if user is pending
+    if (authorizedUser.role === "pending") {
+      return res.status(403).json({ message: "Account activation required" });
+    }
+
+    // Check if user has required role
+    if (!allowedRoles.includes(authorizedUser.role)) {
+      return res.status(403).json({ message: "Insufficient permissions" });
+    }
+
+    // Add user info to request for use in route handlers
+    req.authorizedUser = authorizedUser;
+    next();
+  };
+};
+
 // Admin middleware - checks if user is authenticated and has admin privileges
+// Maintained for backward compatibility
 export const isAdmin: RequestHandler = async (req, res, next) => {
   const user = req.user as any;
 
@@ -352,6 +515,23 @@ export const isAdmin: RequestHandler = async (req, res, next) => {
       const config = await getOidcConfig();
       const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
       updateUserSession(user, tokenResponse);
+      
+      // Save session to persist updated tokens - await to prevent race conditions
+      try {
+        await new Promise<void>((resolve, reject) => {
+          (req as any).session.save((saveErr: any) => {
+            if (saveErr) {
+              console.error("Session save error after token refresh:", saveErr);
+              reject(saveErr);
+            } else {
+              resolve();
+            }
+          });
+        });
+      } catch (saveError) {
+        console.error("Failed to save session after token refresh:", saveError);
+        return res.status(401).json({ message: "Unauthorized" });
+      }
     } catch (error) {
       return res.status(401).json({ message: "Unauthorized" });
     }
@@ -361,12 +541,31 @@ export const isAdmin: RequestHandler = async (req, res, next) => {
   try {
     const userId = user.claims.sub;
     const dbUser = await storage.getUser(userId);
-    if (!dbUser || !dbUser.isAdmin) {
+    if (!dbUser || (!dbUser.isAdmin && dbUser.role !== "admin")) {
       return res.status(403).json({ message: "Admin access required" });
     }
+    
+    // Check if user is suspended (by status or role)
+    if (dbUser.status === "suspended" || dbUser.role === "suspended") {
+      return res.status(403).json({ message: "Account suspended" });
+    }
+
+    // Check if user is pending
+    if (dbUser.role === "pending") {
+      return res.status(403).json({ message: "Account activation required" });
+    }
+
+    // Update last login time
+    await storage.updateLastLogin(userId);
+    
     return next();
   } catch (error) {
     console.error("Error checking admin status:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };
+
+// Convenience middleware for common role combinations
+export const requireAdmin = requireRole("admin");
+export const requireEditor = requireRole("admin", "editor");
+export const requireViewer = requireRole("admin", "editor", "viewer");
