@@ -92,6 +92,151 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // USER MANAGEMENT ROUTES (Admin only)
+  // GET /api/users - List all users with pagination and filtering
+  app.get('/api/users', isAdmin, async (req, res) => {
+    try {
+      const {
+        isAdmin: filterAdmin,
+        limit = 50,
+        offset = 0,
+        search,
+        sortBy = 'createdAt',
+        sortOrder = 'desc'
+      } = req.query;
+
+      const options: any = {
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+        sortBy: sortBy as "createdAt" | "lastLoginAt" | "lastActiveAt" | "pageViews" | "sessionCount",
+        sortOrder: sortOrder as "asc" | "desc",
+      };
+
+      if (filterAdmin !== undefined) {
+        options.isAdmin = filterAdmin === 'true';
+      }
+      if (search) {
+        options.search = search as string;
+      }
+
+      // Get users and total count in parallel
+      const [users, totalCount] = await Promise.all([
+        storage.getUsers(options),
+        storage.getUsersCount({ 
+          isAdmin: options.isAdmin, 
+          search: options.search 
+        })
+      ]);
+
+      res.json({
+        users,
+        pagination: {
+          total: totalCount,
+          offset: options.offset,
+          limit: options.limit,
+          hasMore: options.offset + options.limit < totalCount
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  // GET /api/users/analytics - Get user engagement statistics
+  app.get('/api/users/analytics', isAdmin, async (req, res) => {
+    try {
+      const analytics = await storage.getUserAnalytics();
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching user analytics:", error);
+      res.status(500).json({ message: "Failed to fetch user analytics" });
+    }
+  });
+
+  // PATCH /api/users/:id/role - Update user admin status
+  app.patch('/api/users/:id/role', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { isAdmin: newAdminStatus } = req.body;
+
+      if (typeof newAdminStatus !== 'boolean') {
+        return res.status(400).json({ 
+          message: "Invalid request data", 
+          errors: [{ field: "isAdmin", message: "Must be a boolean value" }]
+        });
+      }
+
+      // Prevent users from removing their own admin status
+      const currentUserId = (req as any).user?.claims?.sub;
+      if (currentUserId === id && newAdminStatus === false) {
+        return res.status(400).json({ 
+          message: "Cannot remove your own admin privileges" 
+        });
+      }
+
+      const updatedUser = await storage.updateUserRole(id, newAdminStatus);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user role:", error);
+      res.status(500).json({ message: "Failed to update user role" });
+    }
+  });
+
+  // PATCH /api/users/:id - Update user profile information (admin only)
+  app.patch('/api/users/:id', isAdmin, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+
+      // Validate that we're only updating allowed fields
+      const allowedFields = ['firstName', 'lastName', 'email', 'profileImageUrl'];
+      const updateData: any = {};
+      
+      for (const field of allowedFields) {
+        if (updates[field] !== undefined) {
+          updateData[field] = updates[field];
+        }
+      }
+
+      // Prevent updating sensitive fields through this endpoint
+      if (updates.isAdmin !== undefined) {
+        return res.status(400).json({ 
+          message: "Use the /role endpoint to update admin status" 
+        });
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        return res.status(400).json({ 
+          message: "No valid fields provided for update" 
+        });
+      }
+
+      // Check if user exists first
+      const existingUser = await storage.getUser(id);
+      if (!existingUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Update user data
+      const updatedUser = await storage.upsertUser({
+        id: existingUser.id,
+        email: existingUser.email,
+        ...updateData,
+      });
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
   // HEADLINES ROUTES
   // GET /api/headlines - Public route to fetch headlines (admin sees all)
   app.get('/api/headlines', async (req: any, res) => {
