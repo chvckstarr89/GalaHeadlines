@@ -81,64 +81,66 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
       onClick={handleCardClick}
       data-testid={`card-video-${headline.id}`}
     >
-      <Card className={`bg-white border border-gray-200 shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative group ${cardSizeClass} flex flex-col w-full`}>
-        <div className="flex-1 relative aspect-[16/9] bg-black">
-          {showPlayer ? (
-            // Full Vimeo Player
-            <iframe
-              src={`https://player.vimeo.com/video/${vimeoId}?badge=0&autopause=0&player_id=0&app_id=58479&title=0&byline=0&portrait=0`}
-              className="w-full h-full absolute inset-0"
-              frameBorder="0"
-              allow="autoplay; fullscreen; picture-in-picture"
-              allowFullScreen
-              title={headline.title}
+      Analysis of the Current Video Card Issue
+      From examining your code, I've identified the key components and the exact issue with your "Gallery of the Week" video card not showing in 16:9 format:
+
+      Current Code Structure:
+      BellagalaHeadlines.tsx: Conditionally renders VideoHeadlineCard for both 'gallery-of-the-week' and 'video-of-the-week' card types
+      VideoHeadlineCard.tsx: The component that renders the video cards with sizing logic
+      layout.ts: Contains the sizing utilities (sizeToMinHeight, sizeToColClass)
+      The Problem:
+      In VideoHeadlineCard.tsx (line 84), there's a conditional check that only applies aspect-[16/9] to 'video-of-the-week' cards:
+
+      <div className={`flex-1 relative ${headline.cardType === 'video-of-the-week' ? 'aspect-[16/9]' : 'aspect-video'}`}>
+      For 'gallery-of-the-week' cards, it falls back to aspect-video which might not be enforcing the proper 16:9 ratio or video filling behavior you want.
+
+      Solutions to Achieve 16:9 Format with Proper Video Filling:
+      Solution 1: Update the Condition (Simplest)
+      In VideoHeadlineCard.tsx, change line 84 to include both card types:
+
+      <div className={`flex-1 relative ${headline.cardType === 'video-of-the-week' || headline.cardType === 'gallery-of-the-week' ? 'aspect-[16/9]' : 'aspect-video'}`}>
+      Solution 2: More Robust Approach
+      Replace the entire video container div (starting around line 84) with:
+
+      <div className="flex-1 relative aspect-[16/9] bg-black">
+        {showPlayer ? (
+          // Full Vimeo Player
+          <iframe
+            src={`https://player.vimeo.com/video/${vimeoId}?autoplay=1&title=0&byline=0&portrait=0`}
+            className="w-full h-full absolute inset-0"
+            frameBorder="0"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowFullScreen
+            title={headline.title}
+          />
+        ) : (
+          // Video Thumbnail with Overlay
+          <>
+            {/* Vimeo Thumbnail Background */}
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: `url(https://vumbnail.com/${vimeoId}.jpg)`
+              }}
             />
-          ) : (
-            // Video Thumbnail with Overlay
-            <>
-              {/* Vimeo Thumbnail Background */}
-              <div 
-                className="absolute inset-0 bg-cover bg-center"
-                style={{
-                  backgroundImage: `url(https://vumbnail.com/${vimeoId}.jpg)`
-                }}
-              />
-              
-              {/* Dark Overlay for Text Readability */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-              
-              {/* Video of the Week Badge */}
-              {headline.cardType === 'video-of-the-week' && (
-                <div className="absolute top-3 left-3 z-30">
-                  <Badge 
-                    className="bg-gradient-to-r from-red-500/30 to-pink-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold"
-                    data-testid="badge-of-week-video"
-                  >
-                    <Play className="w-3 h-3 mr-1" />
-                    VIDEO OF THE WEEK
-                  </Badge>
-                </div>
-              )}
-              
-              {/* Center Play Button - Positioned independently for perfect centering */}
-              <div className="absolute inset-0 flex items-center justify-center z-20">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handlePlayClick}
-                  className={`rounded-full bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30 hover:scale-110 transition-all ${
-                    isFullScreen 
-                      ? 'w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28' 
-                      : 'w-16 h-16'
-                  }`}
-                  data-testid={`button-play-${headline.id}`}
+
+            {/* Dark Overlay for Text Readability */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+            {/* Video of the Week Badge */}
+            {headline.cardType === 'video-of-the-week' && (
+              <div className="absolute top-3 left-3 z-30">
+                <Badge 
+                  className="bg-gradient-to-r from-red-500/30 to-pink-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold"
+                  data-testid="badge-of-week-video"
                 >
-                  <Play className={`text-white ml-1 ${
-                    isFullScreen 
-                      ? 'w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14' 
-                      : 'w-8 h-8'
-                  }`} />
-                </Button>
+            {/* Play Button - Positioned independently for perfect centering */}
+            <button
+              onClick={handlePlayClick}
+              className="absolute inset-0 flex items-center justify-center group hover:scale-110 transition-transform duration-200"
+              aria-label="Play video"
+            >
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/30 group-hover:bg-white/30 transition-colors">
+                <Play className="w-6 h-6 text-white ml-1" />
               </div>
               
               {/* Content Overlay */}
