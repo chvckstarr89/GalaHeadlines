@@ -1,4 +1,3 @@
-getEnhancedCardLayoutgetEnhancedCardLayout92;
 // Centralized layout helpers for dynamic column spanning based on card size
 
 export type CardSize = "small" | "medium" | "large" | "extra-large";
