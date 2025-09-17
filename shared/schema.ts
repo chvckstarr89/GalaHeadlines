@@ -150,7 +150,7 @@ export const reviews = pgTable("reviews", {
   artistName: text("artist_name"),
   artistDivision: text("artist_division"), // Photography, Videography, etc.
   artistMarket: text("artist_market"), // Minnesota, Wisconsin, etc.
-  eventType: text("event_type").notNull(), // Wedding, Corporate, etc.
+  eventType: text("event_type").default("Wedding"), // All reviews are weddings
   eventDate: timestamp("event_date"),
   featured: boolean("featured").default(false),
   visible: boolean("visible").notNull().default(true),
@@ -250,6 +250,7 @@ export const insertReviewSchema = createInsertSchema(reviews).omit({
   createdAt: true,
   updatedAt: true,
 }).extend({
+  eventType: z.string().optional().default("Wedding"),
   eventDate: z.union([
     z.string().optional(),
     z.date().optional(),

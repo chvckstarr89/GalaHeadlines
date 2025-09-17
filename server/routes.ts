@@ -802,7 +802,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const review = await storage.createReview(result.data);
+      // Ensure eventType is always set to "Wedding" since all reviews are weddings
+      const reviewData = { 
+        ...result.data, 
+        eventType: result.data.eventType || "Wedding" 
+      };
+      
+      const review = await storage.createReview(reviewData);
       res.status(201).json(review);
     } catch (error) {
       console.error("Error creating review:", error);
