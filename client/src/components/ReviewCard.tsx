@@ -91,9 +91,6 @@ export default function ReviewCard({ review }: ReviewCardProps) {
                   FEATURED
                 </Badge>
               )}
-              <Badge variant="outline" className="bg-muted text-muted-foreground">
-                {review.eventType}
-              </Badge>
             </div>
           </div>
 
