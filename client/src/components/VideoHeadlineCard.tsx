@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Heart, Play, Camera, Video, Settings, TrendingUp, Megaphone, Users, Building2, Star } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { type VisualHeadline } from './VisualHeadlineCard';
 import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
 
@@ -105,6 +106,19 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
               
               {/* Dark Overlay for Text Readability */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+              
+              {/* Video of the Week Badge */}
+              {headline.cardType === 'video-of-the-week' && (
+                <div className="absolute top-3 left-3 z-30">
+                  <Badge 
+                    className="bg-gradient-to-r from-red-500/30 to-pink-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold"
+                    data-testid="badge-of-week-video"
+                  >
+                    <Play className="w-3 h-3 mr-1" />
+                    VIDEO OF THE WEEK
+                  </Badge>
+                </div>
+              )}
               
               {/* Center Play Button - Positioned independently for perfect centering */}
               <div className="absolute inset-0 flex items-center justify-center z-20">
