@@ -1372,11 +1372,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const inviterId = req.user.claims.sub;
       
-      // Debug logging to see what we're receiving
-      console.log("POST /api/invites - Received body:", JSON.stringify(req.body));
-      console.log("POST /api/invites - Content-Type:", req.get('Content-Type'));
-      console.log("POST /api/invites - InviterId:", inviterId);
-      
       // Create a minimal schema for frontend request validation (only email and role)
       const inviteRequestSchema = z.object({
         email: z.string().email("Invalid email address"),
@@ -1385,7 +1380,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const result = inviteRequestSchema.safeParse(req.body);
       if (!result.success) {
-        console.log("Invite validation failed:", JSON.stringify(result.error.errors, null, 2));
         return res.status(400).json({ 
           message: "Invalid request data",
           errors: result.error.errors 

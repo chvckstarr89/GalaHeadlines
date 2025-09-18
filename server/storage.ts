@@ -977,7 +977,26 @@ export class DatabaseStorage implements IStorage {
       )
     );
     
-    const baseQuery = db.select().from(invites);
+    // Join with users table to get inviter information
+    const baseQuery = db.select({
+      id: invites.id,
+      email: invites.email,
+      role: invites.role,
+      inviterId: invites.inviterId,
+      token: invites.token,
+      expiresAt: invites.expiresAt,
+      acceptedAt: invites.acceptedAt,
+      createdAt: invites.createdAt,
+      // Include inviter information
+      invitedBy: {
+        id: users.id,
+        email: users.email,
+        firstName: users.firstName,
+        lastName: users.lastName,
+      }
+    }).from(invites)
+      .leftJoin(users, eq(invites.inviterId, users.id));
+      
     const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
     const orderedQuery = whereQuery.orderBy(desc(invites.createdAt));
     const limitedQuery = orderedQuery.limit(query.limit || 20);

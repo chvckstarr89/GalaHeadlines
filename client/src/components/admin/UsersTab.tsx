@@ -431,7 +431,7 @@ const UsersTab = () => {
                   <div>
                     <p className="font-medium">{invite.email}</p>
                     <p className="text-sm text-muted-foreground">
-                      Invited by {invite.invitedBy.firstName} {invite.invitedBy.lastName}
+                      Invited by {invite.invitedBy?.firstName || 'Unknown'} {invite.invitedBy?.lastName || ''}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Expires: {new Date(invite.expiresAt).toLocaleDateString()}
