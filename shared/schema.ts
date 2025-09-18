@@ -327,12 +327,34 @@ export type InsertHeadlineComment = z.infer<typeof insertHeadlineCommentSchema>;
 export type InsertSalesSection = z.infer<typeof insertSalesSectionSchema>;
 export type InsertInvite = z.infer<typeof insertInviteSchema>;
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type InsertWeeklyPeriod = z.infer<typeof insertWeeklyPeriodSchema>;
+export type InsertContentSlot = z.infer<typeof insertContentSlotSchema>;
+export type InsertWeeklySubmission = z.infer<typeof insertWeeklySubmissionSchema>;
 export type RoleUpdate = z.infer<typeof roleUpdateSchema>;
 export type StatusUpdate = z.infer<typeof statusUpdateSchema>;
 export type UserQuery = z.infer<typeof userQuerySchema>;
 export type InviteCreate = z.infer<typeof inviteCreateSchema>;
 export type InviteAccept = z.infer<typeof inviteAcceptSchema>;
 export type AuditQuery = z.infer<typeof auditQuerySchema>;
+
+// Weekly content insert schemas
+export const insertWeeklyPeriodSchema = createInsertSchema(weeklyPeriods).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertContentSlotSchema = createInsertSchema(contentSlots).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertWeeklySubmissionSchema = createInsertSchema(weeklySubmissions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 // Select types
 export type User = typeof users.$inferSelect;
@@ -348,6 +370,9 @@ export type HeadlineComment = typeof headlineComments.$inferSelect;
 export type SalesSection = typeof salesSections.$inferSelect;
 export type Invite = typeof invites.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
+export type WeeklyPeriod = typeof weeklyPeriods.$inferSelect;
+export type ContentSlot = typeof contentSlots.$inferSelect;
+export type WeeklySubmission = typeof weeklySubmissions.$inferSelect;
 
 // Extended types for frontend use (with related data)
 export type HeadlineWithMedia = Headline & {
@@ -476,3 +501,77 @@ export const auditQuerySchema = z.object({
   limit: z.coerce.number().int().positive().max(100).default(50),
   offset: z.coerce.number().int().min(0).default(0),
 });
+
+// Weekly Content System Tables
+
+// Weekly periods table - tracks each publication week
+export const weeklyPeriods = pgTable("weekly_periods", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  year: integer("year").notNull(),
+  weekNumber: integer("week_number").notNull(), // ISO week number (1-53)
+  startDate: timestamp("start_date").notNull(), // Monday of the week
+  endDate: timestamp("end_date").notNull(), // Sunday of the week
+  status: text("status").$type<"draft" | "active" | "published" | "archived">().default("draft"),
+  title: text("title"), // "Week of January 15, 2024" or custom title
+  isActive: boolean("is_active").default(false), // Only one active week at a time
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  yearWeekIdx: index("weekly_periods_year_week_idx").on(table.year, table.weekNumber),
+  statusIdx: index("weekly_periods_status_idx").on(table.status),
+  isActiveIdx: index("weekly_periods_is_active_idx").on(table.isActive),
+}));
+
+// Content slots definition - defines what content types are needed each week
+export const contentSlots = pgTable("content_slots", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull().$type<"quote" | "video" | "gallery">(),
+  name: text("name").notNull(), // "Quote of the Week", "Video of the Week", etc.
+  description: text("description"), // Instructions for contributors
+  requiredRole: text("required_role").$type<"admin" | "editor" | "viewer">(), // Department-specific access
+  department: text("department").$type<"photography" | "videography" | "wow-factors" | "sales" | "marketing" | "operations" | "hr" | "company">(), // Department restriction
+  isActive: boolean("is_active").default(true),
+  displayOrder: integer("display_order").default(0),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  typeIdx: index("content_slots_type_idx").on(table.type),
+  departmentIdx: index("content_slots_department_idx").on(table.department),
+  isActiveIdx: index("content_slots_is_active_idx").on(table.isActive),
+}));
+
+// Weekly submissions - user contributions for each slot
+export const weeklySubmissions = pgTable("weekly_submissions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  weekId: varchar("week_id").notNull().references(() => weeklyPeriods.id, { onDelete: "cascade" }),
+  slotId: varchar("slot_id").notNull().references(() => contentSlots.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  
+  // Content fields - different types use different fields
+  title: text("title"), // For all types
+  content: text("content"), // Quote text, video description, gallery description
+  author: text("author"), // Quote author
+  artistName: text("artist_name"), // Video/Gallery artist
+  market: text("market"), // Video/Gallery market
+  externalUrl: text("external_url"), // Video link, full gallery link
+  mediaIds: text("media_ids").array(), // Gallery photo IDs (JSON array of media asset IDs)
+  
+  // Workflow fields
+  status: text("status").$type<"draft" | "submitted" | "approved" | "rejected" | "published">().default("draft"),
+  approvedBy: varchar("approved_by").references(() => users.id, { onDelete: "set null" }),
+  approvedAt: timestamp("approved_at"),
+  rejectionReason: text("rejection_reason"),
+  notes: text("notes"), // Admin notes
+  
+  // Metadata
+  isSelected: boolean("is_selected").default(false), // If multiple submissions, which one is chosen
+  submittedAt: timestamp("submitted_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  weekSlotIdx: index("weekly_submissions_week_slot_idx").on(table.weekId, table.slotId),
+  statusIdx: index("weekly_submissions_status_idx").on(table.status),
+  userIdIdx: index("weekly_submissions_user_id_idx").on(table.userId),
+  isSelectedIdx: index("weekly_submissions_is_selected_idx").on(table.isSelected),
+  submittedAtIdx: index("weekly_submissions_submitted_at_idx").on(table.submittedAt),
+}));
