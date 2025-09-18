@@ -8,7 +8,7 @@ import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Filter
 import type { SalesMetric } from './SalesMetricCard';
 
 type ViewMode = 'compact' | 'table';
-type FilterType = 'services' | 'venues';
+type FilterType = 'all' | 'services' | 'venues';
 
 interface SalesMetricsProps {
   metrics: SalesMetric[];
@@ -56,6 +56,22 @@ const formatValue = (value: number, format: string) => {
   }
 };
 
+// Helper function to get service/venue context for metrics
+function getMetricContext(category: string) {
+  switch (category) {
+    case 'bookings':
+      return { context: 'Services', contextColor: 'text-blue-600', contextBg: 'bg-blue-50' };
+    case 'leads':
+      return { context: 'Services', contextColor: 'text-blue-600', contextBg: 'bg-blue-50' };
+    case 'revenue':
+      return { context: 'Venues', contextColor: 'text-green-600', contextBg: 'bg-green-50' };
+    case 'performance':
+      return { context: 'Venues', contextColor: 'text-green-600', contextBg: 'bg-green-50' };
+    default:
+      return { context: 'General', contextColor: 'text-muted-foreground', contextBg: 'bg-muted' };
+  }
+}
+
 // Compact KPI Strip Component - More compact version
 function CompactMetricChip({ metric }: { metric: SalesMetric }) {
   const config = categoryConfig[metric.category];
@@ -63,9 +79,17 @@ function CompactMetricChip({ metric }: { metric: SalesMetric }) {
   const progress = metric.target ? Math.min((metric.value / metric.target) * 100, 100) : 0;
   const TrendIcon = metric.trend === 'up' ? TrendingUp : TrendingDown;
   const trendColor = metric.trend === 'up' ? 'text-green-600' : metric.trend === 'down' ? 'text-red-600' : 'text-muted-foreground';
+  const metricContext = getMetricContext(metric.category);
 
   return (
     <div className="flex-shrink-0 min-w-[160px] p-2 bg-card border border-card-border rounded-lg hover-elevate" data-testid={`metric-chip-${metric.id}`}>
+      {/* Category context badge */}
+      <div className="flex items-center justify-between mb-1">
+        <Badge className={`text-xs px-1.5 py-0.5 ${metricContext.contextBg} ${metricContext.contextColor} border-0`}>
+          {metricContext.context}
+        </Badge>
+      </div>
+      
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5">
           <div className={`p-1 rounded ${config.gradient}`}>
@@ -192,7 +216,14 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                   
                   return (
                     <TableRow key={metric.id} data-testid={`metric-row-${metric.id}`}>
-                      <TableCell className="font-medium">{metric.title}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-2">
+                          <Badge className={`text-xs px-2 py-0.5 ${getMetricContext(metric.category).contextBg} ${getMetricContext(metric.category).contextColor} border-0`}>
+                            {getMetricContext(metric.category).context}
+                          </Badge>
+                          {metric.title}
+                        </div>
+                      </TableCell>
                       <TableCell>{formatValue(metric.value, metric.format)}</TableCell>
                       <TableCell>{metric.target ? formatValue(metric.target, metric.format) : '—'}</TableCell>
                       <TableCell>
@@ -232,6 +263,16 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
 function ViewTypeFilter({ filterType, onFilterChange }: { filterType: FilterType; onFilterChange: (type: FilterType) => void }) {
   return (
     <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-filter-toggle">
+      <Button
+        variant={filterType === 'all' ? 'default' : 'ghost'}
+        size="sm"
+        onClick={() => onFilterChange('all')}
+        className="text-xs"
+        data-testid="filter-all"
+      >
+        <Filter className="w-3 h-3 mr-1" />
+        All
+      </Button>
       <Button
         variant={filterType === 'services' ? 'default' : 'ghost'}
         size="sm"
@@ -298,7 +339,7 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
     return 'compact';
   });
 
-  const [filterType, setFilterType] = useState<FilterType>('services');
+  const [filterType, setFilterType] = useState<FilterType>('all');
 
   useEffect(() => {
     localStorage.setItem('metrics-view-mode', viewMode);
@@ -306,10 +347,14 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
 
   // Filter metrics based on selected type
   const filteredMetrics = metrics.filter(metric => {
-    if (filterType === 'services') {
-      return metric.category === 'revenue' || metric.category === 'leads';
+    if (filterType === 'all') {
+      return true; // Show all categories
+    } else if (filterType === 'services') {
+      // Services show bookings (transformed from service sections) and leads
+      return metric.category === 'bookings' || metric.category === 'leads';
     } else {
-      return metric.category === 'bookings' || metric.category === 'performance';
+      // Venues show revenue (transformed from venue sections) and performance
+      return metric.category === 'revenue' || metric.category === 'performance';
     }
   });
 

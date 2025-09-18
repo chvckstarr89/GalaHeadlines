@@ -78,8 +78,7 @@ export default function BellagalaHeadlines() {
 
   // Sales metrics hook for main page visualization
   const { data: salesMetrics, isLoading: isLoadingMetrics } = useSalesMetrics({
-    period: 'month', // Current month metrics
-    limit: 6 // Show top 6 metrics
+    period: 'month' // Current month metrics - no limit to show all available data
   });
 
   // Fetch user data for authentication
