@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Heart, MessageSquare, ExternalLink, Sparkles, Star, Camera } from 'lucide-react';
+import VisitorCounter from '@/components/ui/visitor-counter';
 import { sizeToColClass, sizeToMinHeight, getEnhancedCardLayout, type CardSize, type CardType } from '@/lib/layout';
 import MediaCarousel from '@/components/MediaCarousel';
 import type { HeadlineWithMedia } from '@shared/schema';
@@ -219,6 +220,12 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
 
                 {/* Engagement Overlay - Bottom Right */}
                 <div className="absolute bottom-3 right-3 flex items-center gap-2 z-10">
+                  <VisitorCounter
+                    views={headline.views || 0}
+                    headlineId={headline.id}
+                    variant="overlay"
+                    size="sm"
+                  />
                   <Button
                     variant="ghost"
                     size="sm"
@@ -298,6 +305,12 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
 
               {/* Engagement Overlay - Bottom Right */}
               <div className="absolute bottom-3 right-3 flex items-center gap-2 z-10">
+                <VisitorCounter
+                  views={headline.views || 0}
+                  headlineId={headline.id}
+                  variant="overlay"
+                  size="sm"
+                />
                 <Button
                   variant="ghost"
                   size="sm"
@@ -468,6 +481,12 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
           {/* Engagement */}
           <div className="flex items-center justify-between mt-6 pt-4 border-t border-white/20">
             <div className="flex items-center gap-4">
+              <VisitorCounter
+                views={headline.views || 0}
+                headlineId={headline.id}
+                variant="default"
+                size="sm"
+              />
               <Button
                 variant="ghost"
                 size="sm"
@@ -476,6 +495,7 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
                   onLike?.(headline.id);
                 }}
                 className={`p-2 hover:bg-white/10 ${headline.isLiked ? 'text-red-500' : ''}`}
+                data-testid={`button-like-${headline.id}`}
               >
                 <Heart className={`w-4 h-4 mr-1 ${headline.isLiked ? 'fill-current' : ''}`} />
                 {headline.likes}
@@ -489,6 +509,7 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
                   onComment?.(headline.id);
                 }}
                 className="p-2 hover:bg-white/10"
+                data-testid={`button-comment-${headline.id}`}
               >
                 <MessageSquare className="w-4 h-4 mr-1" />
                 {headline.commentCount}

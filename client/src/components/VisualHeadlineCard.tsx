@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Heart, MessageCircle, ExternalLink, Sparkles, Play, Camera, Video } from 'lucide-react';
+import VisitorCounter from '@/components/ui/visitor-counter';
 import MediaCarousel, { type MediaItem } from './MediaCarousel';
 import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
 
@@ -157,6 +158,12 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
 
               {/* Engagement Overlay - Bottom Right */}
               <div className="absolute bottom-3 right-3 flex items-center gap-2 z-30">
+                <VisitorCounter
+                  views={headline.media ? headline.media.length * 50 : 0}
+                  headlineId={headline.id}
+                  variant="overlay"
+                  size="sm"
+                />
                 <Button
                   variant="ghost"
                   size="sm"
@@ -292,6 +299,12 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                 })}
               </div>
               <div className="flex items-center gap-3">
+                <VisitorCounter
+                  views={headline.media ? headline.media.length * 50 : 0}
+                  headlineId={headline.id}
+                  variant="minimal"
+                  size="sm"
+                />
                 <Button
                   variant="ghost"
                   size="sm"
@@ -440,6 +453,12 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
               })}
             </div>
             <div className="flex items-center gap-3">
+              <VisitorCounter
+                views={headline.media ? headline.media.length * 50 : 0}
+                headlineId={headline.id}
+                variant="minimal"
+                size="sm"
+              />
               <Button
                 variant="ghost"
                 size="sm"
