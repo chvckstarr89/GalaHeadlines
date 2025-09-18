@@ -156,36 +156,6 @@ export default function MediaCarousel({
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation Arrows */}
-        {hasMultipleItems && showControls && (
-          <>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm z-20"
-              onClick={(e) => {
-                e.stopPropagation();
-                goToPrevious();
-              }}
-              data-testid="button-carousel-previous"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-[66px] top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white backdrop-blur-sm z-20"
-              onClick={(e) => {
-                e.stopPropagation();
-                goToNext();
-              }}
-              data-testid="button-carousel-next"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </Button>
-          </>
-        )}
 
         {/* Video Controls */}
         {currentItem.type === 'video' && showControls && (
