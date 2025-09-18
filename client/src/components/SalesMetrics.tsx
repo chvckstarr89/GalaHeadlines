@@ -56,12 +56,13 @@ const formatValue = (value: number, format: string) => {
   }
 };
 
-// Helper function to clean metric titles by removing years
+// Helper function to clean metric titles by removing years and location markers
 function cleanMetricTitle(title: string): string {
-  // Remove 4-digit years (2020-2030 range) and common year patterns
+  // Remove 4-digit years, year ranges, and location markers
   return title
     .replace(/\b20[0-3]\d\b/g, '') // Remove years like 2020, 2025, 2030
     .replace(/\b20[0-3]\d-20[0-3]\d\b/g, '') // Remove year ranges like 2023-2024
+    .replace(/\s*\([^)]*\)\s*/g, '') // Remove parenthetical content like (MN), (NATIONAL), etc.
     .replace(/\s+/g, ' ') // Clean up multiple spaces
     .replace(/\s*[-,]\s*$/g, '') // Remove trailing dashes or commas
     .replace(/^\s*[-,]\s*/g, '') // Remove leading dashes or commas
