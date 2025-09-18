@@ -32,6 +32,12 @@ import {
   type StatusUpdate,
   type InviteCreate,
   type AuditQuery,
+  type WeeklyPeriod,
+  type InsertWeeklyPeriod,
+  type ContentSlot,
+  type InsertContentSlot,
+  type WeeklySubmission,
+  type InsertWeeklySubmission,
   users,
   invites,
   auditLogs,
@@ -45,6 +51,9 @@ import {
   reviews,
   userLikes,
   headlineComments,
+  weeklyPeriods,
+  contentSlots,
+  weeklySubmissions,
 } from "@shared/schema";
 
 import { randomBytes } from "crypto";
@@ -143,6 +152,32 @@ export interface IStorage {
   // Audit log operations
   createAuditLog(logData: InsertAuditLog): Promise<AuditLog>;
   listAuditLogs(query: AuditQuery): Promise<AuditLog[]>;
+
+  // Weekly content operations
+  getCurrentWeek(): Promise<WeeklyPeriod | undefined>;
+  getOrCreateCurrentWeek(): Promise<WeeklyPeriod>;
+  getWeeklyPeriods(options?: { status?: string; limit?: number; offset?: number }): Promise<WeeklyPeriod[]>;
+  createWeeklyPeriod(period: InsertWeeklyPeriod): Promise<WeeklyPeriod>;
+  updateWeeklyPeriod(id: string, updates: Partial<InsertWeeklyPeriod>): Promise<WeeklyPeriod | undefined>;
+  
+  // Content slot operations
+  getContentSlots(options?: { type?: string; department?: string; isActive?: boolean }): Promise<ContentSlot[]>;
+  getContentSlot(id: string): Promise<ContentSlot | undefined>;
+  createContentSlot(slot: InsertContentSlot): Promise<ContentSlot>;
+  updateContentSlot(id: string, updates: Partial<InsertContentSlot>): Promise<ContentSlot | undefined>;
+  
+  // Weekly submission operations
+  getWeeklySubmissions(options?: { weekId?: string; slotId?: string; userId?: string; status?: string; limit?: number; offset?: number }): Promise<WeeklySubmission[]>;
+  getWeeklySubmission(id: string): Promise<WeeklySubmission | undefined>;
+  createWeeklySubmission(submission: InsertWeeklySubmission): Promise<WeeklySubmission>;
+  updateWeeklySubmission(id: string, updates: Partial<InsertWeeklySubmission>): Promise<WeeklySubmission | undefined>;
+  deleteWeeklySubmission(id: string): Promise<boolean>;
+  
+  // Weekly submission workflow operations
+  submitWeeklyContent(id: string, userId: string): Promise<WeeklySubmission | undefined>;
+  approveWeeklySubmission(id: string, approvedBy: string, notes?: string): Promise<WeeklySubmission | undefined>;
+  rejectWeeklySubmission(id: string, approvedBy: string, reason: string, notes?: string): Promise<WeeklySubmission | undefined>;
+  selectWeeklySubmission(id: string, userId: string): Promise<WeeklySubmission | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1059,6 +1094,239 @@ export class DatabaseStorage implements IStorage {
     const offsetQuery = limitedQuery.offset(query.offset || 0);
     
     return await offsetQuery;
+  }
+
+  // Weekly content operations
+  async getCurrentWeek(): Promise<WeeklyPeriod | undefined> {
+    const result = await db.select().from(weeklyPeriods)
+      .where(eq(weeklyPeriods.isActive, true))
+      .limit(1);
+    return result[0];
+  }
+
+  async getOrCreateCurrentWeek(): Promise<WeeklyPeriod> {
+    // Check if there's already an active week
+    const existingWeek = await this.getCurrentWeek();
+    if (existingWeek) {
+      return existingWeek;
+    }
+
+    // Get the current Monday-Sunday week
+    const now = new Date();
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - now.getDay() + 1); // Get Monday
+    monday.setHours(0, 0, 0, 0);
+    
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6); // Get Sunday
+    sunday.setHours(23, 59, 59, 999);
+
+    // Calculate ISO week number
+    const startOfYear = new Date(now.getFullYear(), 0, 1);
+    const weekNumber = Math.ceil(((now.getTime() - startOfYear.getTime()) / 86400000 + startOfYear.getDay() + 1) / 7);
+
+    const weekTitle = `Week of ${monday.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+
+    const newWeek = await this.createWeeklyPeriod({
+      year: now.getFullYear(),
+      weekNumber,
+      startDate: monday,
+      endDate: sunday,
+      status: 'active',
+      title: weekTitle,
+      isActive: true,
+    });
+
+    return newWeek;
+  }
+
+  async getWeeklyPeriods(options?: { status?: string; limit?: number; offset?: number }): Promise<WeeklyPeriod[]> {
+    const conditions = [];
+    if (options?.status) {
+      conditions.push(eq(weeklyPeriods.status, options.status as any));
+    }
+    
+    const baseQuery = db.select().from(weeklyPeriods);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(weeklyPeriods.startDate));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    return await offsetQuery;
+  }
+
+  async createWeeklyPeriod(period: InsertWeeklyPeriod): Promise<WeeklyPeriod> {
+    // If this is being marked as active, deactivate all other periods first
+    if (period.isActive) {
+      await db.update(weeklyPeriods).set({ isActive: false }).where(eq(weeklyPeriods.isActive, true));
+    }
+    
+    const result = await db.insert(weeklyPeriods).values(period as any).returning();
+    return result[0];
+  }
+
+  async updateWeeklyPeriod(id: string, updates: Partial<InsertWeeklyPeriod>): Promise<WeeklyPeriod | undefined> {
+    // If this is being marked as active, deactivate all other periods first
+    if (updates.isActive) {
+      await db.update(weeklyPeriods).set({ isActive: false }).where(eq(weeklyPeriods.isActive, true));
+    }
+    
+    const result = await db.update(weeklyPeriods)
+      .set(updates as any)
+      .where(eq(weeklyPeriods.id, id))
+      .returning();
+    return result[0];
+  }
+  
+  // Content slot operations
+  async getContentSlots(options?: { type?: string; department?: string; isActive?: boolean }): Promise<ContentSlot[]> {
+    const conditions = [];
+    if (options?.type) {
+      conditions.push(eq(contentSlots.type, options.type as any));
+    }
+    if (options?.department) {
+      conditions.push(eq(contentSlots.department, options.department as any));
+    }
+    if (options?.isActive !== undefined) {
+      conditions.push(eq(contentSlots.isActive, options.isActive));
+    }
+    
+    const baseQuery = db.select().from(contentSlots);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(asc(contentSlots.displayOrder));
+    
+    return await orderedQuery;
+  }
+
+  async getContentSlot(id: string): Promise<ContentSlot | undefined> {
+    const result = await db.select().from(contentSlots).where(eq(contentSlots.id, id));
+    return result[0];
+  }
+
+  async createContentSlot(slot: InsertContentSlot): Promise<ContentSlot> {
+    const result = await db.insert(contentSlots).values(slot as any).returning();
+    return result[0];
+  }
+
+  async updateContentSlot(id: string, updates: Partial<InsertContentSlot>): Promise<ContentSlot | undefined> {
+    const result = await db.update(contentSlots)
+      .set(updates as any)
+      .where(eq(contentSlots.id, id))
+      .returning();
+    return result[0];
+  }
+  
+  // Weekly submission operations
+  async getWeeklySubmissions(options?: { weekId?: string; slotId?: string; userId?: string; status?: string; limit?: number; offset?: number }): Promise<WeeklySubmission[]> {
+    const conditions = [];
+    if (options?.weekId) {
+      conditions.push(eq(weeklySubmissions.weekId, options.weekId));
+    }
+    if (options?.slotId) {
+      conditions.push(eq(weeklySubmissions.slotId, options.slotId));
+    }
+    if (options?.userId) {
+      conditions.push(eq(weeklySubmissions.userId, options.userId));
+    }
+    if (options?.status) {
+      conditions.push(eq(weeklySubmissions.status, options.status as any));
+    }
+    
+    const baseQuery = db.select().from(weeklySubmissions);
+    const whereQuery = conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery;
+    const orderedQuery = whereQuery.orderBy(desc(weeklySubmissions.createdAt));
+    const limitedQuery = options?.limit ? orderedQuery.limit(options.limit) : orderedQuery;
+    const offsetQuery = options?.offset ? limitedQuery.offset(options.offset) : limitedQuery;
+    
+    return await offsetQuery;
+  }
+
+  async getWeeklySubmission(id: string): Promise<WeeklySubmission | undefined> {
+    const result = await db.select().from(weeklySubmissions).where(eq(weeklySubmissions.id, id));
+    return result[0];
+  }
+
+  async createWeeklySubmission(submission: InsertWeeklySubmission): Promise<WeeklySubmission> {
+    const result = await db.insert(weeklySubmissions).values(submission as any).returning();
+    return result[0];
+  }
+
+  async updateWeeklySubmission(id: string, updates: Partial<InsertWeeklySubmission>): Promise<WeeklySubmission | undefined> {
+    const result = await db.update(weeklySubmissions)
+      .set({ ...updates, updatedAt: new Date() } as any)
+      .where(eq(weeklySubmissions.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async deleteWeeklySubmission(id: string): Promise<boolean> {
+    const result = await db.delete(weeklySubmissions).where(eq(weeklySubmissions.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+  
+  // Weekly submission workflow operations
+  async submitWeeklyContent(id: string, userId: string): Promise<WeeklySubmission | undefined> {
+    const result = await db.update(weeklySubmissions)
+      .set({
+        status: 'submitted',
+        submittedAt: new Date(),
+        updatedAt: new Date(),
+      } as any)
+      .where(and(eq(weeklySubmissions.id, id), eq(weeklySubmissions.userId, userId)))
+      .returning();
+    return result[0];
+  }
+
+  async approveWeeklySubmission(id: string, approvedBy: string, notes?: string): Promise<WeeklySubmission | undefined> {
+    const result = await db.update(weeklySubmissions)
+      .set({
+        status: 'approved',
+        approvedBy,
+        approvedAt: new Date(),
+        notes,
+        updatedAt: new Date(),
+      } as any)
+      .where(eq(weeklySubmissions.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async rejectWeeklySubmission(id: string, approvedBy: string, reason: string, notes?: string): Promise<WeeklySubmission | undefined> {
+    const result = await db.update(weeklySubmissions)
+      .set({
+        status: 'rejected',
+        approvedBy,
+        rejectionReason: reason,
+        notes,
+        updatedAt: new Date(),
+      } as any)
+      .where(eq(weeklySubmissions.id, id))
+      .returning();
+    return result[0];
+  }
+
+  async selectWeeklySubmission(id: string, userId: string): Promise<WeeklySubmission | undefined> {
+    // First, unselect all other submissions for the same week/slot
+    const submission = await this.getWeeklySubmission(id);
+    if (!submission) return undefined;
+
+    await db.update(weeklySubmissions)
+      .set({ isSelected: false, updatedAt: new Date() } as any)
+      .where(and(
+        eq(weeklySubmissions.weekId, submission.weekId),
+        eq(weeklySubmissions.slotId, submission.slotId),
+      ));
+
+    // Then select this one
+    const result = await db.update(weeklySubmissions)
+      .set({
+        isSelected: true,
+        status: 'published',
+        updatedAt: new Date(),
+      } as any)
+      .where(eq(weeklySubmissions.id, id))
+      .returning();
+    return result[0];
   }
 }
 

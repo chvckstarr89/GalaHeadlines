@@ -337,25 +337,6 @@ export type InviteCreate = z.infer<typeof inviteCreateSchema>;
 export type InviteAccept = z.infer<typeof inviteAcceptSchema>;
 export type AuditQuery = z.infer<typeof auditQuerySchema>;
 
-// Weekly content insert schemas
-export const insertWeeklyPeriodSchema = createInsertSchema(weeklyPeriods).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertContentSlotSchema = createInsertSchema(contentSlots).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertWeeklySubmissionSchema = createInsertSchema(weeklySubmissions).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
 // Select types
 export type User = typeof users.$inferSelect;
 export type MediaAsset = typeof mediaAssets.$inferSelect;
@@ -575,3 +556,22 @@ export const weeklySubmissions = pgTable("weekly_submissions", {
   isSelectedIdx: index("weekly_submissions_is_selected_idx").on(table.isSelected),
   submittedAtIdx: index("weekly_submissions_submitted_at_idx").on(table.submittedAt),
 }));
+
+// Weekly content insert schemas (must be after table definitions)
+export const insertWeeklyPeriodSchema = createInsertSchema(weeklyPeriods).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertContentSlotSchema = createInsertSchema(contentSlots).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertWeeklySubmissionSchema = createInsertSchema(weeklySubmissions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});

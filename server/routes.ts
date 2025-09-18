@@ -19,6 +19,9 @@ import {
   insertInviteSchema,
   roleUpdateSchema,
   statusUpdateSchema,
+  insertWeeklyPeriodSchema,
+  insertContentSlotSchema,
+  insertWeeklySubmissionSchema,
 } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -1555,6 +1558,133 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // =============== WEEKLY CONTENT ROUTES =================
+  
+  // Get current week or create one if none exists
+  app.get('/api/weekly/current', isAuthenticated, async (req, res) => {
+    try {
+      const currentWeek = await storage.getOrCreateCurrentWeek();
+      res.json(currentWeek);
+    } catch (error) {
+      console.error('Error getting current week:', error);
+      res.status(500).json({ error: 'Failed to get current week' });
+    }
+  });
+  
+  // Get content slots (for contributors to see what they can submit)
+  app.get('/api/weekly/slots', isAuthenticated, async (req, res) => {
+    try {
+      const { type, department } = req.query;
+      const slots = await storage.getContentSlots({
+        type: type as string,
+        department: department as string,
+        isActive: true
+      });
+      res.json(slots);
+    } catch (error) {
+      console.error('Error getting content slots:', error);
+      res.status(500).json({ error: 'Failed to get content slots' });
+    }
+  });
+  
+  // Get weekly submissions
+  app.get('/api/weekly/submissions', isAuthenticated, async (req, res) => {
+    try {
+      const { weekId, slotId, status, limit, offset } = req.query;
+      const user = req.user!;
+      
+      // Non-admins can only see their own submissions
+      const userId = user.role === 'admin' ? undefined : user.id;
+      
+      const submissions = await storage.getWeeklySubmissions({
+        weekId: weekId as string,
+        slotId: slotId as string,
+        userId,
+        status: status as string,
+        limit: limit ? parseInt(limit as string) : undefined,
+        offset: offset ? parseInt(offset as string) : undefined
+      });
+      
+      res.json(submissions);
+    } catch (error) {
+      console.error('Error getting weekly submissions:', error);
+      res.status(500).json({ error: 'Failed to get weekly submissions' });
+    }
+  });
+  
+  // Create weekly submission
+  app.post('/api/weekly/submissions', isAuthenticated, async (req, res) => {
+    try {
+      const submissionData = insertWeeklySubmissionSchema.parse({
+        ...req.body,
+        userId: req.user!.id,
+        status: 'draft'
+      });
+      
+      const submission = await storage.createWeeklySubmission(submissionData);
+      res.status(201).json(submission);
+    } catch (error) {
+      console.error('Error creating weekly submission:', error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: 'Validation failed', details: error.errors });
+      } else {
+        res.status(500).json({ error: 'Failed to create weekly submission' });
+      }
+    }
+  });
+  
+  // Update weekly submission
+  app.patch('/api/weekly/submissions/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user!;
+      
+      // Check if user owns the submission or is admin
+      const existingSubmission = await storage.getWeeklySubmission(id);
+      if (!existingSubmission) {
+        return res.status(404).json({ error: 'Submission not found' });
+      }
+      
+      if (existingSubmission.userId !== user.id && user.role !== 'admin') {
+        return res.status(403).json({ error: 'Not authorized to update this submission' });
+      }
+      
+      const updates = insertWeeklySubmissionSchema.partial().parse(req.body);
+      const submission = await storage.updateWeeklySubmission(id, updates);
+      
+      if (!submission) {
+        return res.status(404).json({ error: 'Submission not found' });
+      }
+      
+      res.json(submission);
+    } catch (error) {
+      console.error('Error updating weekly submission:', error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: 'Validation failed', details: error.errors });
+      } else {
+        res.status(500).json({ error: 'Failed to update weekly submission' });
+      }
+    }
+  });
+  
+  // Submit weekly content for approval
+  app.post('/api/weekly/submissions/:id/submit', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = req.user!;
+      
+      const submission = await storage.submitWeeklyContent(id, user.id);
+      if (!submission) {
+        return res.status(404).json({ error: 'Submission not found or not owned by user' });
+      }
+      
+      res.json(submission);
+    } catch (error) {
+      console.error('Error submitting weekly content:', error);
+      res.status(500).json({ error: 'Failed to submit weekly content' });
+    }
+  });
+  
   const httpServer = createServer(app);
 
   return httpServer;
