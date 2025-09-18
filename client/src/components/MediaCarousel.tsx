@@ -37,6 +37,7 @@ export default function MediaCarousel({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
   const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
   const autoAdvanceTimer = useState<NodeJS.Timeout | null>(null)[0];
   const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
@@ -56,13 +57,13 @@ export default function MediaCarousel({
     setCurrentIndex(index);
   };
 
-  // Auto-advance for images (hold for extra 2 seconds)
+  // Auto-advance for images (hold for extra 2 seconds) - pause on hover
   useEffect(() => {
-    if (!autoPlay || media.length <= 1 || currentItem.type === 'video') return;
+    if (!autoPlay || media.length <= 1 || currentItem.type === 'video' || isHovered) return;
 
     const timer = setTimeout(goToNext, 6000); // Added 2 extra seconds
     return () => clearTimeout(timer);
-  }, [currentIndex, autoPlay, currentItem.type, goToNext, media.length]);
+  }, [currentIndex, autoPlay, currentItem.type, goToNext, media.length, isHovered]);
 
   // Handle swipe gestures
   const handleDragEnd = (event: any, info: PanInfo) => {
@@ -80,7 +81,11 @@ export default function MediaCarousel({
   const aspectRatio = currentItem.aspectRatio || 'landscape';
 
   return (
-    <div className={`absolute inset-0 overflow-hidden ${className}`}>
+    <div 
+      className={`absolute inset-0 overflow-hidden ${className}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       <div className="relative w-full h-full">
         <AnimatePresence>
           <motion.div
