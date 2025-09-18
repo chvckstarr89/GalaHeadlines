@@ -110,12 +110,15 @@ function CompactMetricChip({ metric }: { metric: SalesMetric }) {
           </div>
           <span className="text-xs font-medium text-muted-foreground truncate max-w-[80px]">{cleanMetricTitle(metric.title)}</span>
         </div>
-        {metric.trend !== 'neutral' && (
-          <div className={`flex items-center gap-0.5 ${trendColor}`}>
-            <TrendIcon className="w-2.5 h-2.5" />
-            <span className="text-xs">{Math.round(metric.trendValue)}</span>
-          </div>
-        )}
+        <div className={`flex items-center gap-0.5 ${trendColor}`}>
+          <TrendIcon className="w-2.5 h-2.5" />
+          <span className="text-xs">
+            {metric.trend === 'neutral' 
+              ? (metric.trendValue === 0 ? '—' : Math.round(metric.trendValue))
+              : Math.round(metric.trendValue)
+            }
+          </span>
+        </div>
       </div>
       
       <div className="space-y-1">
@@ -253,12 +256,15 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                         ) : '—'}
                       </TableCell>
                       <TableCell>
-                        {metric.trend !== 'neutral' && (
-                          <div className={`flex items-center gap-1 ${trendColor}`}>
-                            <TrendIcon className="w-4 h-4" />
-                            <span className="text-sm">{formatValue(metric.trendValue, metric.format)}</span>
-                          </div>
-                        )}
+                        <div className={`flex items-center gap-1 ${trendColor}`}>
+                          <TrendIcon className="w-4 h-4" />
+                          <span className="text-sm">
+                            {metric.trend === 'neutral' 
+                              ? (metric.trendValue === 0 ? 'No Change' : formatValue(metric.trendValue, metric.format))
+                              : formatValue(metric.trendValue, metric.format)
+                            }
+                          </span>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
