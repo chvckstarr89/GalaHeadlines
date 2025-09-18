@@ -94,11 +94,7 @@ const UsersTab = () => {
   // Update user role mutation
   const updateRoleMutation = useMutation({
     mutationFn: ({ userId, role }: { userId: string; role: string }) =>
-      apiRequest(`/api/users/${userId}/role`, {
-        method: 'PATCH',
-        body: JSON.stringify({ role }),
-        headers: { 'Content-Type': 'application/json' }
-      }),
+      apiRequest('PATCH', `/api/users/${userId}/role`, { role }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/users'] });
       toast({
@@ -118,11 +114,7 @@ const UsersTab = () => {
   // Update user status mutation
   const updateStatusMutation = useMutation({
     mutationFn: ({ userId, status }: { userId: string; status: string }) =>
-      apiRequest(`/api/users/${userId}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status }),
-        headers: { 'Content-Type': 'application/json' }
-      }),
+      apiRequest('PATCH', `/api/users/${userId}/status`, { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/users'] });
       toast({
@@ -142,11 +134,7 @@ const UsersTab = () => {
   // Send invite mutation
   const sendInviteMutation = useMutation({
     mutationFn: ({ email, role }: { email: string; role: string }) =>
-      apiRequest('/api/invites', {
-        method: 'POST',
-        body: JSON.stringify({ email, role }),
-        headers: { 'Content-Type': 'application/json' }
-      }),
+      apiRequest('POST', '/api/invites', { email, role }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/invites'] });
       setInviteDialogOpen(false);
@@ -169,9 +157,7 @@ const UsersTab = () => {
   // Revoke invite mutation
   const revokeInviteMutation = useMutation({
     mutationFn: (inviteId: string) =>
-      apiRequest(`/api/invites/${inviteId}`, {
-        method: 'DELETE'
-      }),
+      apiRequest('DELETE', `/api/invites/${inviteId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/invites'] });
       toast({

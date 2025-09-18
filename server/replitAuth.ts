@@ -102,6 +102,8 @@ function updateUserSession(
 async function upsertUser(
   claims: any,
 ) {
+  console.log("upsertUser called for:", claims["email"] || claims["sub"]);
+  
   const userData = {
     id: claims["sub"],
     email: claims["email"],
@@ -119,8 +121,11 @@ async function upsertUser(
     const allUsers = await storage.listUsers({});
     const hasExistingAdmin = allUsers.some(u => u.role === 'admin' || u.isAdmin);
     
+    console.log(`Login debug - ${userData.email}: Users count: ${allUsers.length}, Has admin: ${hasExistingAdmin}`);
+    
     // Get the just-created user
     const user = allUsers.find(u => u.id === userData.id);
+    console.log(`User found:`, { role: user?.role, status: user?.status, isAdmin: user?.isAdmin });
     
     if (user) {
       let needsUpdate = false;
@@ -207,32 +212,16 @@ export async function setupAuth(app: Express) {
           return res.status(500).json({ message: "Login failed" });
         }
         
-        // Ensure dev admin user exists in storage with proper role
+        // Use enhanced upsertUser function for proper role assignment
         Promise.resolve().then(async () => {
-          await storage.upsertUser({
-            id: "dev-admin-user",
+          console.log("Development: calling enhanced upsertUser");
+          await upsertUser({
+            sub: "dev-admin-user",
             email: "dev-admin@localhost",
-            firstName: "Dev", 
-            lastName: "Admin",
-            profileImageUrl: "https://via.placeholder.com/150",
+            first_name: "Dev",
+            last_name: "Admin",
+            profile_image_url: "https://via.placeholder.com/150",
           });
-          
-          // Ensure dev user has admin role via upsert
-          try {
-            await storage.upsertUser({
-              id: "dev-admin-user",
-              email: "dev-admin@localhost",
-              firstName: "Dev",
-              lastName: "Admin",
-              profileImageUrl: "https://via.placeholder.com/150",
-              role: "admin",
-              status: "active",
-              isAdmin: true
-            });
-            console.log("Development admin user role assigned successfully");
-          } catch (error) {
-            console.error("Error assigning dev admin role:", error);
-          }
         }).catch(console.error);
         
         console.log("Development user logged in successfully");
