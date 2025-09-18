@@ -27,6 +27,7 @@ import {
   useMixedInfiniteFeed,
   useLikeHeadline, 
   useUnlikeHeadline,
+  useTrackView,
   useUser,
   useSalesMetrics,
   type GalleryImage 
@@ -91,6 +92,7 @@ export default function BellagalaHeadlines({ activeDivision = 'all' }: Bellagala
   const mutatingHeadlinesRef = useRef<Set<string>>(new Set());
   const likeMutation = useLikeHeadline();
   const unlikeMutation = useUnlikeHeadline();
+  const trackViewMutation = useTrackView();
 
   // Intersection Observer for infinite scroll
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -181,6 +183,9 @@ export default function BellagalaHeadlines({ activeDivision = 'all' }: Bellagala
   // Comment functionality is now handled inline within each card component
 
   const handleCardClick = (headline: VisualHeadline) => {
+    // Track view when user clicks on card
+    trackViewMutation.mutate(headline.id);
+    
     setSelectedHeadline(headline);
     setIsDetailOpen(true);
   };

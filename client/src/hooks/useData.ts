@@ -713,6 +713,19 @@ export function useUnlikeHeadline() {
   });
 }
 
+// Track view mutation hook
+export function useTrackView() {
+  return useMutation({
+    mutationFn: async (headlineId: string) => {
+      const response = await apiRequest('POST', `/api/headlines/${headlineId}/view`);
+      return response.json();
+    },
+    // No optimistic updates needed for view tracking - it's fire-and-forget
+    // The WebSocket will broadcast updates to all connected clients
+    // Server will handle incrementing view count and broadcasting
+  });
+}
+
 // Comment hooks
 export function useHeadlineComments(headlineId: string, options?: {
   limit?: number;
