@@ -3,7 +3,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
-import { format } from 'date-fns';
+import { format as formatDate } from 'date-fns';
 import {
   Card,
   CardContent,
@@ -70,7 +70,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useSalesMetrics } from '@/hooks/useData';
-import { insertSalesMetricSchema } from '@shared/schema';
+import { insertSalesMetricSchema, type SalesMetric } from '@shared/schema';
 import { z } from 'zod';
 
 // Form validation schema extending the base insert schema
@@ -78,22 +78,6 @@ const metricFormSchema = insertSalesMetricSchema;
 
 type MetricFormData = z.infer<typeof metricFormSchema>;
 
-interface SalesMetric {
-  id: string;
-  title: string;
-  value: number;
-  target?: number;
-  format: 'currency' | 'number' | 'percentage';
-  trend: 'up' | 'down' | 'neutral';
-  trendValue: number;
-  description?: string;
-  category: 'revenue' | 'bookings' | 'leads' | 'performance';
-  period?: string;
-  visible: boolean;
-  orderIndex: number;
-  createdAt: string;
-  updatedAt: string;
-}
 
 const MetricsTab = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -120,10 +104,7 @@ const MetricsTab = () => {
 
   // Create metric mutation
   const createMutation = useMutation({
-    mutationFn: (data: MetricFormData) => apiRequest('/api/metrics', {
-      method: 'POST',
-      body: data,
-    }),
+    mutationFn: (data: MetricFormData) => apiRequest('POST', '/api/metrics', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       setIsCreateDialogOpen(false);
@@ -144,10 +125,7 @@ const MetricsTab = () => {
   // Update metric mutation
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Partial<MetricFormData> }) => 
-      apiRequest(`/api/metrics/${id}`, {
-        method: 'PATCH',
-        body: data,
-      }),
+      apiRequest('PATCH', `/api/metrics/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       setIsEditDialogOpen(false);
@@ -168,9 +146,7 @@ const MetricsTab = () => {
 
   // Delete metric mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest(`/api/metrics/${id}`, {
-      method: 'DELETE',
-    }),
+    mutationFn: (id: string) => apiRequest('DELETE', `/api/metrics/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       setIsDeleteDialogOpen(false);
@@ -192,10 +168,7 @@ const MetricsTab = () => {
   // Toggle visibility mutation
   const toggleVisibilityMutation = useMutation({
     mutationFn: ({ id, visible }: { id: string; visible: boolean }) => 
-      apiRequest(`/api/metrics/${id}`, {
-        method: 'PATCH',
-        body: { visible },
-      }),
+      apiRequest('PATCH', `/api/metrics/${id}`, { visible }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/metrics'] });
       toast({
@@ -217,11 +190,11 @@ const MetricsTab = () => {
     resolver: zodResolver(metricFormSchema),
     defaultValues: {
       title: '',
-      value: 0,
-      target: 0,
+      value: '0',
+      target: '0',
       format: 'number',
       trend: 'neutral',
-      trendValue: 0,
+      trendValue: '0',
       description: '',
       category: 'performance',
       period: 'month',
@@ -234,11 +207,11 @@ const MetricsTab = () => {
     resolver: zodResolver(metricFormSchema),
     defaultValues: {
       title: '',
-      value: 0,
-      target: 0,
+      value: '0',
+      target: '0',
       format: 'number',
       trend: 'neutral',
-      trendValue: 0,
+      trendValue: '0',
       description: '',
       category: 'performance',
       period: 'month',
@@ -255,11 +228,11 @@ const MetricsTab = () => {
     setSelectedMetric(metric);
     editForm.reset({
       title: metric.title,
-      value: metric.value,
-      target: metric.target || 0,
+      value: metric.value.toString(),
+      target: metric.target?.toString() || '0',
       format: metric.format,
       trend: metric.trend,
-      trendValue: metric.trendValue,
+      trendValue: metric.trendValue.toString(),
       description: metric.description || '',
       category: metric.category,
       period: metric.period || 'month',
@@ -829,7 +802,7 @@ const MetricsTab = () => {
                             {metric.period || 'month'}
                           </span>
                           <span>
-                            {format(new Date(metric.createdAt), 'MMM d')}
+                            {metric.createdAt ? formatDate(new Date(metric.createdAt), 'MMM d') : 'N/A'}
                           </span>
                         </div>
                       </CardContent>
