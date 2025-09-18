@@ -309,7 +309,7 @@ function ViewTypeFilter({ filterType, onFilterChange }: { filterType: FilterType
         data-testid="filter-services"
       >
         <DollarSign className="w-4 h-4" />
-        <span className="hidden sm:inline">Services</span>
+        <span className="hidden sm:inline">Bellagala</span>
       </button>
       <button
         onClick={() => onFilterChange('venues')}
