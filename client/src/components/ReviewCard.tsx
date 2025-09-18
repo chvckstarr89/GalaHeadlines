@@ -60,24 +60,23 @@ export default function ReviewCard({ review }: ReviewCardProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        whileHover={{ 
-          scale: 1.02, 
-          transition: { duration: 0.2 }
-        }}
-        onClick={handleCardClick}
-        onKeyDown={handleKeyDown}
-        role="button"
-        tabIndex={0}
-        aria-label={`Open full review from ${review.clientName}`}
-        data-testid={`card-review-${review.id}`}
       >
-      <Card className={`
-        min-h-[400px] border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer
-        ${review.featured 
-          ? 'bg-gradient-to-br from-brand-accent/30 to-brand-primary/20 border-brand-primary/30' 
-          : 'bg-card hover:bg-card/80'
-        }
-      `}>
+        <div 
+          className="hover-elevate rounded-md hover:z-10 transition-shadow"
+          onClick={handleCardClick}
+          onKeyDown={handleKeyDown}
+          role="button"
+          tabIndex={0}
+          aria-label={`Open full review from ${review.clientName}`}
+          data-testid={`card-review-${review.id}`}
+        >
+          <Card className={`
+            min-h-[400px] border-card-border shadow-md hover:shadow-lg ring-1 ring-transparent hover:ring-brand-primary/20 transition-all duration-300 overflow-hidden cursor-pointer
+            ${review.featured 
+              ? 'bg-gradient-to-br from-brand-accent/30 to-brand-primary/20 border-brand-primary/30' 
+              : 'bg-card hover:bg-card/80'
+            }
+          `}>
         <CardContent className="p-6 h-full flex flex-col">
           {/* Header */}
           <div className="flex items-start justify-between mb-4">
@@ -162,7 +161,8 @@ export default function ReviewCard({ review }: ReviewCardProps) {
             </div>
           </div>
         </CardContent>
-      </Card>
+          </Card>
+        </div>
       </motion.div>
       
       <ReviewModal 
