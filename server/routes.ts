@@ -551,12 +551,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // If includeSections is true, also fetch and transform sales sections
       if (includeSections === 'true') {
-        const currentYear = new Date().getFullYear();
-        const salesSections = await storage.getSalesSections({
-          visible: true,
-          year: currentYear,
-          limit: 20
-        });
+        // Fetch sales sections for both 2025 and 2026
+        const years = [2025, 2026];
+        const allSalesSections = [];
+        
+        for (const year of years) {
+          const yearSections = await storage.getSalesSections({
+            visible: true,
+            year: year,
+            limit: 20
+          });
+          allSalesSections.push(...yearSections);
+        }
+        
+        const salesSections = allSalesSections;
 
         // Transform sales sections into metrics format
         const goalMetrics = salesSections.map((section: any) => {
@@ -566,15 +574,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           return {
             id: `goal_${section.id}`,
-            title: `${section.label} ${currentYear}${section.market ? ` (${section.market.toUpperCase()})` : ''}`,
+            title: `${section.label} ${section.year}${section.market ? ` (${section.market.toUpperCase()})` : ''}`,
             value: section.actual,
             target: section.goal,
             format: 'number',
             trend,
             trendValue,
-            description: `${section.category === 'service' ? 'Service' : 'Venue'} performance vs ${currentYear} goal`,
+            description: `${section.category === 'service' ? 'Service' : 'Venue'} performance vs ${section.year} goal`,
             category: section.category === 'service' ? 'bookings' : 'revenue',
             period: 'year',
+            year: section.year, // Add the year field to the metric
             visible: section.visible,
             orderIndex: section.orderIndex || 0,
             createdAt: section.createdAt,

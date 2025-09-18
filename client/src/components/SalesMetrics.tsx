@@ -384,7 +384,7 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
   }));
 
   // Fixed available years: 2025 and 2026
-  const availableYears = [2026, 2025]; // Sort descending (newest first)
+  const availableYears = [2025, 2026]; // 2025 first, then 2026
 
   // Filter metrics based on selected type and year
   const filteredMetrics = metricsWithYears.filter(metric => {
