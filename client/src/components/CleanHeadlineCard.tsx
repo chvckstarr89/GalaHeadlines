@@ -103,6 +103,13 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
                 {headline.title}
               </h3>
               
+              {/* Subtitle as content */}
+              {headline.subtitle && (
+                <p className="text-base font-normal font-serif leading-relaxed mb-3" style={{ color: 'hsl(var(--text-headline))' }}>
+                  {headline.subtitle}
+                </p>
+              )}
+              
               {/* Content as subheading */}
               <h4 
                 className="text-sm line-clamp-2 leading-relaxed mb-3 hidden md:block"
@@ -122,13 +129,6 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
                   hour12: true 
                 })}
               </div>
-
-              {/* Subtitle as content */}
-              {headline.subtitle && (
-                <p className="text-base font-normal font-serif leading-relaxed mb-4" style={{ color: 'hsl(var(--text-headline))' }}>
-                  {headline.subtitle}
-                </p>
-              )}
 
             </div>
 
