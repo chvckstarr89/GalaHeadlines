@@ -81,7 +81,7 @@ export default function ReviewModal({ review, isOpen, onClose }: ReviewModalProp
                     className="text-lg leading-relaxed text-card-foreground italic"
                     data-testid="text-review-content"
                   >
-                    "{review.content}"
+                    "<span dangerouslySetInnerHTML={{ __html: review.content }} />"
                   </blockquote>
                 </div>
 

@@ -249,8 +249,10 @@ export default function HeadlineDetailModal({
                 <Separator />
 
                 {/* Content */}
-                <div className="prose prose-sm max-w-none">
-                  <p className="text-foreground whitespace-pre-wrap">{headline.content}</p>
+                <div className="prose prose-sm max-w-none text-foreground">
+                  <div 
+                    dangerouslySetInnerHTML={{ __html: headline.content }}
+                  />
                 </div>
 
                 {/* CTA Button */}

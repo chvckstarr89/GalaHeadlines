@@ -187,9 +187,10 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                   </span>
                 </div>
 
-                <p className="text-sm text-gray-600 line-clamp-2">
-                  {headline.content}
-                </p>
+                <div 
+                  className="text-sm text-gray-600 line-clamp-2"
+                  dangerouslySetInnerHTML={{ __html: headline.content }}
+                />
               </div>
 
               <Button
