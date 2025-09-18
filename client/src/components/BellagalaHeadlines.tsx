@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+flex justify-center items-clearIntervalimport { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Users, BarChart3, Calendar, Loader2, AlertCircle } from 'lucide-react';
 import { getEnhancedCardLayout } from '@/lib/layout';
