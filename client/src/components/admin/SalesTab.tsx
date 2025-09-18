@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -10,6 +10,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import {
   Form,
   FormControl,
@@ -45,6 +52,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   Plus,
   Target,
@@ -56,8 +64,11 @@ import {
   Camera,
   Video,
   Trash2,
+  Settings,
+  Calendar,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   useSalesSections, 
   useUpdateSalesSection, 
@@ -91,12 +102,20 @@ type VenueFormData = z.infer<typeof venueFormSchema>;
 
 const SalesTab = () => {
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const [activeView, setActiveView] = useState<'services' | 'venues'>('services');
   const [selectedMarket, setSelectedMarket] = useState<'mn' | 'national' | 'all'>('all');
   const [selectedYear, setSelectedYear] = useState<2025 | 2026>(2025);
   const [editingItem, setEditingItem] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState<boolean>(false);
+  
+  // Panel states - now responsive
+  const [showServicesPanel, setShowServicesPanel] = useState<boolean>(false);
+  const [showYearPanel, setShowYearPanel] = useState<boolean>(false);
+  
+  // Refs for click-outside functionality on desktop
+  const filterContainerRef = useRef<HTMLDivElement>(null);
   
   // Dialog states
   const [showAddDialog, setShowAddDialog] = useState<boolean>(false);
@@ -116,6 +135,38 @@ const SalesTab = () => {
   const deleteMutation = useDeleteSalesSection();
 
   const currentData: SalesSection[] = salesSections || [];
+
+  // Click-outside-to-close functionality (desktop only)
+  useEffect(() => {
+    if (isMobile) return; // Skip on mobile since we use Sheet components
+    
+    const handleClickOutside = (event: MouseEvent) => {
+      if (filterContainerRef.current && !filterContainerRef.current.contains(event.target as Node)) {
+        setShowServicesPanel(false);
+        setShowYearPanel(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isMobile]);
+
+  // Keyboard accessibility - Escape key to close panels
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowServicesPanel(false);
+        setShowYearPanel(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   // Forms
   const serviceForm = useForm<ServiceFormData>({
@@ -489,93 +540,285 @@ const SalesTab = () => {
         </div>
       </div>
 
-      {/* Category Toggle */}
-      <div className="flex items-center gap-4">
-        <div className="flex bg-muted rounded-lg p-1">
-          <Button
-            variant={activeView === 'services' ? 'default' : 'ghost'}
-            onClick={() => setActiveView('services')}
-            className="px-6"
-            data-testid="button-services-view"
-          >
-            <Target className="w-4 h-4 mr-2" />
-            Bellagala Services
-          </Button>
-          <Button
-            variant={activeView === 'venues' ? 'default' : 'ghost'}
-            onClick={() => setActiveView('venues')}
-            className="px-6"
-            data-testid="button-venues-view"
-          >
-            <MapPin className="w-4 h-4 mr-2" />
-            Bellagala Venues
-          </Button>
-        </div>
-        
-        <div className="flex items-center gap-2 ml-auto">
+      {/* Slide-out Filter System */}
+      <div className="relative" ref={filterContainerRef}>
+        <div className="flex items-center gap-4">
+          {/* Primary Services/Venues Toggle */}
           <div className="flex bg-muted rounded-lg p-1">
             <Button
-              variant={selectedYear === 2025 ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setSelectedYear(2025)}
-              className="px-3"
-              data-testid="button-year-2025"
+              variant={activeView === 'services' ? 'default' : 'ghost'}
+              onClick={() => setActiveView('services')}
+              className="px-6"
+              data-testid="button-services-view"
             >
-              2025
+              <Target className="w-4 h-4 mr-2" />
+              Bellagala Services
             </Button>
             <Button
-              variant={selectedYear === 2026 ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setSelectedYear(2026)}
-              className="px-3"
-              data-testid="button-year-2026"
+              variant={activeView === 'venues' ? 'default' : 'ghost'}
+              onClick={() => setActiveView('venues')}
+              className="px-6"
+              data-testid="button-venues-view"
             >
-              2026
+              <MapPin className="w-4 h-4 mr-2" />
+              Bellagala Venues
             </Button>
           </div>
-          {activeView === 'services' && (
-            <div className="flex bg-muted rounded-lg p-1">
-              <Button
-                variant={selectedMarket === 'all' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setSelectedMarket('all')}
-                className="px-3"
-                data-testid="button-market-all"
+
+          {/* Filter Icon Triggers */}
+          <div className="flex flex-col gap-2 ml-6">
+            {/* Services Panel Trigger - Only show when Services is selected */}
+            {activeView === 'services' && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.2 }}
+                className="flex items-center gap-2"
               >
-                All Markets
-              </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setShowServicesPanel(!showServicesPanel)}
+                  data-testid="button-toggle-services-panel"
+                  aria-label="Toggle services filter panel"
+                >
+                  <Settings className="w-4 h-4" />
+                </Button>
+                <span className="text-xs text-muted-foreground min-w-16">
+                  {selectedMarket === 'all' ? 'All Markets' : selectedMarket.toUpperCase()}
+                </span>
+              </motion.div>
+            )}
+
+            {/* Year Panel Trigger */}
+            <div className="flex items-center gap-2">
               <Button
-                variant={selectedMarket === 'mn' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setSelectedMarket('mn')}
-                className="px-3"
-                data-testid="button-market-mn"
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowYearPanel(!showYearPanel)}
+                data-testid="button-toggle-year-panel"
+                aria-label="Toggle year filter panel"
               >
-                <MapPin className="w-3 h-3 mr-1" />
-                MN
+                <Calendar className="w-4 h-4" />
               </Button>
-              <Button
-                variant={selectedMarket === 'national' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setSelectedMarket('national')}
-                className="px-3"
-                data-testid="button-market-national"
-              >
-                National
-              </Button>
+              <span className="text-xs text-muted-foreground min-w-12">
+                {selectedYear}
+              </span>
             </div>
-          )}
-          <Button 
-            size="sm" 
-            onClick={handleAddClick}
-            className="ml-4"
-            data-testid={`button-add-${activeView === 'services' ? 'service' : 'venue'}`}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add {activeView === 'services' ? 'Service' : 'Venue'}
-          </Button>
+          </div>
+
+          {/* Add Button */}
+          <div className="ml-auto">
+            <Button 
+              size="sm" 
+              onClick={handleAddClick}
+              data-testid={`button-add-${activeView === 'services' ? 'service' : 'venue'}`}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add {activeView === 'services' ? 'Service' : 'Venue'}
+            </Button>
+          </div>
         </div>
+
+        {/* Responsive Panel System */}
+        {!isMobile ? (
+          /* Desktop: Improved slide-out panels that stay within viewport */
+          <div className="absolute top-0 right-0 md:left-full md:ml-4 z-10">
+            <div className="flex flex-col gap-2">
+              {/* Services Market Panel - Desktop */}
+              <AnimatePresence>
+                {activeView === 'services' && showServicesPanel && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                    className="bg-card border border-border rounded-lg shadow-lg p-3 min-w-48 max-w-xs"
+                    data-testid="panel-services-market"
+                  >
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium text-foreground mb-3">Market Selection</h4>
+                      <div className="flex flex-col gap-1">
+                        <Button
+                          variant={selectedMarket === 'all' ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedMarket('all');
+                            setShowServicesPanel(false);
+                          }}
+                          className="justify-start px-3 py-1.5 h-8 text-xs"
+                          data-testid="button-market-all"
+                        >
+                          All Markets
+                        </Button>
+                        <Button
+                          variant={selectedMarket === 'mn' ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedMarket('mn');
+                            setShowServicesPanel(false);
+                          }}
+                          className="justify-start px-3 py-1.5 h-8 text-xs"
+                          data-testid="button-market-mn"
+                        >
+                          <MapPin className="w-3 h-3 mr-2" />
+                          Minnesota
+                        </Button>
+                        <Button
+                          variant={selectedMarket === 'national' ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedMarket('national');
+                            setShowServicesPanel(false);
+                          }}
+                          className="justify-start px-3 py-1.5 h-8 text-xs"
+                          data-testid="button-market-national"
+                        >
+                          National
+                        </Button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Year Selection Panel - Desktop */}
+              <AnimatePresence>
+                {showYearPanel && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3, ease: "easeOut", delay: 0.1 }}
+                    className="bg-card border border-border rounded-lg shadow-lg p-3 min-w-36 max-w-xs"
+                    data-testid="panel-year-selection"
+                  >
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium text-foreground mb-3">Year</h4>
+                      <div className="flex flex-col gap-1">
+                        <Button
+                          variant={selectedYear === 2025 ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedYear(2025);
+                            setShowYearPanel(false);
+                          }}
+                          className="justify-start px-3 py-1.5 h-8 text-xs"
+                          data-testid="button-year-2025"
+                        >
+                          2025
+                        </Button>
+                        <Button
+                          variant={selectedYear === 2026 ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedYear(2026);
+                            setShowYearPanel(false);
+                          }}
+                          className="justify-start px-3 py-1.5 h-8 text-xs"
+                          data-testid="button-year-2026"
+                        >
+                          2026
+                        </Button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        ) : null}
       </div>
+
+      {/* Mobile: Sheet Components for Filter Panels */}
+      {isMobile && (
+        <>
+          {/* Services Market Panel - Mobile Sheet */}
+          <Sheet open={showServicesPanel && activeView === 'services'} onOpenChange={setShowServicesPanel}>
+            <SheetContent side="right" className="w-80">
+              <SheetHeader>
+                <SheetTitle>Market Selection</SheetTitle>
+                <SheetDescription>
+                  Choose which market to display services for.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="mt-6 space-y-4">
+                <Button
+                  variant={selectedMarket === 'all' ? 'default' : 'outline'}
+                  onClick={() => {
+                    setSelectedMarket('all');
+                    setShowServicesPanel(false);
+                  }}
+                  className="w-full justify-start"
+                  data-testid="button-market-all-mobile"
+                >
+                  All Markets
+                </Button>
+                <Button
+                  variant={selectedMarket === 'mn' ? 'default' : 'outline'}
+                  onClick={() => {
+                    setSelectedMarket('mn');
+                    setShowServicesPanel(false);
+                  }}
+                  className="w-full justify-start"
+                  data-testid="button-market-mn-mobile"
+                >
+                  <MapPin className="w-4 h-4 mr-2" />
+                  Minnesota
+                </Button>
+                <Button
+                  variant={selectedMarket === 'national' ? 'default' : 'outline'}
+                  onClick={() => {
+                    setSelectedMarket('national');
+                    setShowServicesPanel(false);
+                  }}
+                  className="w-full justify-start"
+                  data-testid="button-market-national-mobile"
+                >
+                  National
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          {/* Year Selection Panel - Mobile Sheet */}
+          <Sheet open={showYearPanel} onOpenChange={setShowYearPanel}>
+            <SheetContent side="right" className="w-80">
+              <SheetHeader>
+                <SheetTitle>Year Selection</SheetTitle>
+                <SheetDescription>
+                  Choose which year to display data for.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="mt-6 space-y-4">
+                <Button
+                  variant={selectedYear === 2025 ? 'default' : 'outline'}
+                  onClick={() => {
+                    setSelectedYear(2025);
+                    setShowYearPanel(false);
+                  }}
+                  className="w-full justify-start"
+                  data-testid="button-year-2025-mobile"
+                >
+                  2025
+                </Button>
+                <Button
+                  variant={selectedYear === 2026 ? 'default' : 'outline'}
+                  onClick={() => {
+                    setSelectedYear(2026);
+                    setShowYearPanel(false);
+                  }}
+                  className="w-full justify-start"
+                  data-testid="button-year-2026-mobile"
+                >
+                  2026
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
+        </>
+      )}
 
       <Separator />
 
