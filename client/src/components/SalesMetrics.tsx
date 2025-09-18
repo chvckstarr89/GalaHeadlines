@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Calendar } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Calendar, Settings, ChevronRight, X } from 'lucide-react';
 import CircularProgress from '@/components/ui/circular-progress';
 import SalesKPICards from './SalesKPICards';
 import type { SalesMetric } from './SalesMetricCard';
@@ -333,18 +333,6 @@ function YearFilter({ activeYear, onYearChange, availableYears }: { activeYear: 
   
   return (
     <div className="w-fit relative border dark:border-brand-primary/20 border-brand-primary/30 rounded-full flex gap-1 items-center justify-center p-2 backdrop-blur-2xl bg-white/80 dark:bg-background/80" data-testid="metrics-year-filter">
-      <button
-        onClick={() => onYearChange(null)}
-        className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all ${
-          activeYear === null
-            ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30'
-            : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
-        }`}
-        data-testid="filter-year-all"
-      >
-        <Calendar className="w-4 h-4" />
-        <span className="hidden sm:inline">All Years</span>
-      </button>
       {availableYears.map((year) => (
         <button
           key={year}
@@ -410,7 +398,10 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
   });
 
   const [filterType, setFilterType] = useState<FilterType>('services');
-  const [activeYear, setActiveYear] = useState<number | null>(null);
+  const [activeYear, setActiveYear] = useState<number | null>(2025);
+  const [servicesPanel, setServicesPanel] = useState(false);
+  const [yearPanel, setYearPanel] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     localStorage.setItem('metrics-view-mode', viewMode);
