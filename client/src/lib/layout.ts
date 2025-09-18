@@ -1,7 +1,7 @@
 // Centralized layout helpers for dynamic column spanning based on card size
 
 export type CardSize = "small" | "medium" | "large" | "extra-large";
-export type CardType = "regular" | "gallery-of-the-week" | "video-of-the-week";
+export type CardType = "regular" | "gallery-of-the-week" | "video-of-the-week" | "cover-photo";
 
 export interface ColumnSpanConfig {
   base: number;

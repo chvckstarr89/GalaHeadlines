@@ -22,7 +22,7 @@ export interface VisualHeadline {
   ctaText?: string;
   ctaUrl?: string;
   cardSize?: 'small' | 'medium' | 'large' | 'extra-large';
-  cardType?: 'regular' | 'gallery-of-the-week' | 'video-of-the-week';
+  cardType?: 'regular' | 'gallery-of-the-week' | 'video-of-the-week' | 'cover-photo';
   visible: boolean;
 }
 

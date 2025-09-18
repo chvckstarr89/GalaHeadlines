@@ -397,7 +397,7 @@ interface Headline {
   department: 'photography' | 'videography' | 'wow-factors' | 'sales' | 'marketing' | 'operations' | 'hr' | 'company';
   featured: boolean;
   cardSize?: 'small' | 'medium' | 'large' | 'extra-large';
-  cardType?: 'regular' | 'gallery-of-the-week' | 'video-of-the-week';
+  cardType?: 'regular' | 'gallery-of-the-week' | 'video-of-the-week' | 'cover-photo';
   likes: number;
   commentCount: number;
   ctaText?: string;
