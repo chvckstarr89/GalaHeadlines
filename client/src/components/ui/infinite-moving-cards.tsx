@@ -199,7 +199,7 @@ export const InfiniteMovingCards = ({
               tabIndex={0}
               aria-label={`Open full review from ${review.clientName}`}
             >
-              <blockquote>
+              <blockquote className="flex flex-col h-full">
                 <div
                   aria-hidden="true"
                   className="user-select-none pointer-events-none absolute -top-0.5 -left-0.5 -z-1 h-[calc(100%_+_4px)] w-[calc(100%_+_4px)]"
@@ -239,7 +239,7 @@ export const InfiniteMovingCards = ({
                     </div>
                   )}
                 </div>
-                <div className="relative z-50 mt-6 flex flex-row items-center">
+                <div className="relative z-50 mt-auto pt-4 flex flex-row items-center">
                   <span className="flex flex-col gap-1">
                     <span className="text-sm leading-[1.6] font-semibold text-neutral-700 dark:text-gray-300">
                       {review.clientName}
