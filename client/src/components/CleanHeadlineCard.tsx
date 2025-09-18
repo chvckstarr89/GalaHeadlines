@@ -38,7 +38,6 @@ const departmentIcons = {
 } as const;
 
 export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'normal' }: CleanHeadlineCardProps) {
-  const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [commentsExpanded, setCommentsExpanded] = useState(false);
   
   const departmentColorClass = departmentColorClasses[headline.department as keyof typeof departmentColorClasses] || departmentColorClasses.sales;
@@ -49,7 +48,6 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsLiked(!isLiked);
     onLike(headline.id);
   };
 
@@ -204,13 +202,13 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
                 size="sm"
                 onClick={handleLike}
                 className={`h-8 px-2 text-xs border-0 ${
-                  isLiked 
+                  headline.isLiked 
                     ? 'text-red-500 hover:text-red-600' 
                     : 'text-gray-400 hover:text-red-500'
                 }`}
                 data-testid={`button-like-${headline.id}`}
               >
-                <Heart className={`w-3 h-3 mr-1.5 ${isLiked ? 'fill-current' : ''}`} />
+                <Heart className={`w-3 h-3 mr-1.5 ${headline.isLiked ? 'fill-current' : ''}`} />
                 {headline.likes}
               </Button>
               
