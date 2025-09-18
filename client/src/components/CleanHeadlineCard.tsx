@@ -117,18 +117,6 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
                 dangerouslySetInnerHTML={{ __html: headline.content }}
               />
               
-              {/* Simplified metadata with department icon */}
-              <div className="flex items-center gap-2 text-xs mb-3" style={{ color: 'hsl(var(--text-meta))' }}>
-                <DepartmentIcon className="w-3 h-3" />
-                {headline.createdAt.toLocaleDateString('en-US', { 
-                  month: 'short', 
-                  day: 'numeric' 
-                })} • {headline.createdAt.toLocaleTimeString('en-US', { 
-                  hour: 'numeric', 
-                  minute: '2-digit',
-                  hour12: true 
-                })}
-              </div>
 
             </div>
 
@@ -156,7 +144,18 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
           </div>
 
           {/* Engagement Footer - Subdued */}
-          <div className="flex items-center justify-end pt-4 border-t border-gray-100 min-h-12">
+          <div className="flex items-center justify-between pt-4 border-t border-gray-100 min-h-12">
+            {/* Date/time metadata */}
+            <div className="text-xs" style={{ color: 'hsl(var(--text-meta))' }}>
+              {headline.createdAt.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+              })} • {headline.createdAt.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+              })}
+            </div>
             <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
