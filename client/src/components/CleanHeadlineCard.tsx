@@ -112,8 +112,8 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
               
               {/* Content as subheading */}
               <h4 
-                className="text-sm line-clamp-2 leading-relaxed mb-3 hidden md:block"
-                style={{ color: 'hsl(var(--text-body))' }}
+                className="text-sm line-clamp-2 leading-relaxed mb-3 hidden md:block font-light"
+                style={{ color: 'hsl(var(--text-headline))' }}
                 dangerouslySetInnerHTML={{ __html: headline.content }}
               />
               
