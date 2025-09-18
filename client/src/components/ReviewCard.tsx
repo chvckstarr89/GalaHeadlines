@@ -61,7 +61,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         whileHover={{ 
-          y: -6, 
+          scale: 1.02, 
           transition: { duration: 0.2 }
         }}
         onClick={handleCardClick}
@@ -72,7 +72,7 @@ export default function ReviewCard({ review }: ReviewCardProps) {
         data-testid={`card-review-${review.id}`}
       >
       <Card className={`
-        min-h-[400px] border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer hover-elevate
+        min-h-[400px] border-card-border shadow-md hover:shadow-lg transition-all duration-300 overflow-hidden cursor-pointer
         ${review.featured 
           ? 'bg-gradient-to-br from-brand-accent/30 to-brand-primary/20 border-brand-primary/30' 
           : 'bg-card hover:bg-card/80'
