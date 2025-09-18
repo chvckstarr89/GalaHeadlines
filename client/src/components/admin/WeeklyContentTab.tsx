@@ -4,8 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Calendar, Clock, Quote, Users, CheckCircle, XCircle, Clock3, Settings } from 'lucide-react';
+import { Calendar, Clock, Quote, Users, CheckCircle, XCircle, Clock3, Settings, BarChart3 } from 'lucide-react';
 import QuoteOfTheWeekForm from '../weekly/QuoteOfTheWeekForm';
+import WeeklySalesForm from '../weekly/WeeklySalesForm';
 
 interface WeeklyPeriod {
   id: string;
@@ -52,7 +53,7 @@ interface WeeklySubmission {
 }
 
 const WeeklyContentTab = () => {
-  const [activeView, setActiveView] = useState<'overview' | 'submissions' | 'settings'>('overview');
+  const [activeView, setActiveView] = useState<'overview' | 'quote' | 'sales' | 'submissions' | 'settings'>('overview');
 
   // Get current week
   const { data: currentWeek, isLoading: weekLoading } = useQuery<WeeklyPeriod>({
@@ -124,6 +125,22 @@ const WeeklyContentTab = () => {
             data-testid="button-view-overview"
           >
             Overview
+          </Button>
+          <Button
+            variant={activeView === 'quote' ? 'default' : 'outline'}
+            onClick={() => setActiveView('quote')}
+            data-testid="button-tab-quote"
+          >
+            <Quote className="w-4 h-4 mr-2" />
+            Quote
+          </Button>
+          <Button
+            variant={activeView === 'sales' ? 'default' : 'outline'}
+            onClick={() => setActiveView('sales')}
+            data-testid="button-tab-sales"
+          >
+            <BarChart3 className="w-4 h-4 mr-2" />
+            Sales
           </Button>
           <Button
             variant={activeView === 'submissions' ? 'default' : 'outline'}
@@ -292,6 +309,31 @@ const WeeklyContentTab = () => {
               )}
             </CardContent>
           </Card>
+        </div>
+      )}
+
+      {activeView === 'quote' && (
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Quote className="w-5 h-5" />
+                Quote of the Week
+              </CardTitle>
+              <CardDescription>
+                Submit your quote for this week's publication
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <QuoteOfTheWeekForm />
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {activeView === 'sales' && (
+        <div className="space-y-6">
+          <WeeklySalesForm />
         </div>
       )}
 
