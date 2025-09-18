@@ -33,6 +33,7 @@ export default function HeadlineDetailModal({
 }: HeadlineDetailModalProps) {
   const [currentMediaIndex, setCurrentMediaIndex] = useState(0);
   const [showComments, setShowComments] = useState(false);
+  const [commentDialogOpen, setCommentDialogOpen] = useState(false);
   
   // Fetch comments when headline changes - use empty string as fallback
   const { data: comments = [], isLoading: commentsLoading } = useHeadlineComments(
@@ -106,11 +107,12 @@ export default function HeadlineDetailModal({
   const deptConfig = departmentConfig[headline.department] || departmentConfig.design;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent 
-        className="max-w-5xl h-[90vh] p-0 overflow-hidden"
-        data-testid="dialog-headline-detail"
-      >
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent 
+          className="max-w-5xl h-[90vh] p-0 overflow-hidden"
+          data-testid="dialog-headline-detail"
+        >
         <DialogHeader className="sr-only">
           <DialogTitle>{headline.title}</DialogTitle>
         </DialogHeader>
@@ -354,7 +356,7 @@ export default function HeadlineDetailModal({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => onComment(headline.id)}
+                  onClick={() => setCommentDialogOpen(true)}
                   data-testid="button-add-comment"
                 >
                   Add Comment
@@ -362,8 +364,19 @@ export default function HeadlineDetailModal({
               </div>
             </div>
           </div>
-        </div>
-      </DialogContent>
-    </Dialog>
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Comment Dialog */}
+      {headline && (
+        <CommentDialog
+          open={commentDialogOpen}
+          onOpenChange={setCommentDialogOpen}
+          headlineId={headline.id}
+          headlineTitle={headline.title}
+        />
+      )}
+    </>
   );
 }
