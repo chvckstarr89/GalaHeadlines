@@ -297,8 +297,8 @@ export default function BellagalaHeadlines({ activeDivision = 'all' }: Bellagala
           </div>
         )}
 
-        {/* Sales Goals & Performance Section */}
-        {!isLoading && !error && salesMetrics && salesMetrics.length > 0 && (
+        {/* Sales Goals & Performance Section - Only show for sales department */}
+        {!isLoading && !error && salesMetrics && salesMetrics.length > 0 && activeDivision === 'sales' && (
           <div className="mb-12">
             <SalesMetrics metrics={salesMetrics} />
           </div>
