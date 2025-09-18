@@ -199,7 +199,7 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                   <TableHead>Current</TableHead>
                   <TableHead>Target</TableHead>
                   <TableHead>Progress</TableHead>
-                  <TableHead>Trend</TableHead>
+                  <TableHead>Goal Pace</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -235,8 +235,8 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                           <TrendIcon className="w-4 h-4" />
                           <span className="text-sm">
                             {metric.trend === 'neutral' 
-                              ? (metric.trendValue === 0 ? 'No Change' : Math.round(metric.trendValue))
-                              : Math.round(metric.trendValue)
+                              ? (metric.trendValue === 0 ? '0%' : `${Math.round(metric.trendValue)}%`)
+                              : `${Math.round(metric.trendValue)}%`
                             }
                           </span>
                         </div>
