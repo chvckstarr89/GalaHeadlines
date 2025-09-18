@@ -13,27 +13,6 @@ interface VideoHeadlineCardProps {
   isFullScreen?: boolean;
 }
 
-const departmentColors = {
-  photography: '#f59e0b',
-  videography: '#3b82f6',
-  'wow-factors': '#8b5cf6',
-  sales: '#10b981',
-  marketing: '#f06292',
-  operations: '#6b7280',
-  hr: '#ec4899',
-  company: '#8b5cf6'
-} as const;
-
-const departmentIcons = {
-  photography: Camera,
-  videography: Video,
-  'wow-factors': Star,
-  sales: TrendingUp,
-  marketing: Megaphone,
-  operations: Settings,
-  hr: Users,
-  company: Building2
-} as const;
 
 function getVimeoId(url: string): string | null {
   const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
@@ -43,8 +22,6 @@ function getVimeoId(url: string): string | null {
 export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScreen = false }: VideoHeadlineCardProps) {
   const [showPlayer, setShowPlayer] = useState(false);
 
-  const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
-  const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const videoMedia = headline.media?.find(m => m.type === 'video' && m.url.includes('vimeo'));
   const vimeoId = videoMedia ? getVimeoId(videoMedia.url) : null;
 
@@ -174,14 +151,6 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                 </h3>
 
                 <div className="flex items-center gap-2 mb-2">
-                  <div
-                    className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium text-white"
-                    style={{ backgroundColor: departmentColor }}
-                  >
-                    <DepartmentIcon className="w-3 h-3" />
-                    {headline.department}
-                  </div>
-
                   <span className="text-xs text-gray-500">
                     {new Date(headline.createdAt).toLocaleDateString()}
                   </span>
