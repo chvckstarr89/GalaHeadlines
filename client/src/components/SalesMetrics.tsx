@@ -4,7 +4,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Filter } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows } from 'lucide-react';
 import type { SalesMetric } from './SalesMetricCard';
 
 type ViewMode = 'compact' | 'table';
@@ -69,21 +69,6 @@ function cleanMetricTitle(title: string): string {
     .trim(); // Remove leading/trailing whitespace
 }
 
-// Helper function to get service/venue context for metrics
-function getMetricContext(category: string) {
-  switch (category) {
-    case 'bookings':
-      return { context: 'Services', contextColor: 'text-blue-600', contextBg: 'bg-blue-50' };
-    case 'leads':
-      return { context: 'Services', contextColor: 'text-blue-600', contextBg: 'bg-blue-50' };
-    case 'revenue':
-      return { context: 'Venues', contextColor: 'text-green-600', contextBg: 'bg-green-50' };
-    case 'performance':
-      return { context: 'Venues', contextColor: 'text-green-600', contextBg: 'bg-green-50' };
-    default:
-      return { context: 'General', contextColor: 'text-muted-foreground', contextBg: 'bg-muted' };
-  }
-}
 
 // Compact KPI Strip Component - More compact version
 function CompactMetricChip({ metric }: { metric: SalesMetric }) {
@@ -92,16 +77,9 @@ function CompactMetricChip({ metric }: { metric: SalesMetric }) {
   const progress = metric.target ? Math.min((metric.value / metric.target) * 100, 100) : 0;
   const TrendIcon = metric.trend === 'up' ? TrendingUp : TrendingDown;
   const trendColor = metric.trend === 'up' ? 'text-green-600' : metric.trend === 'down' ? 'text-red-600' : 'text-muted-foreground';
-  const metricContext = getMetricContext(metric.category);
 
   return (
     <div className="flex-shrink-0 min-w-[160px] p-2 bg-card border border-card-border rounded-lg hover-elevate" data-testid={`metric-chip-${metric.id}`}>
-      {/* Category context badge */}
-      <div className="flex items-center justify-between mb-1">
-        <Badge className={`text-xs px-1.5 py-0.5 ${metricContext.contextBg} ${metricContext.contextColor} border-0`}>
-          {metricContext.context}
-        </Badge>
-      </div>
       
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5">
@@ -234,9 +212,6 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                     <TableRow key={metric.id} data-testid={`metric-row-${metric.id}`}>
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-2">
-                          <Badge className={`text-xs px-2 py-0.5 ${getMetricContext(metric.category).contextBg} ${getMetricContext(metric.category).contextColor} border-0`}>
-                            {getMetricContext(metric.category).context}
-                          </Badge>
                           {cleanMetricTitle(metric.title)}
                         </div>
                       </TableCell>
