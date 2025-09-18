@@ -652,11 +652,8 @@ export function useLikeHeadline() {
         });
       }
     },
-    onSuccess: (_, headlineId) => {
-      // Invalidate to sync with server state
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines', 'infinite'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', headlineId] });
-    },
+    // Removed onSuccess invalidations - optimistic updates handle UI changes
+    // and we don't need to refetch after every like action
   });
 }
 
@@ -711,11 +708,8 @@ export function useUnlikeHeadline() {
         });
       }
     },
-    onSuccess: (_, headlineId) => {
-      // Invalidate to sync with server state
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines', 'infinite'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', headlineId] });
-    },
+    // Removed onSuccess invalidations - optimistic updates handle UI changes
+    // and we don't need to refetch after every unlike action
   });
 }
 
