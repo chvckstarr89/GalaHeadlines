@@ -258,12 +258,6 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                   {headline.department.replace('-', ' ').toUpperCase()}
                 </Badge>
                 
-                {headline.featured && (
-                  <Badge className="bg-brand-accent/10 text-brand-accent border-brand-accent/20 font-secondary">
-                    <Sparkles className="w-3 h-3 mr-1" />
-                    WOW FACTOR
-                  </Badge>
-                )}
                 {isNew(headline.createdAt) && (
                   <Badge className="bg-destructive/10 text-destructive border-destructive/20 font-secondary">
                     NEW
@@ -405,12 +399,6 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                 </Badge>
               )}
               
-              {headline.featured && (
-                <Badge className="bg-brand-accent/10 text-brand-accent border-brand-accent/20 font-secondary">
-                  <Sparkles className="w-3 h-3 mr-1" />
-                  WOW FACTOR
-                </Badge>
-              )}
               {isNew(headline.createdAt) && (
                 <Badge className="bg-destructive/10 text-destructive border-destructive/20 font-secondary">
                   NEW
