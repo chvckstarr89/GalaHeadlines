@@ -20,14 +20,14 @@ const categoryConfig = {
     gradient: 'bg-gradient-to-br from-dept-sales to-emerald-600',
     bgLight: 'bg-dept-sales/5',
     textColor: 'text-dept-sales',
-    label: 'Revenue'
+    label: 'Deals'
   },
   bookings: {
     icon: Target,
     gradient: 'bg-gradient-to-br from-dept-marketing to-cyan-600',
     bgLight: 'bg-dept-marketing/5',
     textColor: 'text-dept-marketing',
-    label: 'Bookings'
+    label: 'Deals'
   },
   leads: {
     icon: Users,
