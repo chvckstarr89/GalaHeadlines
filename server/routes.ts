@@ -22,6 +22,7 @@ import {
   insertWeeklyPeriodSchema,
   insertContentSlotSchema,
   insertWeeklySubmissionSchema,
+  insertWeeklySalesSnapshotSchema,
 } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
@@ -1682,6 +1683,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error submitting weekly content:', error);
       res.status(500).json({ error: 'Failed to submit weekly content' });
+    }
+  });
+  
+  // Weekly Sales Snapshots API Routes
+  
+  // Get weekly sales snapshots for a specific week
+  app.get('/api/weekly/sales-snapshots', isAuthenticated, async (req, res) => {
+    try {
+      const { weekId } = req.query;
+      const user = req.user!;
+      
+      // Only admins and editors can view sales data
+      if (user.role !== 'admin' && user.role !== 'editor') {
+        return res.status(403).json({ error: 'Insufficient permissions to view sales data' });
+      }
+      
+      if (!weekId) {
+        return res.status(400).json({ error: 'weekId is required' });
+      }
+      
+      const snapshots = await storage.getWeeklySalesSnapshots(weekId as string);
+      res.json(snapshots);
+    } catch (error) {
+      console.error('Error getting weekly sales snapshots:', error);
+      res.status(500).json({ error: 'Failed to get weekly sales snapshots' });
+    }
+  });
+  
+  // Create or update weekly sales snapshot
+  app.post('/api/weekly/sales-snapshots', isAuthenticated, async (req, res) => {
+    try {
+      const user = req.user!;
+      
+      // Only admins can create/update sales data
+      if (user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only admins can update sales data' });
+      }
+      
+      const snapshotData = insertWeeklySalesSnapshotSchema.parse(req.body);
+      const snapshot = await storage.createOrUpdateSalesSnapshot(snapshotData);
+      
+      res.status(201).json(snapshot);
+    } catch (error) {
+      console.error('Error creating/updating weekly sales snapshot:', error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ error: 'Validation failed', details: error.errors });
+      } else {
+        res.status(500).json({ error: 'Failed to create/update weekly sales snapshot' });
+      }
+    }
+  });
+  
+  // Get week-over-week sales trend analysis
+  app.get('/api/weekly/sales-trends/week-over-week', isAuthenticated, async (req, res) => {
+    try {
+      const { weekId } = req.query;
+      const user = req.user!;
+      
+      // Only admins and editors can view sales trends
+      if (user.role !== 'admin' && user.role !== 'editor') {
+        return res.status(403).json({ error: 'Insufficient permissions to view sales trends' });
+      }
+      
+      if (!weekId) {
+        return res.status(400).json({ error: 'weekId is required' });
+      }
+      
+      const trends = await storage.getSalesWeekOverWeek(weekId as string);
+      res.json(trends);
+    } catch (error) {
+      console.error('Error getting week-over-week sales trends:', error);
+      res.status(500).json({ error: 'Failed to get week-over-week sales trends' });
+    }
+  });
+  
+  // Get year-over-year sales trend analysis
+  app.get('/api/weekly/sales-trends/year-over-year', isAuthenticated, async (req, res) => {
+    try {
+      const { weekId, weekNumber } = req.query;
+      const user = req.user!;
+      
+      // Only admins and editors can view sales trends
+      if (user.role !== 'admin' && user.role !== 'editor') {
+        return res.status(403).json({ error: 'Insufficient permissions to view sales trends' });
+      }
+      
+      if (!weekId || !weekNumber) {
+        return res.status(400).json({ error: 'weekId and weekNumber are required' });
+      }
+      
+      const trends = await storage.getSalesYearOverYear(weekId as string, parseInt(weekNumber as string));
+      res.json(trends);
+    } catch (error) {
+      console.error('Error getting year-over-year sales trends:', error);
+      res.status(500).json({ error: 'Failed to get year-over-year sales trends' });
     }
   });
   

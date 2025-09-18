@@ -600,4 +600,5 @@ export const insertWeeklySalesSnapshotSchema = createInsertSchema(weeklySalesSna
   updatedAt: true,
 });
 
+export type InsertWeeklySalesSnapshot = z.infer<typeof insertWeeklySalesSnapshotSchema>;
 export type WeeklySalesSnapshot = typeof weeklySalesSnapshots.$inferSelect;
