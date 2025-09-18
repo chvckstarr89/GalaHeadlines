@@ -31,6 +31,7 @@ import {
   useLikeHeadline, 
   useUnlikeHeadline,
   useUser,
+  useSalesMetrics,
   type GalleryImage 
 } from '@/hooks/useData';
 import { useEffect, useRef } from 'react';
@@ -72,6 +73,12 @@ export default function BellagalaHeadlines() {
     error,
   } = useMixedInfiniteFeed({
     department: activeFilter === 'all' ? undefined : activeFilter,
+  });
+
+  // Sales metrics hook for main page visualization
+  const { data: salesMetrics, isLoading: isLoadingMetrics } = useSalesMetrics({
+    period: 'month', // Current month metrics
+    limit: 6 // Show top 6 metrics
   });
 
   // Fetch user data for authentication
@@ -286,6 +293,25 @@ export default function BellagalaHeadlines() {
               >
                 Retry
               </button>
+            </div>
+          </div>
+        )}
+
+        {/* Sales Goals & Performance Section */}
+        {!isLoading && !error && salesMetrics && salesMetrics.length > 0 && (
+          <div className="mb-12">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-foreground mb-2">
+                Sales Performance
+              </h2>
+              <p className="text-muted-foreground">
+                Current month goals and achievements
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {salesMetrics.map((metric) => (
+                <SalesMetricCard key={metric.id} metric={metric} />
+              ))}
             </div>
           </div>
         )}
