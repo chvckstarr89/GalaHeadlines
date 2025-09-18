@@ -16,7 +16,6 @@ import SalesMetrics from './SalesMetrics';
 import { type SalesMetric } from './SalesMetricCard';
 import ReviewCard from './ReviewCard';
 import type { Review } from '@shared/schema';
-import FloatingActionButton from './FloatingActionButton';
 import AdminModal from './AdminModal';
 import UploadDialog from './UploadDialog';
 import HeadlineDetailModal from './HeadlineDetailModal';
@@ -529,12 +528,6 @@ export default function BellagalaHeadlines({ activeDivision = 'all' }: Bellagala
         )}
       </main>
 
-      {/* Floating Action Button */}
-      <FloatingActionButton
-        onClick={() => setIsUploadOpen(true)}
-        variant="create"
-        data-testid="fab-upload"
-      />
       
       {/* Admin Toggle Button */}
       <AdminToggleButton />
