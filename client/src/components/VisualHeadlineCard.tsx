@@ -156,7 +156,7 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
               </div>
 
               {/* Engagement Overlay - Bottom Right */}
-              <div className="absolute bottom-3 right-3 flex items-center gap-2 z-10">
+              <div className="absolute bottom-3 right-3 flex items-center gap-2 z-30">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -238,7 +238,7 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
             </div>
 
             {/* Engagement Overlay - Top Right */}
-            <div className="absolute top-3 right-3 flex items-center gap-2 z-10">
+            <div className="absolute top-3 right-3 flex items-center gap-2 z-30">
               <Button
                 variant="ghost"
                 size="sm"
