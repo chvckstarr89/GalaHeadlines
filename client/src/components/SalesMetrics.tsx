@@ -260,8 +260,8 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                           <TrendIcon className="w-4 h-4" />
                           <span className="text-sm">
                             {metric.trend === 'neutral' 
-                              ? (metric.trendValue === 0 ? 'No Change' : formatValue(metric.trendValue, metric.format))
-                              : formatValue(metric.trendValue, metric.format)
+                              ? (metric.trendValue === 0 ? 'No Change' : Math.round(metric.trendValue))
+                              : Math.round(metric.trendValue)
                             }
                           </span>
                         </div>
