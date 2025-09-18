@@ -95,6 +95,7 @@ export const headlines = pgTable("headlines", {
   cardType: text("card_type").$type<"regular" | "gallery-of-the-week" | "video-of-the-week" | "cover-photo">().default("regular"),
   likes: integer("likes").default(0),
   commentCount: integer("comment_count").default(0),
+  views: integer("views").default(0).notNull(),
   ctaText: text("cta_text"),
   ctaUrl: text("cta_url"),
   visible: boolean("visible").notNull().default(true),
@@ -251,6 +252,7 @@ export const insertHeadlineSchema = createInsertSchema(headlines).omit({
   id: true,
   likes: true,
   commentCount: true,
+  views: true,
   createdAt: true,
   updatedAt: true,
 }).extend({
