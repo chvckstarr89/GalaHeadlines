@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { NavBar } from "@/components/NavBar";
+import { BellagalaHeader } from "@/components/BellagalaHeader";
 import BellagalaHeadlines from "@/components/BellagalaHeadlines";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
@@ -42,6 +43,9 @@ function App() {
               />
             </div>
           </header>
+          
+          {/* Bellagala Logo Header */}
+          <BellagalaHeader />
           
           {/* Main Content */}
           <Router activeDivision={activeDivision} />
