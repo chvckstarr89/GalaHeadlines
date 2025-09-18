@@ -56,6 +56,18 @@ const formatValue = (value: number, format: string) => {
   }
 };
 
+// Helper function to clean metric titles by removing years
+function cleanMetricTitle(title: string): string {
+  // Remove 4-digit years (2020-2030 range) and common year patterns
+  return title
+    .replace(/\b20[0-3]\d\b/g, '') // Remove years like 2020, 2025, 2030
+    .replace(/\b20[0-3]\d-20[0-3]\d\b/g, '') // Remove year ranges like 2023-2024
+    .replace(/\s+/g, ' ') // Clean up multiple spaces
+    .replace(/\s*[-,]\s*$/g, '') // Remove trailing dashes or commas
+    .replace(/^\s*[-,]\s*/g, '') // Remove leading dashes or commas
+    .trim(); // Remove leading/trailing whitespace
+}
+
 // Helper function to get service/venue context for metrics
 function getMetricContext(category: string) {
   switch (category) {
@@ -95,7 +107,7 @@ function CompactMetricChip({ metric }: { metric: SalesMetric }) {
           <div className={`p-1 rounded ${config.gradient}`}>
             <Icon className="w-2.5 h-2.5 text-white" />
           </div>
-          <span className="text-xs font-medium text-muted-foreground truncate max-w-[80px]">{metric.title}</span>
+          <span className="text-xs font-medium text-muted-foreground truncate max-w-[80px]">{cleanMetricTitle(metric.title)}</span>
         </div>
         {metric.trend !== 'neutral' && (
           <div className={`flex items-center gap-0.5 ${trendColor}`}>
@@ -221,7 +233,7 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                           <Badge className={`text-xs px-2 py-0.5 ${getMetricContext(metric.category).contextBg} ${getMetricContext(metric.category).contextColor} border-0`}>
                             {getMetricContext(metric.category).context}
                           </Badge>
-                          {metric.title}
+                          {cleanMetricTitle(metric.title)}
                         </div>
                       </TableCell>
                       <TableCell>{formatValue(metric.value, metric.format)}</TableCell>
