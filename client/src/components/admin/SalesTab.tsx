@@ -287,7 +287,7 @@ const SalesTab = () => {
       const newSection: Omit<InsertSalesSection, 'id' | 'createdAt' | 'updatedAt'> = {
         ...data,
         category: 'service' as const,
-        year: 2025,
+        year: selectedYear,
         actual: 0,
         computed: false,
       };
@@ -316,7 +316,7 @@ const SalesTab = () => {
       const newSection: Omit<InsertSalesSection, 'id' | 'createdAt' | 'updatedAt'> = {
         ...venueData,
         category: 'venue' as const,
-        year: 2025,
+        year: selectedYear,
         // Omit market field entirely for venues
         actual: 0,
         computed: false,
