@@ -1689,15 +1689,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Weekly Sales Snapshots API Routes
   
   // Get weekly sales snapshots for a specific week
-  app.get('/api/weekly/sales-snapshots', isAuthenticated, async (req, res) => {
+  app.get('/api/weekly/sales-snapshots', requireRole('admin', 'editor'), async (req: any, res) => {
     try {
       const { weekId } = req.query;
-      const user = req.user!;
-      
-      // Only admins and editors can view sales data
-      if (user.role !== 'admin' && user.role !== 'editor') {
-        return res.status(403).json({ error: 'Insufficient permissions to view sales data' });
-      }
       
       if (!weekId) {
         return res.status(400).json({ error: 'weekId is required' });
@@ -1712,15 +1706,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Create or update weekly sales snapshot
-  app.post('/api/weekly/sales-snapshots', isAuthenticated, async (req, res) => {
+  app.post('/api/weekly/sales-snapshots', requireRole('admin'), async (req: any, res) => {
     try {
-      const user = req.user!;
-      
-      // Only admins can create/update sales data
-      if (user.role !== 'admin') {
-        return res.status(403).json({ error: 'Only admins can update sales data' });
-      }
-      
       const snapshotData = insertWeeklySalesSnapshotSchema.parse(req.body);
       const snapshot = await storage.createOrUpdateSalesSnapshot(snapshotData);
       
@@ -1736,15 +1723,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Get week-over-week sales trend analysis
-  app.get('/api/weekly/sales-trends/week-over-week', isAuthenticated, async (req, res) => {
+  app.get('/api/weekly/sales-trends/week-over-week', requireRole('admin', 'editor'), async (req: any, res) => {
     try {
       const { weekId } = req.query;
-      const user = req.user!;
-      
-      // Only admins and editors can view sales trends
-      if (user.role !== 'admin' && user.role !== 'editor') {
-        return res.status(403).json({ error: 'Insufficient permissions to view sales trends' });
-      }
       
       if (!weekId) {
         return res.status(400).json({ error: 'weekId is required' });
@@ -1759,15 +1740,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Get year-over-year sales trend analysis
-  app.get('/api/weekly/sales-trends/year-over-year', isAuthenticated, async (req, res) => {
+  app.get('/api/weekly/sales-trends/year-over-year', requireRole('admin', 'editor'), async (req: any, res) => {
     try {
       const { weekId, weekNumber } = req.query;
-      const user = req.user!;
-      
-      // Only admins and editors can view sales trends
-      if (user.role !== 'admin' && user.role !== 'editor') {
-        return res.status(403).json({ error: 'Insufficient permissions to view sales trends' });
-      }
       
       if (!weekId || !weekNumber) {
         return res.status(400).json({ error: 'weekId and weekNumber are required' });

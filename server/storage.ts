@@ -201,11 +201,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
+    // For authentication, we primarily care about email uniqueness
+    // If user exists with same email, update their record with new data
     const [user] = await db
       .insert(users)
       .values(userData as any)
       .onConflictDoUpdate({
-        target: users.id,
+        target: users.email,
         set: {
           ...userData,
           updatedAt: new Date(),
