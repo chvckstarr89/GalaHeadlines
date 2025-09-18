@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, Target, AlertTriangle, Trophy } from 'lucide-react';
+import { TrendingUp, Target, Trophy } from 'lucide-react';
 import CircularProgress from '@/components/ui/circular-progress';
 import type { SalesMetric } from './SalesMetricCard';
 
@@ -16,7 +16,6 @@ interface KPIData {
     name: string;
     percentage: number;
   } | null;
-  dealsAtRisk: number;
   totalTargets: number;
 }
 
@@ -26,7 +25,6 @@ function calculateKPIs(metrics: SalesMetric[]): KPIData {
       totalDeals: 0,
       averagePerformance: 0,
       topPerformer: null,
-      dealsAtRisk: 0,
       totalTargets: 0
     };
   }
@@ -57,12 +55,6 @@ function calculateKPIs(metrics: SalesMetric[]): KPIData {
       }, null as SalesMetric | null)
     : null;
   
-  // Count deals at risk (performance < 80%)
-  const dealsAtRisk = metricsWithTargets.filter(metric => {
-    const percentage = (metric.value / metric.target!) * 100;
-    return percentage < 80;
-  }).length;
-
   return {
     totalDeals,
     averagePerformance,
@@ -70,7 +62,6 @@ function calculateKPIs(metrics: SalesMetric[]): KPIData {
       name: topPerformer.title,
       percentage: (topPerformer.value / topPerformer.target!) * 100
     } : null,
-    dealsAtRisk,
     totalTargets
   };
 }
@@ -100,7 +91,7 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
   )?.[0] || 'number';
 
   return (
-    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 ${className || ''}`} data-testid="sales-kpi-cards">
+    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 ${className || ''}`} data-testid="sales-kpi-cards">
       {/* Total Deals */}
       <Card className="hover-elevate transition-all duration-200">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -199,37 +190,6 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
         </CardContent>
       </Card>
 
-      {/* Deals at Risk */}
-      <Card className="hover-elevate transition-all duration-200">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            Deals at Risk
-          </CardTitle>
-          <div className="w-10 h-10 bg-red-100 dark:bg-red-900/20 rounded-lg flex items-center justify-center">
-            <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-2xl font-bold text-foreground mb-1">
-                {kpis.dealsAtRisk}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                Below 80% target
-              </div>
-            </div>
-            <div className="text-right">
-              <Badge 
-                variant={kpis.dealsAtRisk > 0 ? "destructive" : "secondary"}
-                className="text-xs"
-              >
-                {kpis.dealsAtRisk > 0 ? 'Action Needed' : 'All Good'}
-              </Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
