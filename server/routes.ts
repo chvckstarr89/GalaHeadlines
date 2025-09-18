@@ -20,6 +20,7 @@ import {
   roleUpdateSchema,
   statusUpdateSchema,
 } from "@shared/schema";
+import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1371,7 +1372,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const inviterId = req.user.claims.sub;
       
-      const result = insertInviteSchema.safeParse(req.body);
+      // Create a minimal schema for frontend request validation (only email and role)
+      const inviteRequestSchema = z.object({
+        email: z.string().email("Invalid email address"),
+        role: z.enum(["admin", "editor", "viewer"], { message: "Invalid role" })
+      });
+      
+      const result = inviteRequestSchema.safeParse(req.body);
       if (!result.success) {
         return res.status(400).json({ 
           message: "Invalid request data",
@@ -1379,7 +1386,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const invite = await storage.createInvite(result.data as any, inviterId);
+      const invite = await storage.createInvite(result.data, inviterId);
       res.status(201).json(invite);
     } catch (error) {
       console.error("Error creating invite:", error);
