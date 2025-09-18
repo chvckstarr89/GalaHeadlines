@@ -34,7 +34,6 @@ const departmentIcons = {
 } as const;
 
 export default function PhotoHeadlineCard({ headline, onLike, onClick }: PhotoHeadlineCardProps) {
-  const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [commentsExpanded, setCommentsExpanded] = useState(false);
   const [imageError, setImageError] = useState(false);
   
@@ -46,7 +45,6 @@ export default function PhotoHeadlineCard({ headline, onLike, onClick }: PhotoHe
 
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsLiked(!isLiked);
     onLike(headline.id);
   };
 
@@ -144,13 +142,13 @@ export default function PhotoHeadlineCard({ headline, onLike, onClick }: PhotoHe
                   size="sm"
                   onClick={handleLike}
                   className={`h-8 px-3 text-sm border-0 bg-white/10 backdrop-blur-sm hover:bg-white/20 ${
-                    isLiked 
+                    headline.isLiked 
                       ? 'text-red-400 hover:text-red-300' 
                       : 'text-white/80 hover:text-red-400'
                   }`}
                   data-testid={`button-like-${headline.id}`}
                 >
-                  <Heart className={`w-4 h-4 mr-2 ${isLiked ? 'fill-current' : ''}`} />
+                  <Heart className={`w-4 h-4 mr-2 ${headline.isLiked ? 'fill-current' : ''}`} />
                   {headline.likes}
                 </Button>
                 
