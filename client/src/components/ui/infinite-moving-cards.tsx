@@ -96,11 +96,11 @@ export const InfiniteMovingCards = ({
   const getSpeed = () => {
     if (containerRef.current) {
       if (currentSpeed === "fast") {
-        containerRef.current.style.setProperty("--animation-duration", "35s"); // Slower than before
+        containerRef.current.style.setProperty("--animation-duration", "70s"); // Slower than before
       } else if (currentSpeed === "normal") {
-        containerRef.current.style.setProperty("--animation-duration", "50s");
+        containerRef.current.style.setProperty("--animation-duration", "100s");
       } else {
-        containerRef.current.style.setProperty("--animation-duration", "90s");
+        containerRef.current.style.setProperty("--animation-duration", "180s");
       }
     }
   };
@@ -128,7 +128,7 @@ export const InfiniteMovingCards = ({
       // Smoother easing curve for more elegant transitions
       const easedDistance = 1 - Math.pow(1 - distanceFromCenter, 2); // Ease-out curve
       const speedMultiplier = 0.4 + (easedDistance * 0.6); // Range: 0.4 to 1.0 (less extreme)
-      const baseDuration = currentSpeed === "fast" ? 35 : currentSpeed === "normal" ? 50 : 90;
+      const baseDuration = currentSpeed === "fast" ? 70 : currentSpeed === "normal" ? 100 : 180;
       const newDuration = baseDuration / speedMultiplier;
       
       // Add smooth transition when speed changes
