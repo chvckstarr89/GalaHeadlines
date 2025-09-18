@@ -116,35 +116,46 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
           />
         </div>
         
+        {/* Header Section */}
+        <div className={`relative border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white`}>
+          <div className="flex items-center justify-between p-4">
+            <div className="flex items-center gap-3">
+              <div className={`w-2 h-8 rounded-full ${departmentColorClass.replace('text-', 'bg-')}`}></div>
+              <div>
+                <h3 className={`font-bold leading-tight line-clamp-1 ${
+                  size === 'compact' 
+                    ? 'text-lg' 
+                    : 'text-xl sm:text-2xl'
+                }`} style={{ color: 'hsl(var(--text-headline))' }}>
+                  {headline.title}
+                </h3>
+                {headline.subtitle && (
+                  <p className="text-sm font-medium text-gray-600 mt-0.5 line-clamp-1">
+                    {headline.subtitle}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="flex-shrink-0">
+              <DepartmentIcon className={`w-5 h-5 ${departmentColorClass} opacity-60`} />
+            </div>
+          </div>
+        </div>
+
         <CardContent className={`relative z-10 ${
           size === 'compact' 
             ? 'p-4' 
-            : 'p-4 sm:p-6 lg:p-8'
+            : 'p-4 sm:p-6'
         }`}>
           {/* Content Area */}
           <div className="flex gap-4">
             {/* Text Content */}
             <div className="flex-1">
-              {/* Headline - Make it POP! */}
-              <h3 className={`font-bold leading-tight line-clamp-2 mb-3 ${
-                size === 'compact' 
-                  ? 'text-lg' 
-                  : 'text-xl sm:text-2xl lg:text-3xl'
-              }`} style={{ color: 'hsl(var(--text-headline))' }}>
-                {headline.title}
-              </h3>
               
-              {/* Subtitle as content */}
-              {headline.subtitle && (
-                <p className="text-base font-normal font-serif leading-relaxed mb-3" style={{ color: 'hsl(var(--text-headline))' }}>
-                  {headline.subtitle}
-                </p>
-              )}
               
-              {/* Content as subheading */}
-              <h4 
-                className="text-sm line-clamp-2 leading-relaxed mb-3 hidden md:block font-light"
-                style={{ color: 'hsl(var(--text-headline))' }}
+              {/* Content */}
+              <div 
+                className="text-sm line-clamp-3 leading-relaxed mb-3 text-gray-700"
                 dangerouslySetInnerHTML={{ __html: headline.content }}
               />
               
