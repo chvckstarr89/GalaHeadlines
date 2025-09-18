@@ -75,10 +75,17 @@ export default function TrueMasonryGrid({
               }
             }
             
-            /* Desktop: 3 columns from 1025px and up - FIXED BREAKPOINT */
+            /* Desktop: 3 columns from 1025px to 1279px */
             @media (min-width: 1025px) {
               .masonry-grid {
                 grid-template-columns: repeat(3, 1fr);
+              }
+            }
+            
+            /* Large Desktop: 4 columns from 1280px and up */
+            @media (min-width: 1280px) {
+              .masonry-grid {
+                grid-template-columns: repeat(4, 1fr);
               }
             }
             
@@ -103,10 +110,17 @@ export default function TrueMasonryGrid({
               }
             }
             
-            /* Desktop: 3 columns from 1025px and up - FIXED BREAKPOINT */
+            /* Desktop: 3 columns from 1025px to 1279px */
             @media (min-width: 1025px) {
               .masonry-grid {
                 columns: 3;
+              }
+            }
+            
+            /* Large Desktop: 4 columns from 1280px and up */
+            @media (min-width: 1280px) {
+              .masonry-grid {
+                columns: 4;
               }
             }
             
@@ -118,10 +132,10 @@ export default function TrueMasonryGrid({
             }
           }
           
-          /* Large desktop: maintain 3 columns with max width */
+          /* Extra Large desktop: maintain 4 columns with max width */
           @media (min-width: 1440px) {
             .masonry-grid {
-              max-width: 1200px;
+              max-width: 1400px;
               margin: 0 auto;
             }
           }
