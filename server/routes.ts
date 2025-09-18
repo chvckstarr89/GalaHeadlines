@@ -522,14 +522,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // METRICS ROUTES
-  // GET /api/metrics - Public route to fetch sales metrics
-  app.get('/api/metrics', async (req, res) => {
+  // GET /api/metrics - Public route to fetch sales metrics (includes transformed sales sections)
+  app.get('/api/metrics', async (req: any, res: any) => {
     try {
       const {
         category,
         period,
         limit = 50,
-        offset = 0
+        offset = 0,
+        includeSections = 'true' // Include sales sections as metrics by default
       } = req.query;
 
       const options: any = {
@@ -541,8 +542,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (category) options.category = category;
       if (period) options.period = period;
 
+      // Get regular metrics
       const metrics = await storage.getSalesMetrics(options);
-      res.json(metrics);
+      
+      // If includeSections is true, also fetch and transform sales sections
+      if (includeSections === 'true') {
+        const currentYear = new Date().getFullYear();
+        const salesSections = await storage.getSalesSections({
+          visible: true,
+          year: currentYear,
+          limit: 20
+        });
+
+        // Transform sales sections into metrics format
+        const goalMetrics = salesSections.map((section: any) => {
+          const progress = section.goal > 0 ? (section.actual / section.goal) * 100 : 0;
+          const trend = progress > 100 ? 'up' : progress > 80 ? 'neutral' : 'down';
+          const trendValue = Math.abs(progress - 100);
+
+          return {
+            id: `goal_${section.id}`,
+            title: `${section.label} ${currentYear}${section.market ? ` (${section.market.toUpperCase()})` : ''}`,
+            value: section.actual,
+            target: section.goal,
+            format: 'number',
+            trend,
+            trendValue,
+            description: `${section.category === 'service' ? 'Service' : 'Venue'} performance vs ${currentYear} goal`,
+            category: section.category === 'service' ? 'bookings' : 'revenue',
+            period: 'year',
+            visible: section.visible,
+            orderIndex: section.orderIndex || 0,
+            createdAt: section.createdAt,
+            updatedAt: section.updatedAt
+          };
+        });
+
+        // Combine and sort: prioritize goal metrics first, then regular metrics
+        const allMetrics = [...goalMetrics, ...metrics].sort((a, b) => {
+          // Goals first, then by order index, then by title
+          if (a.id.startsWith('goal_') && !b.id.startsWith('goal_')) return -1;
+          if (!a.id.startsWith('goal_') && b.id.startsWith('goal_')) return 1;
+          if (a.orderIndex !== b.orderIndex) return (a.orderIndex || 0) - (b.orderIndex || 0);
+          return a.title.localeCompare(b.title);
+        });
+        
+        // Apply limit after combining
+        const finalLimit = parseInt(limit as string);
+        const finalOffset = parseInt(offset as string);
+        const paginatedMetrics = allMetrics.slice(finalOffset, finalOffset + finalLimit);
+        
+        res.json(paginatedMetrics);
+      } else {
+        res.json(metrics);
+      }
     } catch (error) {
       console.error("Error fetching metrics:", error);
       res.status(500).json({ message: "Failed to fetch metrics" });
