@@ -649,7 +649,9 @@ export const csrfProtection: RequestHandler = (req, res, next) => {
   }
 
   // Skip in development mode for ease of testing
+  console.log("CSRF Protection - isDev:", isDev, "NODE_ENV:", process.env.NODE_ENV);
   if (isDev) {
+    console.log("CSRF Protection: Skipping in development mode");
     return next();
   }
 
