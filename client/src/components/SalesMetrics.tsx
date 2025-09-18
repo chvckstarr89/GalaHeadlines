@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Calendar } from 'lucide-react';
+import CircularProgress from '@/components/ui/circular-progress';
+import SalesKPICards from './SalesKPICards';
 import type { SalesMetric } from './SalesMetricCard';
 
 type ViewMode = 'compact' | 'table';
@@ -76,50 +78,72 @@ function cleanMetricTitle(title: string): string {
 }
 
 
-// Compact KPI Strip Component - More compact version
+// Enhanced Compact KPI Strip Component with Circular Progress
 function CompactMetricChip({ metric }: { metric: SalesMetric }) {
   const config = categoryConfig[metric.category];
   const Icon = config.icon;
   const progress = metric.target ? Math.min((metric.value / metric.target) * 100, 100) : 0;
   const TrendIcon = metric.trend === 'up' ? TrendingUp : TrendingDown;
   const trendColor = metric.trend === 'up' ? 'text-green-600' : metric.trend === 'down' ? 'text-red-600' : 'text-muted-foreground';
+  
+  // Calculate difference from target for tooltip
+  const difference = metric.target ? metric.value - metric.target : 0;
+  const differenceText = difference >= 0 
+    ? `${Math.abs(difference)} above target`
+    : `${Math.abs(difference)} below target`;
 
   return (
-    <div className="flex-shrink-0 min-w-[160px] p-2 bg-card border border-card-border rounded-lg hover-elevate" data-testid={`metric-chip-${metric.id}`}>
-      
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs font-medium text-muted-foreground truncate max-w-[80px]">{cleanMetricTitle(metric.title)}</span>
-        </div>
-        <div className={`flex items-center gap-0.5 ${trendColor}`}>
-          <TrendIcon className="w-2.5 h-2.5" />
-          <span className="text-xs">
-            {metric.trend === 'neutral' 
-              ? (metric.trendValue === 0 ? '—' : Math.round(metric.trendValue))
-              : Math.round(metric.trendValue)
-            }
-          </span>
-        </div>
-      </div>
-      
-      <div className="space-y-1">
-        <div className="text-base font-bold text-foreground">{formatValue(metric.value, metric.format)}</div>
-        {metric.target && (
-          <>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>vs {formatValue(metric.target, metric.format)}</span>
-              <span>{Math.round(progress)}%</span>
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <div className="flex-shrink-0 min-w-[200px] p-4 bg-card border border-card-border rounded-lg hover-elevate transition-all duration-200 cursor-pointer" data-testid={`metric-chip-${metric.id}`}>
+            
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Icon className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium text-muted-foreground truncate max-w-[120px]">{cleanMetricTitle(metric.title)}</span>
+              </div>
+              <div className={`flex items-center gap-1 ${trendColor}`}>
+                <TrendIcon className="w-3 h-3" />
+                <span className="text-xs font-medium">
+                  {metric.trend === 'neutral' 
+                    ? (metric.trendValue === 0 ? '—' : Math.round(metric.trendValue))
+                    : Math.round(metric.trendValue)
+                  }
+                </span>
+              </div>
             </div>
-            <div className="w-full bg-muted rounded-full h-1">
-              <div 
-                className="h-1 rounded-full bg-gradient-to-r from-blue-500 to-green-500" 
-                style={{ width: `${progress}%` }}
-              />
+            
+            <div className="flex items-center justify-between">
+              <div className="space-y-1 flex-1">
+                <div className="text-2xl font-bold text-foreground">{formatValue(metric.value, metric.format)}</div>
+                {metric.target && (
+                  <div className="text-xs text-muted-foreground">
+                    Target: {formatValue(metric.target, metric.format)}
+                  </div>
+                )}
+              </div>
+              {metric.target && (
+                <CircularProgress 
+                  value={progress} 
+                  size="md" 
+                  colorScheme="traffic-light"
+                  className="ml-3"
+                />
+              )}
             </div>
-          </>
-        )}
-      </div>
-    </div>
+          </div>
+        </TooltipTrigger>
+        <TooltipContent>
+          <p className="font-medium">{metric.title}</p>
+          {metric.target && (
+            <p className="text-sm text-muted-foreground">
+              {differenceText} • {Math.round(progress)}% complete
+            </p>
+          )}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 
@@ -212,37 +236,52 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
                   const trendColor = metric.trend === 'up' ? 'text-green-600' : metric.trend === 'down' ? 'text-red-600' : 'text-muted-foreground';
                   
                   return (
-                    <TableRow key={metric.id} data-testid={`metric-row-${metric.id}`}>
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-2">
-                          {cleanMetricTitle(metric.title)}
+                    <TableRow key={metric.id} data-testid={`metric-row-${metric.id}`} className="hover-elevate transition-all duration-200 cursor-pointer border-b border-border/50 group">
+                      <TableCell className="font-medium py-4">
+                        <div className="flex items-center gap-3">
+                          <config.icon className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                          <span className="text-base group-hover:text-foreground transition-colors">{cleanMetricTitle(metric.title)}</span>
                         </div>
                       </TableCell>
-                      <TableCell>{formatValue(metric.value, metric.format)}</TableCell>
-                      <TableCell>{metric.target ? formatValue(metric.target, metric.format) : '—'}</TableCell>
-                      <TableCell>
+                      <TableCell className="py-4">
+                        <span className="text-xl font-bold text-foreground">{formatValue(metric.value, metric.format)}</span>
+                      </TableCell>
+                      <TableCell className="py-4">
+                        <span className="text-base font-medium text-muted-foreground">{metric.target ? formatValue(metric.target, metric.format) : '—'}</span>
+                      </TableCell>
+                      <TableCell className="py-4">
                         {metric.target ? (
-                          <div className="flex items-center gap-2">
-                            <div className="w-16 bg-muted rounded-full h-2">
-                              <div 
-                                className="h-2 rounded-full bg-gradient-to-r from-blue-500 to-green-500" 
-                                style={{ width: `${Math.min(progress, 100)}%` }}
-                              />
-                            </div>
-                            <span className="text-sm">{Math.round(progress)}%</span>
+                          <div className="flex items-center gap-3">
+                            <CircularProgress 
+                              value={progress} 
+                              size="sm" 
+                              colorScheme="traffic-light"
+                            />
                           </div>
                         ) : '—'}
                       </TableCell>
-                      <TableCell>
-                        <div className={`flex items-center gap-1 ${trendColor}`}>
-                          <TrendIcon className="w-4 h-4" />
-                          <span className="text-sm">
-                            {metric.trend === 'neutral' 
-                              ? (metric.trendValue === 0 ? '0%' : `${Math.round(metric.trendValue)}%`)
-                              : `${Math.round(metric.trendValue)}%`
-                            }
-                          </span>
-                        </div>
+                      <TableCell className="py-4">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className={`flex items-center gap-2 ${trendColor} cursor-pointer`}>
+                                <TrendIcon className="w-4 h-4" />
+                                <span className="text-sm font-medium">
+                                  {metric.trend === 'neutral' 
+                                    ? (metric.trendValue === 0 ? '0%' : `${Math.round(metric.trendValue)}%`)
+                                    : `${Math.round(metric.trendValue)}%`
+                                  }
+                                </span>
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Goal pace indicator</p>
+                              <p className="text-xs text-muted-foreground">
+                                {metric.target ? `${Math.abs(metric.value - metric.target)} ${metric.value >= metric.target ? 'above' : 'below'} target` : 'No target set'}
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
                       </TableCell>
                     </TableRow>
                   );
@@ -426,10 +465,10 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
         </div>
       </div>
 
-      <SummaryRow metrics={filteredMetrics} />
+      <SalesKPICards metrics={filteredMetrics} className="mb-8" />
 
       {viewMode === 'compact' && (
-        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide" data-testid="metrics-compact">
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide" data-testid="metrics-compact">
           {filteredMetrics.map(metric => (
             <CompactMetricChip key={metric.id} metric={metric} />
           ))}
