@@ -609,9 +609,52 @@ export function useLikeHeadline() {
       const response = await apiRequest('POST', `/api/headlines/${headlineId}/like`);
       return response.json();
     },
+    onMutate: async (headlineId: string) => {
+      // Cancel any outgoing refetches so they don't overwrite our optimistic update
+      await queryClient.cancelQueries({ queryKey: ['/api/headlines', 'infinite'] });
+      
+      // Snapshot the previous value for potential rollback
+      const previousData: { [key: string]: any } = {};
+      
+      // Update all infinite headline queries
+      queryClient.setQueriesData<any>({ queryKey: ['/api/headlines', 'infinite'] }, (old) => {
+        if (!old?.pages) return old;
+        
+        // Store snapshot for rollback
+        const key = JSON.stringify(old);
+        previousData[key] = old;
+        
+        return {
+          ...old,
+          pages: old.pages.map((page: any[]) =>
+            page.map((headline: any) => {
+              if (headline.id === headlineId) {
+                return {
+                  ...headline,
+                  isLiked: true,
+                  likes: headline.likes + 1
+                };
+              }
+              return headline;
+            })
+          )
+        };
+      });
+      
+      // Return context object with rollback data
+      return { previousData, headlineId };
+    },
+    onError: (err, headlineId, context) => {
+      // Rollback on error
+      if (context?.previousData) {
+        Object.entries(context.previousData).forEach(([key, data]) => {
+          queryClient.setQueriesData<any>({ queryKey: ['/api/headlines', 'infinite'] }, () => data);
+        });
+      }
+    },
     onSuccess: (_, headlineId) => {
-      // Invalidate headlines queries to refetch with updated like counts
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+      // Invalidate to sync with server state
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines', 'infinite'] });
       queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', headlineId] });
     },
   });
@@ -625,9 +668,52 @@ export function useUnlikeHeadline() {
       const response = await apiRequest('DELETE', `/api/headlines/${headlineId}/like`);
       return response.json();
     },
+    onMutate: async (headlineId: string) => {
+      // Cancel any outgoing refetches so they don't overwrite our optimistic update
+      await queryClient.cancelQueries({ queryKey: ['/api/headlines', 'infinite'] });
+      
+      // Snapshot the previous value for potential rollback
+      const previousData: { [key: string]: any } = {};
+      
+      // Update all infinite headline queries
+      queryClient.setQueriesData<any>({ queryKey: ['/api/headlines', 'infinite'] }, (old) => {
+        if (!old?.pages) return old;
+        
+        // Store snapshot for rollback
+        const key = JSON.stringify(old);
+        previousData[key] = old;
+        
+        return {
+          ...old,
+          pages: old.pages.map((page: any[]) =>
+            page.map((headline: any) => {
+              if (headline.id === headlineId) {
+                return {
+                  ...headline,
+                  isLiked: false,
+                  likes: Math.max(0, headline.likes - 1) // Prevent negative likes
+                };
+              }
+              return headline;
+            })
+          )
+        };
+      });
+      
+      // Return context object with rollback data
+      return { previousData, headlineId };
+    },
+    onError: (err, headlineId, context) => {
+      // Rollback on error
+      if (context?.previousData) {
+        Object.entries(context.previousData).forEach(([key, data]) => {
+          queryClient.setQueriesData<any>({ queryKey: ['/api/headlines', 'infinite'] }, () => data);
+        });
+      }
+    },
     onSuccess: (_, headlineId) => {
-      // Invalidate headlines queries to refetch with updated like counts
-      queryClient.invalidateQueries({ queryKey: ['/api/headlines'] });
+      // Invalidate to sync with server state
+      queryClient.invalidateQueries({ queryKey: ['/api/headlines', 'infinite'] });
       queryClient.invalidateQueries({ queryKey: ['/api/headlines/single', headlineId] });
     },
   });
