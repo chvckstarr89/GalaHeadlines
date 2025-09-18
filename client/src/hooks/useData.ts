@@ -33,6 +33,7 @@ function transformHeadlineToVisual(headline: HeadlineWithMedia): VisualHeadline 
     likes: headline.likes || 0,
     isLiked: (headline as any).isLiked || false, // This comes from the API when userId is provided
     commentCount: headline.commentCount || 0,
+    views: headline.views || 0, // Include views count for VisitorCounter
     createdAt: new Date(headline.createdAt),
     ctaText: headline.ctaText || undefined,
     ctaUrl: headline.ctaUrl || undefined,
