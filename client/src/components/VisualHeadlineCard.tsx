@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageSquare, ExternalLink, Sparkles, Play, Camera, Video } from 'lucide-react';
+import { Heart, MessageCircle, ExternalLink, Sparkles, Play, Camera, Video } from 'lucide-react';
 import MediaCarousel, { type MediaItem } from './MediaCarousel';
 import { sizeToColClass, sizeToMinHeight, type CardSize } from '@/lib/layout';
 
@@ -283,9 +283,19 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
               )}
             </div>
 
-            {/* Engagement */}
+            {/* Engagement Footer - Subdued */}
             <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
-              <div className="flex items-center gap-4">
+              <div className="text-xs text-muted-foreground">
+                {headline.createdAt.toLocaleDateString('en-US', { 
+                  month: 'short', 
+                  day: 'numeric' 
+                })} • {headline.createdAt.toLocaleTimeString('en-US', { 
+                  hour: 'numeric', 
+                  minute: '2-digit',
+                  hour12: true 
+                })}
+              </div>
+              <div className="flex items-center gap-3">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -293,9 +303,14 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                     e.stopPropagation();
                     onLike?.(headline.id);
                   }}
-                  className={`p-2 hover:bg-accent ${headline.isLiked ? 'text-red-500' : ''}`}
+                  className={`h-8 px-2 text-xs border-0 ${
+                    headline.isLiked 
+                      ? 'text-red-500 hover:text-red-600' 
+                      : 'text-gray-400 hover:text-red-500'
+                  }`}
+                  data-testid={`button-like-${headline.id}`}
                 >
-                  <Heart className={`w-4 h-4 mr-1 ${headline.isLiked ? 'fill-current' : ''}`} />
+                  <Heart className={`w-3 h-3 mr-1.5 ${headline.isLiked ? 'fill-current' : ''}`} />
                   {headline.likes}
                 </Button>
                 
@@ -306,15 +321,12 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                     e.stopPropagation();
                     onComment?.(headline.id);
                   }}
-                  className="p-2 hover:bg-accent"
+                  className="h-8 px-2 text-xs text-gray-400 hover:text-blue-500 border-0"
+                  data-testid={`button-comment-${headline.id}`}
                 >
-                  <MessageSquare className="w-4 h-4 mr-1" />
+                  <MessageCircle className="w-3 h-3 mr-1.5" />
                   {headline.commentCount}
                 </Button>
-              </div>
-
-              <div className="text-xs text-muted-foreground">
-                {headline.createdAt.toLocaleDateString()}
               </div>
             </div>
           </CardContent>
@@ -424,9 +436,19 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
             )}
           </div>
 
-          {/* Engagement */}
+          {/* Engagement Footer - Subdued */}
           <div className="flex items-center justify-between mt-6 pt-4 border-t border-white/20">
-            <div className="flex items-center gap-4">
+            <div className="text-xs opacity-70">
+              {headline.createdAt.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric' 
+              })} • {headline.createdAt.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+              })}
+            </div>
+            <div className="flex items-center gap-3">
               <Button
                 variant="ghost"
                 size="sm"
@@ -434,9 +456,14 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                   e.stopPropagation();
                   onLike?.(headline.id);
                 }}
-                className={`p-2 hover:bg-white/10 ${headline.isLiked ? 'text-red-500' : ''}`}
+                className={`h-8 px-2 text-xs border-0 ${
+                  headline.isLiked 
+                    ? 'text-red-500 hover:text-red-600' 
+                    : 'text-gray-400 hover:text-red-500'
+                }`}
+                data-testid={`button-like-${headline.id}`}
               >
-                <Heart className={`w-4 h-4 mr-1 ${headline.isLiked ? 'fill-current' : ''}`} />
+                <Heart className={`w-3 h-3 mr-1.5 ${headline.isLiked ? 'fill-current' : ''}`} />
                 {headline.likes}
               </Button>
               
@@ -447,15 +474,12 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                   e.stopPropagation();
                   onComment?.(headline.id);
                 }}
-                className="p-2 hover:bg-white/10"
+                className="h-8 px-2 text-xs text-gray-400 hover:text-blue-500 border-0"
+                data-testid={`button-comment-${headline.id}`}
               >
-                <MessageSquare className="w-4 h-4 mr-1" />
+                <MessageCircle className="w-3 h-3 mr-1.5" />
                 {headline.commentCount}
               </Button>
-            </div>
-
-            <div className="text-xs opacity-70">
-              {headline.createdAt.toLocaleDateString()}
             </div>
           </div>
         </CardContent>
