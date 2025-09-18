@@ -96,54 +96,29 @@ export const InfiniteMovingCards = ({
   const getSpeed = () => {
     if (containerRef.current) {
       if (currentSpeed === "fast") {
-        containerRef.current.style.setProperty("--animation-duration", "70s"); // Slower than before
+        containerRef.current.style.setProperty("--animation-duration", "120s"); // Slower for better readability
       } else if (currentSpeed === "normal") {
-        containerRef.current.style.setProperty("--animation-duration", "100s");
+        containerRef.current.style.setProperty("--animation-duration", "160s");
       } else {
-        containerRef.current.style.setProperty("--animation-duration", "180s");
+        containerRef.current.style.setProperty("--animation-duration", "240s"); // Much slower for 6-8 seconds per slide
       }
     }
   };
 
-  // Smooth cursor-controlled speed with throttling
-  const lastAnimationRef = React.useRef<number | null>(null);
-  const handleMouseMove = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    
-    // Cancel previous animation frame to prevent stacking
-    if (lastAnimationRef.current) {
-      cancelAnimationFrame(lastAnimationRef.current);
+  // Simple hover pause functionality
+  const [isPaused, setIsPaused] = React.useState(false);
+  
+  const handleMouseEnter = React.useCallback(() => {
+    if (pauseOnHover) {
+      setIsPaused(true);
     }
-    
-    // Use requestAnimationFrame for smooth updates
-    lastAnimationRef.current = requestAnimationFrame(() => {
-      if (!containerRef.current) return;
-      
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const containerWidth = rect.width;
-      const centerX = containerWidth / 2;
-      const distanceFromCenter = Math.abs(x - centerX) / centerX;
-      
-      // Smoother easing curve for more elegant transitions
-      const easedDistance = 1 - Math.pow(1 - distanceFromCenter, 2); // Ease-out curve
-      const speedMultiplier = 0.4 + (easedDistance * 0.6); // Range: 0.4 to 1.0 (less extreme)
-      const baseDuration = currentSpeed === "fast" ? 70 : currentSpeed === "normal" ? 100 : 180;
-      const newDuration = baseDuration / speedMultiplier;
-      
-      // Add smooth transition when speed changes
-      containerRef.current.style.transition = "animation-duration 0.3s ease-out";
-      containerRef.current.style.setProperty("--animation-duration", `${newDuration}s`);
-    });
-  }, [currentSpeed]);
+  }, [pauseOnHover]);
 
   const handleMouseLeave = React.useCallback(() => {
-    // Smooth transition back to original speed
-    if (containerRef.current) {
-      containerRef.current.style.transition = "animation-duration 0.5s ease-in-out";
-      getSpeed();
+    if (pauseOnHover) {
+      setIsPaused(false);
     }
-  }, [currentSpeed]);
+  }, [pauseOnHover]);
 
   const getReviewStatus = (rating: number = 0, featured: boolean | null = false): ReviewStatus => {
     if (featured) return 'featured';
@@ -195,7 +170,7 @@ export const InfiniteMovingCards = ({
         maskImage: "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 5%, rgba(0,0,0,0.5) 15%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 75%, rgba(0,0,0,0.5) 85%, rgba(0,0,0,0.1) 95%, rgba(0,0,0,0) 100%)",
         WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.1) 5%, rgba(0,0,0,0.5) 15%, rgba(0,0,0,1) 25%, rgba(0,0,0,1) 75%, rgba(0,0,0,0.5) 85%, rgba(0,0,0,0.1) 95%, rgba(0,0,0,0) 100%)"
       }}
-      onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       <ul
@@ -203,8 +178,10 @@ export const InfiniteMovingCards = ({
         className={cn(
           "flex w-max min-w-full shrink-0 flex-nowrap gap-4 py-4",
           start && "animate-scroll",
-          pauseOnHover && "hover:[animation-play-state:paused]",
         )}
+        style={{
+          animationPlayState: isPaused ? 'paused' : 'running'
+        }}
       >
         {[...(reviews || []), ...(reviews || [])].map((review, idx) => {
           const status = getReviewStatus(review.rating, review.featured);
