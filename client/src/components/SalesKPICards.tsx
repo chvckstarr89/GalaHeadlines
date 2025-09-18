@@ -1,6 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, Target, Trophy } from 'lucide-react';
 import CircularProgress from '@/components/ui/circular-progress';
 import type { SalesMetric } from './SalesMetricCard';
 
@@ -94,13 +93,10 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
     <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 ${className || ''}`} data-testid="sales-kpi-cards">
       {/* Total Deals */}
       <Card className="hover-elevate transition-all duration-200">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             Total Deals
           </CardTitle>
-          <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
-            <Target className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
@@ -123,13 +119,10 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
 
       {/* Average Performance */}
       <Card className="hover-elevate transition-all duration-200">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             Average Performance
           </CardTitle>
-          <div className="w-10 h-10 bg-green-100 dark:bg-green-900/20 rounded-lg flex items-center justify-center">
-            <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
-          </div>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
@@ -152,13 +145,10 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
 
       {/* Top Performer */}
       <Card className="hover-elevate transition-all duration-200">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             Top Performer
           </CardTitle>
-          <div className="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg flex items-center justify-center">
-            <Trophy className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
-          </div>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">
