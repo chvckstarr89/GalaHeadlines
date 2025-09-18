@@ -89,9 +89,6 @@ function CompactMetricChip({ metric }: { metric: SalesMetric }) {
       
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-1.5">
-          <div className={`p-1 rounded ${config.gradient}`}>
-            <Icon className="w-2.5 h-2.5 text-white" />
-          </div>
           <span className="text-xs font-medium text-muted-foreground truncate max-w-[80px]">{cleanMetricTitle(metric.title)}</span>
         </div>
         <div className={`flex items-center gap-0.5 ${trendColor}`}>
