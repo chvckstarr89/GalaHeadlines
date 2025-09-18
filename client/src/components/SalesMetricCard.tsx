@@ -12,6 +12,7 @@ export interface SalesMetric {
   trendValue: number;
   description?: string;
   category: 'revenue' | 'bookings' | 'leads' | 'performance';
+  year?: number;
 }
 
 interface SalesMetricCardProps {

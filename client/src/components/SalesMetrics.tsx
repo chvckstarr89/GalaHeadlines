@@ -4,7 +4,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Calendar } from 'lucide-react';
 import type { SalesMetric } from './SalesMetricCard';
 
 type ViewMode = 'compact' | 'table';
@@ -55,6 +55,12 @@ const formatValue = (value: number, format: string) => {
       return value.toLocaleString();
   }
 };
+
+// Helper function to extract year from metric title
+function extractYearFromTitle(title: string): number | null {
+  const yearMatch = title.match(/\b(20[0-3]\d)\b/);
+  return yearMatch ? parseInt(yearMatch[1], 10) : null;
+}
 
 // Helper function to clean metric titles by removing years and location markers
 function cleanMetricTitle(title: string): string {
@@ -281,6 +287,38 @@ function ViewTypeFilter({ filterType, onFilterChange }: { filterType: FilterType
   );
 }
 
+// Year Filter Component
+function YearFilter({ activeYear, onYearChange, availableYears }: { activeYear: number | null; onYearChange: (year: number | null) => void; availableYears: number[] }) {
+  if (availableYears.length <= 1) return null;
+  
+  return (
+    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-year-filter">
+      <Button
+        variant={activeYear === null ? 'default' : 'ghost'}
+        size="sm"
+        onClick={() => onYearChange(null)}
+        className="text-xs"
+        data-testid="filter-year-all"
+      >
+        <Calendar className="w-3 h-3 mr-1" />
+        All Years
+      </Button>
+      {availableYears.map((year) => (
+        <Button
+          key={year}
+          variant={activeYear === year ? 'default' : 'ghost'}
+          size="sm"
+          onClick={() => onYearChange(year)}
+          className="text-xs"
+          data-testid={`filter-year-${year}`}
+        >
+          {year}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 // View Toggle Component (removed cards option)
 function ViewToggle({ viewMode, onViewChange }: { viewMode: ViewMode; onViewChange: (mode: ViewMode) => void }) {
   return (
@@ -324,20 +362,36 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
   });
 
   const [filterType, setFilterType] = useState<FilterType>('services');
+  const [activeYear, setActiveYear] = useState<number | null>(null);
 
   useEffect(() => {
     localStorage.setItem('metrics-view-mode', viewMode);
   }, [viewMode]);
 
-  // Filter metrics based on selected type
-  const filteredMetrics = metrics.filter(metric => {
-    if (filterType === 'services') {
-      // Services show bookings (transformed from service sections) and leads
-      return metric.category === 'bookings' || metric.category === 'leads';
-    } else {
-      // Venues show revenue (transformed from venue sections) and performance
-      return metric.category === 'revenue' || metric.category === 'performance';
-    }
+  // Extract years from metrics and enhance metrics with year data
+  const metricsWithYears = metrics.map(metric => ({
+    ...metric,
+    year: metric.year ?? (extractYearFromTitle(metric.title) ?? undefined)
+  }));
+
+  // Get available years
+  const yearSet = new Set(metricsWithYears
+    .map(metric => metric.year)
+    .filter((year): year is number => year !== null && year !== undefined)
+  );
+  const availableYears = Array.from(yearSet).sort((a, b) => b - a); // Sort descending (newest first)
+
+  // Filter metrics based on selected type and year
+  const filteredMetrics = metricsWithYears.filter(metric => {
+    // Filter by category/type
+    const categoryMatch = filterType === 'services' 
+      ? (metric.category === 'bookings' || metric.category === 'leads')
+      : (metric.category === 'revenue' || metric.category === 'performance');
+    
+    // Filter by year (if year filter is active)
+    const yearMatch = activeYear === null || metric.year === activeYear;
+    
+    return categoryMatch && yearMatch;
   });
 
   if (metrics.length === 0) {
@@ -358,6 +412,11 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
 
       <div className="flex items-center justify-between">
         <ViewTypeFilter filterType={filterType} onFilterChange={setFilterType} />
+        <YearFilter 
+          activeYear={activeYear} 
+          onYearChange={setActiveYear} 
+          availableYears={availableYears} 
+        />
       </div>
 
       <SummaryRow metrics={filteredMetrics} />
