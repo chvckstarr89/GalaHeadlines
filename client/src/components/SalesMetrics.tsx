@@ -290,7 +290,7 @@ function ViewTypeFilter({ filterType, onFilterChange }: { filterType: FilterType
 
 // Year Filter Component
 function YearFilter({ activeYear, onYearChange, availableYears }: { activeYear: number | null; onYearChange: (year: number | null) => void; availableYears: number[] }) {
-  if (availableYears.length <= 1) return null;
+  if (availableYears.length === 0) return null;
   
   return (
     <div className="w-fit relative border dark:border-brand-primary/20 border-brand-primary/30 rounded-full flex gap-1 items-center justify-center p-2 backdrop-blur-2xl bg-white/80 dark:bg-background/80" data-testid="metrics-year-filter">
