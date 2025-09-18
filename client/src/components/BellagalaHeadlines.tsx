@@ -11,7 +11,6 @@ import VideoHeadlineCard from './VideoHeadlineCard';
 import VisualHeadlineCard from './VisualHeadlineCard';
 import PhotoHeadlineCard from './PhotoHeadlineCard';
 import GalleryImageCard from './GalleryImageCard';
-import FloatingSidebar from './FloatingSidebar';
 import { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
 import SalesMetrics from './SalesMetrics';
@@ -26,7 +25,6 @@ import AdminToggleButton from './AdminToggleButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, TrendingUp, Quote, Camera, Video } from 'lucide-react';
-import BellagalaFloatingDock from './BellagalaFloatingDock';
 import { 
   useMixedInfiniteFeed,
   useLikeHeadline, 
@@ -85,20 +83,8 @@ export default function BellagalaHeadlines() {
   const { data: user, isLoading: userLoading } = useUser();
 
   // Handle authentication redirect if needed
-  useEffect(() => {
-    // If not loading and no user, redirect to login after a brief delay
-    // This handles the case when opening in a new window without auth
-    if (!userLoading && user === null) {
-      const timer = setTimeout(() => {
-        // Check if we're in a new window/tab context
-        if (window.opener === null || window === window.top) {
-          // Redirect to login
-          window.location.href = '/api/login';
-        }
-      }, 1000); // Brief delay to allow session to establish
-      return () => clearTimeout(timer);
-    }
-  }, [userLoading, user]);
+  // Remove authentication redirect - Headlines page should be public
+  // Authentication is handled by NavBar for role-based tab visibility only
 
   // Like/unlike mutations with synchronous debouncing using ref
   const mutatingHeadlinesRef = useRef<Set<string>>(new Set());
@@ -277,15 +263,6 @@ export default function BellagalaHeadlines() {
         </div>
       )}
       
-      {/* Floating Navigation Dock */}
-      <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/40 p-4">
-        <div className="max-w-7xl mx-auto flex justify-center">
-          <BellagalaFloatingDock 
-            activeFilter={activeFilter}
-            onFilterChange={setActiveFilter}
-          />
-        </div>
-      </div>
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
