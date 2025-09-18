@@ -100,7 +100,8 @@ export default function BellagalaHeadlines() {
     }
   }, [userLoading, user]);
 
-  // Like/unlike mutations
+  // Like/unlike mutations with synchronous debouncing using ref
+  const mutatingHeadlinesRef = useRef<Set<string>>(new Set());
   const likeMutation = useLikeHeadline();
   const unlikeMutation = useUnlikeHeadline();
 
@@ -157,8 +158,8 @@ export default function BellagalaHeadlines() {
   }, [feedItems, searchQuery, activeFilter]);
 
   const handleLike = (id: string) => {
-    // Prevent rapid-fire clicks by checking if mutations are already running
-    if (likeMutation.isPending || unlikeMutation.isPending) {
+    // Prevent rapid-fire clicks by checking if this specific headline is being mutated (synchronous check)
+    if (mutatingHeadlinesRef.current.has(id)) {
       return;
     }
     
@@ -169,10 +170,24 @@ export default function BellagalaHeadlines() {
     if (!headlineItem) return;
     
     const headline = headlineItem.item as VisualHeadline;
+    
+    // Mark this headline as being mutated (synchronous - immediate protection)
+    mutatingHeadlinesRef.current.add(id);
+    
     if (headline.isLiked) {
-      unlikeMutation.mutate(id);
+      unlikeMutation.mutate(id, {
+        onSettled: () => {
+          // Remove from mutating set when done (success or error)
+          mutatingHeadlinesRef.current.delete(id);
+        }
+      });
     } else {
-      likeMutation.mutate(id);
+      likeMutation.mutate(id, {
+        onSettled: () => {
+          // Remove from mutating set when done (success or error)
+          mutatingHeadlinesRef.current.delete(id);
+        }
+      });
     }
   };
 
