@@ -65,6 +65,8 @@ const getCategoryIcon = (category: string, iconKey: string) => {
 
 export default function WeeklySalesForm() {
   const [savedData, setSavedData] = useState<Record<string, number>>({});
+  const [activeServiceYear, setActiveServiceYear] = useState<number>(2025);
+  const [activeVenueYear, setActiveVenueYear] = useState<number>(2025);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -211,9 +213,13 @@ export default function WeeklySalesForm() {
     );
   }
 
-  // Separate services and venues
-  const services = salesSections.filter(s => s.category === 'service');
-  const venues = salesSections.filter(s => s.category === 'venue');
+  // Separate services and venues with year filtering
+  const services = salesSections.filter(s => s.category === 'service' && s.year === activeServiceYear);
+  const venues = salesSections.filter(s => s.category === 'venue' && s.year === activeVenueYear);
+
+  // Get available years for each category
+  const availableServiceYears = [...new Set(salesSections.filter(s => s.category === 'service').map(s => s.year))].sort();
+  const availableVenueYears = [...new Set(salesSections.filter(s => s.category === 'venue').map(s => s.year))].sort();
 
   return (
     <div className="space-y-6">
@@ -231,12 +237,30 @@ export default function WeeklySalesForm() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleSave)} className="space-y-6">
               {/* Services Section */}
-              {services.length > 0 && (
+              {availableServiceYears.length > 0 && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                    <Camera className="w-5 h-5" />
-                    Services
-                  </h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                      <Camera className="w-5 h-5" />
+                      Services
+                    </h3>
+                    {availableServiceYears.length > 1 && (
+                      <div className="flex gap-1 p-1 bg-muted rounded-lg">
+                        {availableServiceYears.map((year) => (
+                          <Button
+                            key={year}
+                            variant={activeServiceYear === year ? "default" : "ghost"}
+                            size="sm"
+                            onClick={() => setActiveServiceYear(year)}
+                            className="h-8 px-3 text-sm font-medium transition-all duration-200"
+                            data-testid={`button-service-year-${year}`}
+                          >
+                            {year}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {services.map((section) => {
                       const IconComponent = getCategoryIcon(section.category, section.iconKey);
@@ -297,15 +321,33 @@ export default function WeeklySalesForm() {
                 </div>
               )}
 
-              {services.length > 0 && venues.length > 0 && <Separator />}
+              {availableServiceYears.length > 0 && availableVenueYears.length > 0 && <Separator />}
 
               {/* Venues Section */}
-              {venues.length > 0 && (
+              {availableVenueYears.length > 0 && (
                 <div>
-                  <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                    <Building2 className="w-5 h-5" />
-                    Venues
-                  </h3>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                      <Building2 className="w-5 h-5" />
+                      Venues
+                    </h3>
+                    {availableVenueYears.length > 1 && (
+                      <div className="flex gap-1 p-1 bg-muted rounded-lg">
+                        {availableVenueYears.map((year) => (
+                          <Button
+                            key={year}
+                            variant={activeVenueYear === year ? "default" : "ghost"}
+                            size="sm"
+                            onClick={() => setActiveVenueYear(year)}
+                            className="h-8 px-3 text-sm font-medium transition-all duration-200"
+                            data-testid={`button-venue-year-${year}`}
+                          >
+                            {year}
+                          </Button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {venues.map((section) => {
                       const IconComponent = getCategoryIcon(section.category, section.iconKey);
