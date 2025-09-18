@@ -231,22 +231,6 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
             )}
             
 
-            {/* Engagement Overlay - Top Right */}
-            <div className="absolute top-3 right-3 flex items-center gap-2 z-30">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onLike?.(headline.id);
-                }}
-                className={`p-2 bg-black/40 hover:bg-black/60 backdrop-blur-sm border border-white/20 ${headline.isLiked ? 'text-red-400' : 'text-white'}`}
-                data-testid={`button-like-${headline.id}`}
-              >
-                <Heart className={`w-4 h-4 ${headline.isLiked ? 'fill-current' : ''}`} />
-                <span className="ml-1 text-xs">{headline.likes}</span>
-              </Button>
-            </div>
           </div>
 
           {/* Content below cover photo */}
