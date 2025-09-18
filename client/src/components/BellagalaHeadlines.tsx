@@ -157,6 +157,11 @@ export default function BellagalaHeadlines() {
   }, [feedItems, searchQuery, activeFilter]);
 
   const handleLike = (id: string) => {
+    // Prevent rapid-fire clicks by checking if mutations are already running
+    if (likeMutation.isPending || unlikeMutation.isPending) {
+      return;
+    }
+    
     // Find the headline in the feed items
     const headlineItem = feedItems?.find(
       item => item.type === 'headline' && item.item.id === id
