@@ -80,7 +80,7 @@ export default function WeeklySalesForm() {
 
   // Get active sales sections (services and venues)
   const { data: salesSections = [], isLoading: sectionsLoading } = useQuery<SalesSection[]>({
-    queryKey: ['/api/sales-sections', { visible: true }],
+    queryKey: ['/api/sales-sections?visible=true'],
   });
 
   // Get existing sales snapshots for current week

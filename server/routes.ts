@@ -4,7 +4,7 @@ import multer from "multer";
 import fs from 'fs';
 import path from 'path';
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, isAdmin, requireAdmin, requireAdminWithCSRF } from "./replitAuth";
+import { setupAuth, isAuthenticated, isAdmin, requireAdmin, requireAdminWithCSRF, requireRole } from "./replitAuth";
 import {
   insertHeadlineSchema,
   insertGalleryCollectionSchema,
