@@ -313,6 +313,19 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
                   size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
+                    onLike?.(headline.id);
+                  }}
+                  className={`p-2 hover:bg-accent ${headline.isLiked ? 'text-red-500' : ''}`}
+                >
+                  <Heart className={`w-4 h-4 mr-1 ${headline.isLiked ? 'fill-current' : ''}`} />
+                  {headline.likes}
+                </Button>
+                
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
                     onComment?.(headline.id);
                   }}
                   className="p-2 hover:bg-accent"
