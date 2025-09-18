@@ -420,6 +420,22 @@ export default function BellagalaHeadlines() {
                 );
               }
               
+              if (headline.cardType === 'cover-photo') {
+                // Cover Photo cards use VisualHeadlineCard with regular layout
+                return (
+                  <FocusableCard key={content.key} cardId={content.key}>
+                    <VisualHeadlineCard
+                      headline={{
+                        ...headline,
+                        cardSize: headline.cardSize || 'medium'
+                      }}
+                      onLike={handleLike}
+                      onClick={(id) => handleCardClick(headline)}
+                    />
+                  </FocusableCard>
+                );
+              }
+              
               const hasVimeoVideo = headline.media?.some((m: any) => 
                 m.type === 'video' && m.url.includes('vimeo')
               );

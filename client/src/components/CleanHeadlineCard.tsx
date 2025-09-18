@@ -44,6 +44,7 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
   const departmentColorClass = departmentColorClasses[headline.department as keyof typeof departmentColorClasses] || departmentColorClasses.sales;
   const DepartmentIcon = departmentIcons[headline.department as keyof typeof departmentIcons] || departmentIcons.sales;
   const primaryMedia = headline.media && headline.media.length > 0 ? headline.media[0] : null;
+  const isCoverPhotoCard = headline.cardType === 'cover-photo';
   
 
   const handleLike = (e: React.MouseEvent) => {
@@ -78,6 +79,36 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
       data-testid={`card-headline-${headline.id}`}
     >
       <Card className={`bg-card/95 border border-card-border shadow-sm hover-elevate transition-all duration-200 overflow-hidden relative ${size === 'compact' ? 'min-h-40' : minHeightClass}`}>
+        {/* Cover Photo for cover-photo card type */}
+        {isCoverPhotoCard && primaryMedia && (
+          <div className="w-full h-48 relative overflow-hidden">
+            {primaryMedia.type === 'image' ? (
+              <img
+                src={primaryMedia.url}
+                alt={primaryMedia.alt}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <div className="w-full h-full bg-black flex items-center justify-center relative">
+                <video
+                  src={primaryMedia.url}
+                  className="w-full h-full object-cover"
+                  poster={primaryMedia.thumbnail}
+                  muted
+                  playsInline
+                />
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                  <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
+                    <div className="w-0 h-0 border-l-4 border-l-gray-800 border-y-transparent border-y-2 border-r-0 ml-1"></div>
+                  </div>
+                </div>
+              </div>
+            )}
+            {/* Gradient overlay for better text readability on cover photos */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
+          </div>
+        )}
         {/* Background Watermark Icon */}
         <div className="absolute bottom-4 right-4 pointer-events-none">
           <DepartmentIcon 
@@ -120,8 +151,8 @@ export default function CleanHeadlineCard({ headline, onLike, onClick, size = 'n
 
             </div>
 
-            {/* Thumbnail Image - larger for better visibility */}
-            {primaryMedia && (
+            {/* Thumbnail Image - larger for better visibility (only show if not cover-photo card) */}
+            {primaryMedia && !isCoverPhotoCard && (
               <div className="flex-shrink-0">
                 <div className="w-24 h-24 rounded-lg overflow-hidden bg-gray-100 shadow-sm">
                   {primaryMedia.type === 'image' ? (
