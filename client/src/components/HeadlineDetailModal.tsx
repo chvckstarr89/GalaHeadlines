@@ -94,17 +94,17 @@ export default function HeadlineDetailModal({
   const currentMedia = headline.media?.[currentMediaIndex];
 
   const departmentConfig: Record<string, { color: string; bgColor: string }> = {
-    photography: { color: 'text-purple-600', bgColor: 'bg-purple-100' },
-    videography: { color: 'text-blue-600', bgColor: 'bg-blue-100' },
-    design: { color: 'text-pink-600', bgColor: 'bg-pink-100' },
-    florals: { color: 'text-green-600', bgColor: 'bg-green-100' },
-    decor: { color: 'text-orange-600', bgColor: 'bg-orange-100' },
-    entertainment: { color: 'text-red-600', bgColor: 'bg-red-100' },
-    culinary: { color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
-    sales: { color: 'text-indigo-600', bgColor: 'bg-indigo-100' }
+    photography: { color: 'text-brand-primary', bgColor: 'bg-brand-primary/10' },
+    videography: { color: 'text-brand-secondary', bgColor: 'bg-brand-secondary/10' },
+    'wow-factors': { color: 'text-brand-accent', bgColor: 'bg-brand-accent/10' },
+    sales: { color: 'text-dept-sales', bgColor: 'bg-dept-sales/10' },
+    marketing: { color: 'text-dept-marketing', bgColor: 'bg-dept-marketing/10' },
+    operations: { color: 'text-dept-operations', bgColor: 'bg-dept-operations/10' },
+    hr: { color: 'text-dept-hr', bgColor: 'bg-dept-hr/10' },
+    company: { color: 'text-dept-company', bgColor: 'bg-dept-company/10' }
   };
 
-  const deptConfig = departmentConfig[headline.department] || departmentConfig.design;
+  const deptConfig = departmentConfig[headline.department] || departmentConfig.company;
 
   return (
     <>
