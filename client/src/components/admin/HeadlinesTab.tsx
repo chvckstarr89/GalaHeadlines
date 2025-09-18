@@ -4,6 +4,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 import {
   Card,
   CardContent,
@@ -197,12 +199,31 @@ const HeadlineForm = ({ form, onSubmit, submitText, selectedMediaIds, onMediaSel
           <FormItem>
             <FormLabel>Content *</FormLabel>
             <FormControl>
-              <Textarea 
-                placeholder="Write your headline content here..."
-                className="min-h-[120px] resize-none"
-                {...field}
-                data-testid="textarea-headline-content"
-              />
+              <div className="border border-input rounded-md overflow-hidden bg-background">
+                <ReactQuill
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                  placeholder="Write your headline content here..."
+                  theme="snow"
+                  modules={{
+                    toolbar: [
+                      [{ 'header': [1, 2, 3, false] }],
+                      ['bold', 'italic', 'underline'],
+                      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                      ['link'],
+                      ['clean']
+                    ],
+                  }}
+                  formats={[
+                    'header', 'bold', 'italic', 'underline',
+                    'list', 'bullet', 'link'
+                  ]}
+                  style={{
+                    minHeight: '120px',
+                    backgroundColor: 'hsl(var(--background))',
+                  }}
+                />
+              </div>
             </FormControl>
             <FormMessage />
           </FormItem>
