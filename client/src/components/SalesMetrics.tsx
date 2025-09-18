@@ -262,27 +262,31 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
 // View Type Filter Component
 function ViewTypeFilter({ filterType, onFilterChange }: { filterType: FilterType; onFilterChange: (type: FilterType) => void }) {
   return (
-    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-filter-toggle">
-      <Button
-        variant={filterType === 'services' ? 'default' : 'ghost'}
-        size="sm"
+    <div className="w-fit relative border dark:border-brand-primary/20 border-brand-primary/30 rounded-full flex gap-1 items-center justify-center p-2 backdrop-blur-2xl bg-white/80 dark:bg-background/80" data-testid="metrics-filter-toggle">
+      <button
         onClick={() => onFilterChange('services')}
-        className="text-xs"
+        className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all ${
+          filterType === 'services'
+            ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30'
+            : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+        }`}
         data-testid="filter-services"
       >
-        <DollarSign className="w-3 h-3 mr-1" />
-        Services
-      </Button>
-      <Button
-        variant={filterType === 'venues' ? 'default' : 'ghost'}
-        size="sm"
+        <DollarSign className="w-4 h-4" />
+        <span className="hidden sm:inline">Services</span>
+      </button>
+      <button
         onClick={() => onFilterChange('venues')}
-        className="text-xs"
+        className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all ${
+          filterType === 'venues'
+            ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30'
+            : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+        }`}
         data-testid="filter-venues"
       >
-        <Target className="w-3 h-3 mr-1" />
-        Venues
-      </Button>
+        <Target className="w-4 h-4" />
+        <span className="hidden sm:inline">Venues</span>
+      </button>
     </div>
   );
 }
@@ -292,28 +296,32 @@ function YearFilter({ activeYear, onYearChange, availableYears }: { activeYear: 
   if (availableYears.length <= 1) return null;
   
   return (
-    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-year-filter">
-      <Button
-        variant={activeYear === null ? 'default' : 'ghost'}
-        size="sm"
+    <div className="w-fit relative border dark:border-brand-primary/20 border-brand-primary/30 rounded-full flex gap-1 items-center justify-center p-2 backdrop-blur-2xl bg-white/80 dark:bg-background/80" data-testid="metrics-year-filter">
+      <button
         onClick={() => onYearChange(null)}
-        className="text-xs"
+        className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all ${
+          activeYear === null
+            ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30'
+            : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+        }`}
         data-testid="filter-year-all"
       >
-        <Calendar className="w-3 h-3 mr-1" />
-        All Years
-      </Button>
+        <Calendar className="w-4 h-4" />
+        <span className="hidden sm:inline">All Years</span>
+      </button>
       {availableYears.map((year) => (
-        <Button
+        <button
           key={year}
-          variant={activeYear === year ? 'default' : 'ghost'}
-          size="sm"
           onClick={() => onYearChange(year)}
-          className="text-xs"
+          className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all ${
+            activeYear === year
+              ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30'
+              : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+          }`}
           data-testid={`filter-year-${year}`}
         >
           {year}
-        </Button>
+        </button>
       ))}
     </div>
   );
@@ -322,27 +330,31 @@ function YearFilter({ activeYear, onYearChange, availableYears }: { activeYear: 
 // View Toggle Component (removed cards option)
 function ViewToggle({ viewMode, onViewChange }: { viewMode: ViewMode; onViewChange: (mode: ViewMode) => void }) {
   return (
-    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-view-toggle">
-      <Button
-        variant={viewMode === 'compact' ? 'default' : 'ghost'}
-        size="sm"
+    <div className="w-fit relative border dark:border-brand-primary/20 border-brand-primary/30 rounded-full flex gap-1 items-center justify-center p-2 backdrop-blur-2xl bg-white/80 dark:bg-background/80" data-testid="metrics-view-toggle">
+      <button
         onClick={() => onViewChange('compact')}
-        className="text-xs"
+        className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all ${
+          viewMode === 'compact'
+            ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30'
+            : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+        }`}
         data-testid="toggle-compact"
       >
-        <Rows className="w-3 h-3 mr-1" />
-        Compact
-      </Button>
-      <Button
-        variant={viewMode === 'table' ? 'default' : 'ghost'}
-        size="sm"
+        <Rows className="w-4 h-4" />
+        <span className="hidden sm:inline">Compact</span>
+      </button>
+      <button
         onClick={() => onViewChange('table')}
-        className="text-xs"
+        className={`flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all ${
+          viewMode === 'table'
+            ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30'
+            : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+        }`}
         data-testid="toggle-table"
       >
-        <List className="w-3 h-3 mr-1" />
-        Table
-      </Button>
+        <List className="w-4 h-4" />
+        <span className="hidden sm:inline">Table</span>
+      </button>
     </div>
   );
 }
