@@ -14,7 +14,8 @@ import GalleryImageCard from './GalleryImageCard';
 import FloatingSidebar from './FloatingSidebar';
 import { type VisualHeadline } from './VisualHeadlineCard';
 import FilterBar from './FilterBar';
-import SalesMetricCard, { type SalesMetric } from './SalesMetricCard';
+import SalesMetrics from './SalesMetrics';
+import { type SalesMetric } from './SalesMetricCard';
 import ReviewCard from './ReviewCard';
 import type { Review } from '@shared/schema';
 import FloatingActionButton from './FloatingActionButton';
@@ -300,19 +301,7 @@ export default function BellagalaHeadlines() {
         {/* Sales Goals & Performance Section */}
         {!isLoading && !error && salesMetrics && salesMetrics.length > 0 && (
           <div className="mb-12">
-            <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-foreground mb-2">
-                Sales Performance
-              </h2>
-              <p className="text-muted-foreground">
-                Current month goals and achievements
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {salesMetrics.map((metric) => (
-                <SalesMetricCard key={metric.id} metric={metric} />
-              ))}
-            </div>
+            <SalesMetrics metrics={salesMetrics} />
           </div>
         )}
 
@@ -380,13 +369,9 @@ export default function BellagalaHeadlines() {
                 );
               }
 
-              // Handle metrics
+              // Handle metrics - now handled separately by SalesMetrics component
               if (content.type === 'metric') {
-                return (
-                  <FocusableCard key={content.key} cardId={content.key}>
-                    <SalesMetricCard metric={content.item} />
-                  </FocusableCard>
-                );
+                return null;
               }
 
               // Handle reviews - skip as they're shown in the infinite cards section
