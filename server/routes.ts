@@ -26,6 +26,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { initWebSocketManager, getWebSocketManager } from "./websocketManager";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup multer for file uploads
@@ -280,6 +281,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       
       const updatedViews = await storage.incrementViews(id);
+      
+      // Broadcast the view count update to all connected WebSocket clients
+      const wsManager = getWebSocketManager();
+      if (wsManager) {
+        wsManager.broadcastViewUpdate(id, updatedViews);
+      }
+      
       res.json({ 
         message: "View count updated successfully", 
         views: updatedViews 
@@ -1785,6 +1793,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   const httpServer = createServer(app);
+
+  // Initialize WebSocket manager
+  initWebSocketManager(httpServer);
 
   return httpServer;
 }
