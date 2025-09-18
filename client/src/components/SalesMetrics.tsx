@@ -420,12 +420,14 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
       </div>
 
       <div className="flex items-center justify-between">
-        <ViewTypeFilter filterType={filterType} onFilterChange={setFilterType} />
-        <YearFilter 
-          activeYear={activeYear} 
-          onYearChange={setActiveYear} 
-          availableYears={availableYears} 
-        />
+        <div className="flex items-center gap-4">
+          <ViewTypeFilter filterType={filterType} onFilterChange={setFilterType} />
+          <YearFilter 
+            activeYear={activeYear} 
+            onYearChange={setActiveYear} 
+            availableYears={availableYears} 
+          />
+        </div>
       </div>
 
       <SummaryRow metrics={filteredMetrics} />
