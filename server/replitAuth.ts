@@ -122,6 +122,7 @@ async function upsertUser(
     const hasExistingAdmin = allUsers.some(u => u.role === 'admin' || u.isAdmin);
     
     console.log(`Login debug - ${userData.email}: Users count: ${allUsers.length}, Has admin: ${hasExistingAdmin}`);
+    console.log(`OIDC claims received:`, { role: claims.role, email: claims.email, sub: claims.sub });
     
     // Get the just-created user
     const user = allUsers.find(u => u.id === userData.id);
@@ -131,22 +132,34 @@ async function upsertUser(
       let needsUpdate = false;
       let updates: any = {};
       
-      // Bootstrap: If no admin exists, make this user admin
-      if (!hasExistingAdmin) {
+      // Priority 1: Honor role claim from OIDC token (for testing and explicit role assignment)
+      if (claims.role && ['admin', 'editor', 'viewer'].includes(claims.role)) {
+        updates.role = claims.role;
+        if (claims.role === 'admin') {
+          updates.status = 'active';
+          updates.isAdmin = true;
+        } else {
+          updates.status = 'active'; // Users with explicit roles are considered active
+        }
+        needsUpdate = true;
+        console.log(`Applying role from OIDC claims: ${claims.role} for ${user.email}`);
+      }
+      // Priority 2: Bootstrap: If no admin exists, make this user admin
+      else if (!hasExistingAdmin) {
         updates.role = 'admin';
         updates.status = 'active';
         updates.isAdmin = true;
         needsUpdate = true;
         console.log(`Bootstrapping first admin user: ${user.email}`);
       }
-      // Backward compatibility: If user has isAdmin=true but no role, set role=admin
+      // Priority 3: Backward compatibility: If user has isAdmin=true but no role, set role=admin
       else if (user.isAdmin && user.role !== 'admin') {
         updates.role = 'admin';
         updates.status = 'active';
         needsUpdate = true;
         console.log(`Migrating legacy admin user to role-based system: ${user.email}`);
       }
-      // Default: New users get viewer role and pending status
+      // Priority 4: Default: New users get viewer role and pending status
       else if (!user.role) {
         updates.role = 'viewer';
         updates.status = 'pending';

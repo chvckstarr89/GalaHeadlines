@@ -77,14 +77,12 @@ export default function QuoteOfTheWeekForm() {
 
   // Get quote content slots
   const { data: contentSlots, isLoading: slotsLoading } = useQuery<ContentSlot[]>({
-    queryKey: ['/api/weekly/slots', 'quote'],
-    queryParams: { type: 'quote' },
+    queryKey: ['/api/weekly/slots?type=quote'],
   });
 
   // Get existing submissions for current week
   const { data: existingSubmissions, isLoading: submissionsLoading } = useQuery<WeeklySubmission[]>({
-    queryKey: ['/api/weekly/submissions', currentWeek?.id],
-    queryParams: currentWeek ? { weekId: currentWeek.id, slotId: contentSlots?.[0]?.id } : undefined,
+    queryKey: [`/api/weekly/submissions?weekId=${currentWeek?.id}&slotId=${contentSlots?.[0]?.id}`],
     enabled: !!(currentWeek?.id && contentSlots?.[0]?.id),
   });
 
@@ -116,19 +114,14 @@ export default function QuoteOfTheWeekForm() {
       };
 
       if (existingSubmission) {
-        return apiRequest(`/api/weekly/submissions/${existingSubmission.id}`, {
-          method: 'PATCH',
-          body: submissionData,
-        });
+        return apiRequest('PATCH', `/api/weekly/submissions/${existingSubmission.id}`, submissionData);
       } else {
-        return apiRequest('/api/weekly/submissions', {
-          method: 'POST',
-          body: submissionData,
-        });
+        return apiRequest('POST', '/api/weekly/submissions', submissionData);
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/weekly/submissions'] });
+      // Invalidate both the submissions query and existing submissions query
+      queryClient.invalidateQueries({ queryKey: ['/api/weekly/submissions'], type: 'all' });
       toast({
         title: 'Quote Saved',
         description: 'Your quote has been saved as a draft.',
@@ -150,12 +143,11 @@ export default function QuoteOfTheWeekForm() {
       if (!existingSubmission?.id) {
         throw new Error('No draft submission to submit');
       }
-      return apiRequest(`/api/weekly/submissions/${existingSubmission.id}/submit`, {
-        method: 'POST',
-      });
+      return apiRequest('POST', `/api/weekly/submissions/${existingSubmission.id}/submit`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/weekly/submissions'] });
+      // Invalidate both the submissions query and existing submissions query
+      queryClient.invalidateQueries({ queryKey: ['/api/weekly/submissions'], type: 'all' });
       toast({
         title: 'Quote Submitted',
         description: 'Your quote has been submitted for approval.',

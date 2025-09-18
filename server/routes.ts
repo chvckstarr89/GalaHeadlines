@@ -1594,7 +1594,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = req.user!;
       
       // Non-admins can only see their own submissions
-      const userId = user.role === 'admin' ? undefined : user.id;
+      const userId = user.role === 'admin' ? undefined : user.claims.sub;
       
       const submissions = await storage.getWeeklySubmissions({
         weekId: weekId as string,
@@ -1617,7 +1617,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const submissionData = insertWeeklySubmissionSchema.parse({
         ...req.body,
-        userId: req.user!.id,
+        userId: req.user!.claims.sub,
         status: 'draft'
       });
       
@@ -1645,7 +1645,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Submission not found' });
       }
       
-      if (existingSubmission.userId !== user.id && user.role !== 'admin') {
+      if (existingSubmission.userId !== user.claims.sub && user.role !== 'admin') {
         return res.status(403).json({ error: 'Not authorized to update this submission' });
       }
       
@@ -1673,7 +1673,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { id } = req.params;
       const user = req.user!;
       
-      const submission = await storage.submitWeeklyContent(id, user.id);
+      const submission = await storage.submitWeeklyContent(id, user.claims.sub);
       if (!submission) {
         return res.status(404).json({ error: 'Submission not found or not owned by user' });
       }

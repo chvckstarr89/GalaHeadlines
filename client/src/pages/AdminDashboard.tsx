@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { AlertCircle, ArrowLeft, FileText, FolderOpen, Star, BarChart3, Image, Users, Shield, Home, Target } from 'lucide-react';
+import { AlertCircle, ArrowLeft, FileText, FolderOpen, Star, BarChart3, Image, Users, Shield, Home, Target, Calendar } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // Import tab components (we'll create these)
@@ -30,6 +30,7 @@ import MetricsTab from '../components/admin/MetricsTab';
 import MediaTab from '../components/admin/MediaTab';
 import SalesTab from '../components/admin/SalesTab';
 import UsersTab from '../components/admin/UsersTab';
+import WeeklyContentTab from '../components/admin/WeeklyContentTab';
 import AdminToggleButton from '../components/AdminToggleButton';
 
 interface User {
@@ -68,7 +69,7 @@ const AdminDashboard = () => {
   // Parse tab from URL hash or default to headlines
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
-    if (hash && ['sales', 'headlines', 'gallery', 'reviews', 'metrics', 'media', 'users'].includes(hash)) {
+    if (hash && ['sales', 'headlines', 'gallery', 'reviews', 'metrics', 'media', 'weekly', 'users'].includes(hash)) {
       setActiveTab(hash);
     }
   }, [location]);
@@ -193,6 +194,12 @@ const AdminDashboard = () => {
       description: 'Organize images, videos and files',
     },
     {
+      id: 'weekly',
+      title: 'Weekly Content',
+      icon: Calendar,
+      description: 'Manage weekly publications, quotes, and content submissions',
+    },
+    {
       id: 'users',
       title: 'User Management',
       icon: Users,
@@ -214,6 +221,8 @@ const AdminDashboard = () => {
         return <MetricsTab />;
       case 'media':
         return <MediaTab />;
+      case 'weekly':
+        return <WeeklyContentTab />;
       case 'users':
         return <UsersTab />;
       default:
