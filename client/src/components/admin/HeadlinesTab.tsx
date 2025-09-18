@@ -179,6 +179,7 @@ const HeadlineForm = ({ form, onSubmit, submitText, selectedMediaIds, onMediaSel
                     <SelectItem value="regular">Regular Card</SelectItem>
                     <SelectItem value="gallery-of-the-week">📸 Gallery of the Week</SelectItem>
                     <SelectItem value="video-of-the-week">🎬 Video of the Week</SelectItem>
+                    <SelectItem value="cover-photo">🖼️ Cover Photo Card</SelectItem>
                   </SelectContent>
                 </Select>
               </FormControl>
