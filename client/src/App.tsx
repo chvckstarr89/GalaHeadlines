@@ -7,12 +7,13 @@ import { NavBar } from "@/components/NavBar";
 import BellagalaHeadlines from "@/components/BellagalaHeadlines";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
+import { useState } from "react";
 
-function Router() {
+function Router({ activeDivision }: { activeDivision: string }) {
   return (
     <Switch>
-      <Route path="/" component={BellagalaHeadlines} />
-      <Route path="/headlines" component={BellagalaHeadlines} />
+      <Route path="/" component={() => <BellagalaHeadlines activeDivision={activeDivision} />} />
+      <Route path="/headlines" component={() => <BellagalaHeadlines activeDivision={activeDivision} />} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/:rest*" component={AdminDashboard} />
       {/* Fallback to 404 */}
@@ -22,6 +23,12 @@ function Router() {
 }
 
 function App() {
+  const [activeDivision, setActiveDivision] = useState<string>('all');
+
+  const handleDivisionChange = (division: string) => {
+    setActiveDivision(division);
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -29,12 +36,15 @@ function App() {
           {/* Navigation Bar */}
           <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/40 p-4">
             <div className="max-w-7xl mx-auto flex justify-center">
-              <NavBar />
+              <NavBar 
+                activeDivision={activeDivision}
+                onDivisionChange={handleDivisionChange}
+              />
             </div>
           </header>
           
           {/* Main Content */}
-          <Router />
+          <Router activeDivision={activeDivision} />
         </div>
         <Toaster />
       </TooltipProvider>

@@ -12,7 +12,6 @@ import VisualHeadlineCard from './VisualHeadlineCard';
 import PhotoHeadlineCard from './PhotoHeadlineCard';
 import GalleryImageCard from './GalleryImageCard';
 import { type VisualHeadline } from './VisualHeadlineCard';
-import FilterBar from './FilterBar';
 import SalesMetrics from './SalesMetrics';
 import { type SalesMetric } from './SalesMetricCard';
 import ReviewCard from './ReviewCard';
@@ -54,8 +53,11 @@ const getCleanCardSize = (likes: number): 'compact' | 'normal' => {
 
 // Remove unused createMixedContent function - now using useMixedInfiniteFeed hook
 
-export default function BellagalaHeadlines() {
-  const [activeFilter, setActiveFilter] = useState('all');
+interface BellagalaHeadlinesProps {
+  activeDivision?: string;
+}
+
+export default function BellagalaHeadlines({ activeDivision = 'all' }: BellagalaHeadlinesProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -71,7 +73,7 @@ export default function BellagalaHeadlines() {
     isFetchingNext,
     error,
   } = useMixedInfiniteFeed({
-    department: activeFilter === 'all' ? undefined : activeFilter,
+    department: activeDivision === 'all' ? undefined : activeDivision,
   });
 
   // Sales metrics hook for main page visualization
@@ -118,7 +120,7 @@ export default function BellagalaHeadlines() {
     const filtered = feedItems.filter(feedItem => {
       // Gallery items should only show in 'all' and 'operations' sections
       if (feedItem.type === 'gallery') {
-        return activeFilter === 'all' || activeFilter === 'operations';
+        return activeDivision === 'all' || activeDivision === 'operations';
       }
 
       // Filter by search query if applicable
@@ -141,7 +143,7 @@ export default function BellagalaHeadlines() {
     // Debug removed - functionality working correctly
     
     return filtered;
-  }, [feedItems, searchQuery, activeFilter]);
+  }, [feedItems, searchQuery, activeDivision]);
 
   const handleLike = (id: string) => {
     // Prevent rapid-fire clicks by checking if this specific headline is being mutated (synchronous check)
@@ -267,13 +269,6 @@ export default function BellagalaHeadlines() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
         {/* Department Filter Bar */}
-        <FilterBar
-          activeFilter={activeFilter}
-          onFilterChange={setActiveFilter}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          data-testid="filter-bar"
-        />
         
         {/* Loading State */}
         {isLoading && (
@@ -321,7 +316,7 @@ export default function BellagalaHeadlines() {
           <div>
           {(() => {
             // Detect single video scenario for full-screen display
-            const videoCount = activeFilter === 'videography' 
+            const videoCount = activeDivision === 'videography' 
               ? filteredFeedItems.filter(item => 
                   item.type === 'headline' && 
                   item.item.media?.some((m: any) => m.type === 'video' && m.url.includes('vimeo'))

@@ -2,9 +2,12 @@ import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useUser } from '@/hooks/useData';
+import { Grid, TrendingUp, Users, Settings, Building2, DollarSign } from 'lucide-react';
 
 interface NavBarProps {
   className?: string;
+  activeDivision?: string;
+  onDivisionChange?: (division: string) => void;
 }
 
 interface Tab {
@@ -15,10 +18,20 @@ interface Tab {
   requiresAdmin?: boolean;
 }
 
-export const NavBar: React.FC<NavBarProps> = ({ className }) => {
+export const NavBar: React.FC<NavBarProps> = ({ className, activeDivision = 'all', onDivisionChange }) => {
   const fired = useRef(false);
   const [location, setLocation] = useLocation();
   const { data: user, isLoading: userLoading } = useUser();
+
+  // Define divisions for filtering
+  const divisions = [
+    { id: 'all', label: 'All', icon: Grid },
+    { id: 'sales', label: 'Sales', icon: TrendingUp },
+    { id: 'marketing', label: 'Marketing', icon: Users },
+    { id: 'operations', label: 'Operations', icon: Settings },
+    { id: 'hr', label: 'HR', icon: Building2 },
+    { id: 'finance', label: 'Finance', icon: DollarSign },
+  ];
 
   // Define available tabs based on authentication
   const allTabs: Tab[] = [
@@ -154,21 +167,29 @@ export const NavBar: React.FC<NavBarProps> = ({ className }) => {
         </button>
       ))}
       
-      {/* Active tab indicator background */}
-      <div className="absolute inset-0 h-full p-2 -z-[1] overflow-hidden">
-        <div className="relative h-full w-full overflow-hidden">
-          <div
-            style={{
-              left: `calc(${currentLink.left || 0}px - 0.75rem + 0.25rem)`,
-              width: `${currentLink.width || 0}px`,
-            }}
-            className={cn(
-              'transition-[color,left,width] duration-300 absolute top-1/2 -translate-y-1/2 h-full rounded-full -z-[1]',
-              // Skip animation on page load, use Bellagala brand colors
-              fired.current ? 'dark:bg-brand-primary bg-brand-primary' : 'bg-transparent'
-            )}
-          />
-        </div>
+      {/* Division Filter Buttons */}
+      <div className="flex gap-1 ml-4 border-l border-border/40 pl-4">
+        {divisions.map((division) => {
+          const Icon = division.icon;
+          const isActive = activeDivision === division.id;
+          
+          return (
+            <button
+              key={division.id}
+              onClick={() => onDivisionChange?.(division.id)}
+              className={cn(
+                'flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium transition-all',
+                isActive 
+                  ? 'bg-brand-primary/20 text-brand-primary border border-brand-primary/30' 
+                  : 'hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+              )}
+              data-testid={`division-filter-${division.id}`}
+            >
+              <Icon className="w-4 h-4" />
+              <span className="hidden sm:inline">{division.label}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
