@@ -104,9 +104,10 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                 {headline.cardType === 'video-of-the-week' && (
                   <div className="absolute top-3 left-3 z-30">
                     <Badge
-                      className="bg-gradient-to-r from-red-500/30 to-pink-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold"
+                      className="bg-gradient-to-r from-red-500/30 to-pink-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold flex items-center gap-1.5"
                       data-testid="badge-of-week-video"
                     >
+                      <Video className="w-3.5 h-3.5" />
                       VIDEO OF THE WEEK
                     </Badge>
                   </div>
