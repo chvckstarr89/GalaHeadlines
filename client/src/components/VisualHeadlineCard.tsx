@@ -237,11 +237,7 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
           <CardContent className="p-6 bg-card">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge className={config.badge}>
-                  {Icon && <Icon className="w-3 h-3 mr-1" />}
-                  {headline.department.replace('-', ' ').toUpperCase()}
-                </Badge>
-                
+                {/* No department badge for cover photo cards */}
                 {isNew(headline.createdAt) && (
                   <Badge className="bg-destructive/10 text-destructive border-destructive/20 font-secondary">
                     NEW
@@ -379,11 +375,6 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
           {/* Header */}
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge className={config.badge}>
-                {Icon && <Icon className="w-3 h-3 mr-1" />}
-                {headline.department.replace('-', ' ').toUpperCase()}
-              </Badge>
-              
               {/* Special "Of the Week" badges */}
               {headline.cardType === 'video-of-the-week' && (
                 <Badge 

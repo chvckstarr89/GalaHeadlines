@@ -412,18 +412,16 @@ export default function HeadlineCard({ headline, onLike, onComment, onClick }: H
           {/* Header */}
           <div className="flex items-start justify-between mb-4">
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge className={config.badge}>
-                {headline.department.replace('-', ' ').toUpperCase()}
-              </Badge>
+              {/* Only show department badge for special featured cards */}
+              {enhancedLayout.isSpecialFeatured && (
+                <Badge className="bg-gradient-to-r from-brand-coral to-brand-pink text-white border-0 font-secondary font-bold">
+                  {cardType === 'gallery-of-the-week' ? '📸 GALLERY OF THE WEEK' : '🎬 VIDEO OF THE WEEK'}
+                </Badge>
+              )}
               {headline.featured && (
                 <Badge className="bg-brand-accent/10 text-brand-accent border-brand-accent/20 font-secondary">
                   <Sparkles className="w-3 h-3 mr-1" />
                   WOW FACTOR
-                </Badge>
-              )}
-              {enhancedLayout.isSpecialFeatured && (
-                <Badge className="bg-gradient-to-r from-brand-coral to-brand-pink text-white border-0 font-secondary font-bold">
-                  {cardType === 'gallery-of-the-week' ? '📸 GALLERY OF THE WEEK' : '🎬 VIDEO OF THE WEEK'}
                 </Badge>
               )}
               {isNew(headline.createdAt) && (
