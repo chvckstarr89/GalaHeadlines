@@ -230,12 +230,6 @@ export default function VisualHeadlineCard({ headline, onLike, onComment, onClic
               </div>
             )}
             
-            {/* Cover Photo Badge */}
-            <div className="absolute top-3 left-3 z-10">
-              <Badge className="bg-gradient-to-r from-emerald-500/30 to-teal-500/30 text-white border-white/30 backdrop-blur-md font-secondary font-bold">
-                🖼️ COVER PHOTO
-              </Badge>
-            </div>
 
             {/* Engagement Overlay - Top Right */}
             <div className="absolute top-3 right-3 flex items-center gap-2 z-30">
