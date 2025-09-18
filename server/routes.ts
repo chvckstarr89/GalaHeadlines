@@ -274,6 +274,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // VIEW TRACKING ROUTE
+  app.post('/api/headlines/:id/view', async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const updatedViews = await storage.incrementViews(id);
+      res.json({ 
+        message: "View count updated successfully", 
+        views: updatedViews 
+      });
+    } catch (error) {
+      console.error("Error tracking view:", error);
+      if (error.message === "Headline not found") {
+        return res.status(404).json({ message: "Headline not found" });
+      }
+      res.status(500).json({ message: "Failed to track view" });
+    }
+  });
+
   // COMMENT ROUTES
   // GET /api/headlines/:id/comments - Public route to fetch comments
   app.get('/api/headlines/:id/comments', async (req, res) => {

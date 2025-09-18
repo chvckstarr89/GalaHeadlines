@@ -97,6 +97,9 @@ export interface IStorage {
   unlikeHeadline(userId: string, headlineId: string): Promise<boolean>;
   getUserLikes(userId: string): Promise<string[]>;
 
+  // View tracking operations
+  incrementViews(headlineId: string): Promise<number>;
+
   // Gallery operations
   getGalleryCollection(id: string): Promise<GalleryWithMedia | undefined>;
   getGalleryCollections(options?: { featured?: boolean; visible?: boolean; limit?: number; offset?: number }): Promise<GalleryWithMedia[]>;
@@ -435,6 +438,23 @@ export class DatabaseStorage implements IStorage {
       .from(userLikes)
       .where(eq(userLikes.userId, userId));
     return likes.map(like => like.headlineId);
+  }
+
+  // View tracking operations
+  async incrementViews(headlineId: string): Promise<number> {
+    // First check if headline exists
+    const headline = await db.select().from(headlines).where(eq(headlines.id, headlineId));
+    if (!headline[0]) {
+      throw new Error("Headline not found");
+    }
+
+    // Thread-safe increment operation
+    const result = await db.update(headlines)
+      .set({ views: sql`${headlines.views} + 1` })
+      .where(eq(headlines.id, headlineId))
+      .returning({ views: headlines.views });
+    
+    return result[0]?.views || 0;
   }
 
   // Gallery operations
