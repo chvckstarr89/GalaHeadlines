@@ -38,6 +38,8 @@ import {
   type InsertContentSlot,
   type WeeklySubmission,
   type InsertWeeklySubmission,
+  type WeeklySalesSnapshot,
+  type InsertWeeklySalesSnapshot,
   users,
   invites,
   auditLogs,
@@ -54,6 +56,7 @@ import {
   weeklyPeriods,
   contentSlots,
   weeklySubmissions,
+  weeklySalesSnapshots,
 } from "@shared/schema";
 
 import { randomBytes } from "crypto";
@@ -178,6 +181,16 @@ export interface IStorage {
   approveWeeklySubmission(id: string, approvedBy: string, notes?: string): Promise<WeeklySubmission | undefined>;
   rejectWeeklySubmission(id: string, approvedBy: string, reason: string, notes?: string): Promise<WeeklySubmission | undefined>;
   selectWeeklySubmission(id: string, userId: string): Promise<WeeklySubmission | undefined>;
+  
+  // Weekly sales snapshots operations
+  getWeeklySalesSnapshots(weekId: string): Promise<WeeklySalesSnapshot[]>;
+  getWeeklySalesSnapshot(weekId: string, salesSectionId: string): Promise<WeeklySalesSnapshot | undefined>;
+  createOrUpdateSalesSnapshot(data: InsertWeeklySalesSnapshot): Promise<WeeklySalesSnapshot>;
+  deleteWeeklySalesSnapshot(id: string): Promise<boolean>;
+  
+  // Sales trend analysis operations
+  getSalesWeekOverWeek(weekId: string): Promise<{ currentWeek: WeeklySalesSnapshot[]; previousWeek: WeeklySalesSnapshot[]; }>;
+  getSalesYearOverYear(weekId: string, weekNumber: number): Promise<{ currentYear: WeeklySalesSnapshot[]; previousYear: WeeklySalesSnapshot[]; }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1327,6 +1340,116 @@ export class DatabaseStorage implements IStorage {
       .where(eq(weeklySubmissions.id, id))
       .returning();
     return result[0];
+  }
+  
+  // Weekly sales snapshots operations
+  async getWeeklySalesSnapshots(weekId: string): Promise<WeeklySalesSnapshot[]> {
+    const result = await db.select().from(weeklySalesSnapshots)
+      .where(eq(weeklySalesSnapshots.weekId, weekId))
+      .orderBy(asc(weeklySalesSnapshots.salesSectionId));
+    return result;
+  }
+
+  async getWeeklySalesSnapshot(weekId: string, salesSectionId: string): Promise<WeeklySalesSnapshot | undefined> {
+    const result = await db.select().from(weeklySalesSnapshots)
+      .where(and(
+        eq(weeklySalesSnapshots.weekId, weekId),
+        eq(weeklySalesSnapshots.salesSectionId, salesSectionId)
+      ))
+      .limit(1);
+    return result[0];
+  }
+
+  async createOrUpdateSalesSnapshot(data: InsertWeeklySalesSnapshot): Promise<WeeklySalesSnapshot> {
+    // Check if record already exists
+    const existing = await this.getWeeklySalesSnapshot(data.weekId, data.salesSectionId);
+    
+    if (existing) {
+      // Update existing record
+      const result = await db.update(weeklySalesSnapshots)
+        .set({ 
+          dealCount: data.dealCount,
+          updatedAt: new Date() 
+        } as any)
+        .where(and(
+          eq(weeklySalesSnapshots.weekId, data.weekId),
+          eq(weeklySalesSnapshots.salesSectionId, data.salesSectionId)
+        ))
+        .returning();
+      return result[0];
+    } else {
+      // Create new record
+      const result = await db.insert(weeklySalesSnapshots)
+        .values(data as any)
+        .returning();
+      return result[0];
+    }
+  }
+
+  async deleteWeeklySalesSnapshot(id: string): Promise<boolean> {
+    const result = await db.delete(weeklySalesSnapshots).where(eq(weeklySalesSnapshots.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+  
+  // Sales trend analysis operations
+  async getSalesWeekOverWeek(weekId: string): Promise<{ currentWeek: WeeklySalesSnapshot[]; previousWeek: WeeklySalesSnapshot[]; }> {
+    const currentWeek = await this.getWeeklySalesSnapshots(weekId);
+    
+    // Get the previous week's data
+    const weekPeriod = await db.select().from(weeklyPeriods)
+      .where(eq(weeklyPeriods.id, weekId))
+      .limit(1);
+    
+    if (!weekPeriod.length) {
+      return { currentWeek, previousWeek: [] };
+    }
+    
+    const currentWeekData = weekPeriod[0];
+    const previousWeekNumber = currentWeekData.weekNumber - 1;
+    const year = previousWeekNumber < 1 ? currentWeekData.year - 1 : currentWeekData.year;
+    const adjustedWeekNumber = previousWeekNumber < 1 ? 52 : previousWeekNumber;
+    
+    const previousWeekPeriod = await db.select().from(weeklyPeriods)
+      .where(and(
+        eq(weeklyPeriods.year, year),
+        eq(weeklyPeriods.weekNumber, adjustedWeekNumber)
+      ))
+      .limit(1);
+    
+    const previousWeek = previousWeekPeriod.length 
+      ? await this.getWeeklySalesSnapshots(previousWeekPeriod[0].id)
+      : [];
+    
+    return { currentWeek, previousWeek };
+  }
+
+  async getSalesYearOverYear(weekId: string, weekNumber: number): Promise<{ currentYear: WeeklySalesSnapshot[]; previousYear: WeeklySalesSnapshot[]; }> {
+    const currentYear = await this.getWeeklySalesSnapshots(weekId);
+    
+    // Get the same week from the previous year
+    const weekPeriod = await db.select().from(weeklyPeriods)
+      .where(eq(weeklyPeriods.id, weekId))
+      .limit(1);
+    
+    if (!weekPeriod.length) {
+      return { currentYear, previousYear: [] };
+    }
+    
+    const currentWeekData = weekPeriod[0];
+    const previousYear = currentWeekData.year - 1;
+    
+    const previousYearWeekPeriod = await db.select().from(weeklyPeriods)
+      .where(and(
+        eq(weeklyPeriods.year, previousYear),
+        eq(weeklyPeriods.weekNumber, weekNumber)
+      ))
+      .limit(1);
+    
+    const previousYearData = previousYearWeekPeriod.length 
+      ? await this.getWeeklySalesSnapshots(previousYearWeekPeriod[0].id)
+      : [];
+    
+    return { currentYear, previousYear: previousYearData };
   }
 }
 

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, boolean, integer, timestamp, numeric, index, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, boolean, integer, timestamp, numeric, index, jsonb, unique } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -575,3 +575,29 @@ export const insertWeeklySubmissionSchema = createInsertSchema(weeklySubmissions
   createdAt: true,
   updatedAt: true,
 });
+
+// Weekly sales snapshots - tracks deal counts per service/venue per week
+export const weeklySalesSnapshots = pgTable("weekly_sales_snapshots", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  weekId: varchar("week_id").notNull().references(() => weeklyPeriods.id, { onDelete: "cascade" }),
+  salesSectionId: varchar("sales_section_id").notNull().references(() => salesSections.id, { onDelete: "cascade" }),
+  dealCount: integer("deal_count").notNull().default(0), // Number of deals closed this week
+  
+  // Metadata for tracking
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  weekSectionIdx: index("weekly_sales_week_section_idx").on(table.weekId, table.salesSectionId),
+  weekIdx: index("weekly_sales_week_idx").on(table.weekId),
+  sectionIdx: index("weekly_sales_section_idx").on(table.salesSectionId),
+  // Unique constraint to prevent duplicate entries for same week+section
+  uniqueWeekSection: unique("unique_week_section").on(table.weekId, table.salesSectionId),
+}));
+
+export const insertWeeklySalesSnapshotSchema = createInsertSchema(weeklySalesSnapshots).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type WeeklySalesSnapshot = typeof weeklySalesSnapshots.$inferSelect;
