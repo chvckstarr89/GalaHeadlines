@@ -4,10 +4,11 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, TrendingDown, DollarSign, Users, Target, LayoutGrid, List, Rows } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Filter } from 'lucide-react';
 import type { SalesMetric } from './SalesMetricCard';
 
-type ViewMode = 'compact' | 'table' | 'cards';
+type ViewMode = 'compact' | 'table';
+type FilterType = 'services' | 'venues';
 
 interface SalesMetricsProps {
   metrics: SalesMetric[];
@@ -55,7 +56,7 @@ const formatValue = (value: number, format: string) => {
   }
 };
 
-// Compact KPI Strip Component
+// Compact KPI Strip Component - More compact version
 function CompactMetricChip({ metric }: { metric: SalesMetric }) {
   const config = categoryConfig[metric.category];
   const Icon = config.icon;
@@ -64,24 +65,24 @@ function CompactMetricChip({ metric }: { metric: SalesMetric }) {
   const trendColor = metric.trend === 'up' ? 'text-green-600' : metric.trend === 'down' ? 'text-red-600' : 'text-muted-foreground';
 
   return (
-    <div className="flex-shrink-0 min-w-[200px] p-3 bg-card border border-card-border rounded-lg hover-elevate" data-testid={`metric-chip-${metric.id}`}>
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <div className={`p-1.5 rounded ${config.gradient}`}>
-            <Icon className="w-3 h-3 text-white" />
+    <div className="flex-shrink-0 min-w-[160px] p-2 bg-card border border-card-border rounded-lg hover-elevate" data-testid={`metric-chip-${metric.id}`}>
+      <div className="flex items-center justify-between mb-1">
+        <div className="flex items-center gap-1.5">
+          <div className={`p-1 rounded ${config.gradient}`}>
+            <Icon className="w-2.5 h-2.5 text-white" />
           </div>
-          <span className="text-xs font-medium text-muted-foreground truncate max-w-[100px]">{metric.title}</span>
+          <span className="text-xs font-medium text-muted-foreground truncate max-w-[80px]">{metric.title}</span>
         </div>
         {metric.trend !== 'neutral' && (
           <div className={`flex items-center gap-0.5 ${trendColor}`}>
-            <TrendIcon className="w-3 h-3" />
+            <TrendIcon className="w-2.5 h-2.5" />
             <span className="text-xs">{Math.round(metric.trendValue)}</span>
           </div>
         )}
       </div>
       
       <div className="space-y-1">
-        <div className="text-lg font-bold text-foreground">{formatValue(metric.value, metric.format)}</div>
+        <div className="text-base font-bold text-foreground">{formatValue(metric.value, metric.format)}</div>
         {metric.target && (
           <>
             <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -227,7 +228,35 @@ function MetricsTable({ metrics }: { metrics: SalesMetric[] }) {
   );
 }
 
-// View Toggle Component
+// View Type Filter Component
+function ViewTypeFilter({ filterType, onFilterChange }: { filterType: FilterType; onFilterChange: (type: FilterType) => void }) {
+  return (
+    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-filter-toggle">
+      <Button
+        variant={filterType === 'services' ? 'default' : 'ghost'}
+        size="sm"
+        onClick={() => onFilterChange('services')}
+        className="text-xs"
+        data-testid="filter-services"
+      >
+        <DollarSign className="w-3 h-3 mr-1" />
+        Services
+      </Button>
+      <Button
+        variant={filterType === 'venues' ? 'default' : 'ghost'}
+        size="sm"
+        onClick={() => onFilterChange('venues')}
+        className="text-xs"
+        data-testid="filter-venues"
+      >
+        <Target className="w-3 h-3 mr-1" />
+        Venues
+      </Button>
+    </div>
+  );
+}
+
+// View Toggle Component (removed cards option)
 function ViewToggle({ viewMode, onViewChange }: { viewMode: ViewMode; onViewChange: (mode: ViewMode) => void }) {
   return (
     <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-view-toggle">
@@ -251,16 +280,6 @@ function ViewToggle({ viewMode, onViewChange }: { viewMode: ViewMode; onViewChan
         <List className="w-3 h-3 mr-1" />
         Table
       </Button>
-      <Button
-        variant={viewMode === 'cards' ? 'default' : 'ghost'}
-        size="sm"
-        onClick={() => onViewChange('cards')}
-        className="text-xs"
-        data-testid="toggle-cards"
-      >
-        <LayoutGrid className="w-3 h-3 mr-1" />
-        Cards
-      </Button>
     </div>
   );
 }
@@ -271,7 +290,7 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
     // Smart default: compact on mobile, table on desktop
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('metrics-view-mode') as ViewMode;
-      if (saved && ['compact', 'table', 'cards'].includes(saved)) {
+      if (saved && ['compact', 'table'].includes(saved)) {
         return saved;
       }
       return window.innerWidth < 768 ? 'compact' : 'table';
@@ -279,9 +298,20 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
     return 'compact';
   });
 
+  const [filterType, setFilterType] = useState<FilterType>('services');
+
   useEffect(() => {
     localStorage.setItem('metrics-view-mode', viewMode);
   }, [viewMode]);
+
+  // Filter metrics based on selected type
+  const filteredMetrics = metrics.filter(metric => {
+    if (filterType === 'services') {
+      return metric.category === 'revenue' || metric.category === 'leads';
+    } else {
+      return metric.category === 'bookings' || metric.category === 'performance';
+    }
+  });
 
   if (metrics.length === 0) {
     return (
@@ -299,79 +329,21 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
         <ViewToggle viewMode={viewMode} onViewChange={setViewMode} />
       </div>
 
-      <SummaryRow metrics={metrics} />
+      <div className="flex items-center justify-between">
+        <ViewTypeFilter filterType={filterType} onFilterChange={setFilterType} />
+      </div>
+
+      <SummaryRow metrics={filteredMetrics} />
 
       {viewMode === 'compact' && (
-        <div className="flex gap-3 overflow-x-auto pb-2" data-testid="metrics-compact">
-          {metrics.map(metric => (
+        <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide" data-testid="metrics-compact">
+          {filteredMetrics.map(metric => (
             <CompactMetricChip key={metric.id} metric={metric} />
           ))}
         </div>
       )}
 
-      {viewMode === 'table' && <MetricsTable metrics={metrics} />}
-
-      {viewMode === 'cards' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="metrics-cards">
-          {metrics.map(metric => (
-            <div key={metric.id}>
-              <Card className="min-h-[300px] bg-card hover-elevate border-card-border shadow-md transition-all duration-300">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className={`p-3 rounded-lg ${categoryConfig[metric.category].gradient} shadow-lg`}>
-                      {(() => {
-                        const IconComponent = categoryConfig[metric.category].icon;
-                        return <IconComponent className="w-6 h-6 text-white" />;
-                      })()}
-                    </div>
-                    {metric.trend !== 'neutral' && (
-                      <div className={`flex items-center gap-1 ${metric.trend === 'up' ? 'text-green-600' : 'text-red-600'}`}>
-                        {metric.trend === 'up' ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-                        <span className="text-sm font-medium">
-                          {formatValue(metric.trendValue, metric.format)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <CardTitle className="text-lg font-semibold text-card-foreground mt-3">
-                    {metric.title}
-                  </CardTitle>
-                </CardHeader>
-                
-                <CardContent className="space-y-4">
-                  <div>
-                    <div className="text-3xl font-bold text-foreground mb-1">
-                      {formatValue(metric.value, metric.format)}
-                    </div>
-                    {metric.description && (
-                      <p className="text-sm text-muted-foreground">
-                        {metric.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {metric.target && (
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">Progress</span>
-                        <span className="font-medium">{Math.round((metric.value / metric.target) * 100)}%</span>
-                      </div>
-                      <Progress 
-                        value={Math.min((metric.value / metric.target) * 100, 100)} 
-                        className="h-2"
-                      />
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>Current: {formatValue(metric.value, metric.format)}</span>
-                        <span>Target: {formatValue(metric.target, metric.format)}</span>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-          ))}
-        </div>
-      )}
+      {viewMode === 'table' && <MetricsTable metrics={filteredMetrics} />}
     </div>
   );
 }
