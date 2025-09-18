@@ -89,7 +89,7 @@ export const headlines = pgTable("headlines", {
   title: text("title").notNull(),
   subtitle: text("subtitle"),
   content: text("content").notNull(),
-  department: text("department").notNull().$type<"photography" | "videography" | "wow-factors" | "sales" | "marketing" | "operations" | "hr" | "company">(),
+  department: text("department").notNull().$type<"photography" | "videography" | "wow-factors" | "sales" | "marketing" | "operations" | "hr" | "finance">(),
   featured: boolean("featured").default(false),
   cardSize: text("card_size").$type<"small" | "medium" | "large" | "extra-large">().default("medium"),
   cardType: text("card_type").$type<"regular" | "gallery-of-the-week" | "video-of-the-week" | "cover-photo">().default("regular"),

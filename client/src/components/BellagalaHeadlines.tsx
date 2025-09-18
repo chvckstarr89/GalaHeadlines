@@ -266,6 +266,14 @@ export default function BellagalaHeadlines() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 py-8">
+        {/* Department Filter Bar */}
+        <FilterBar
+          activeFilter={activeFilter}
+          onFilterChange={setActiveFilter}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          data-testid="filter-bar"
+        />
         
         {/* Loading State */}
         {isLoading && (

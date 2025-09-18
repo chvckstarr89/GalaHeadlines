@@ -20,7 +20,7 @@ const departments = [
   { id: 'marketing', label: 'Marketing', icon: Users, color: 'bg-brand-primary/20 text-brand-primary hover:bg-brand-primary/30' },
   { id: 'operations', label: 'Operations', icon: Settings, color: 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300' },
   { id: 'hr', label: 'HR', icon: Building2, color: 'bg-brand-accent/30 text-brand-accent-foreground hover:bg-brand-accent/40' },
-  { id: 'company', label: 'Company', icon: DollarSign, color: 'bg-brand-neutral/30 text-brand-neutral-foreground hover:bg-brand-neutral/40' },
+  { id: 'finance', label: 'Finance', icon: DollarSign, color: 'bg-brand-neutral/30 text-brand-neutral-foreground hover:bg-brand-neutral/40' },
 ];
 
 export default function FilterBar({ activeFilter, onFilterChange, searchQuery, onSearchChange, onMenuToggle, isMenuOpen = false }: FilterBarProps) {
@@ -41,6 +41,32 @@ export default function FilterBar({ activeFilter, onFilterChange, searchQuery, o
               onBlur={() => setSearchFocused(false)}
               className="pl-10 bg-card/50 backdrop-blur-sm border-card-border/60 focus:bg-card focus:border-primary/20"
             />
+          </div>
+
+          {/* Department Filter Buttons */}
+          <div className="flex flex-wrap gap-2">
+            {departments.map((department) => {
+              const Icon = department.icon;
+              const isActive = activeFilter === department.id;
+              
+              return (
+                <Button
+                  key={department.id}
+                  variant={isActive ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => onFilterChange(department.id)}
+                  className={`flex items-center gap-2 transition-all ${
+                    isActive 
+                      ? 'bg-brand-primary text-brand-primary-foreground hover:bg-brand-primary/90' 
+                      : 'bg-card/50 hover:bg-card border-card-border/60'
+                  }`}
+                  data-testid={`filter-${department.id}`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{department.label}</span>
+                </Button>
+              );
+            })}
           </div>
 
           {/* Admin Menu Toggle */}
