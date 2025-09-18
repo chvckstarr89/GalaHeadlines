@@ -383,12 +383,8 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
     year: metric.year ?? (extractYearFromTitle(metric.title) ?? undefined)
   }));
 
-  // Get available years
-  const yearSet = new Set(metricsWithYears
-    .map(metric => metric.year)
-    .filter((year): year is number => year !== null && year !== undefined)
-  );
-  const availableYears = Array.from(yearSet).sort((a, b) => b - a); // Sort descending (newest first)
+  // Fixed available years: 2025 and 2026
+  const availableYears = [2026, 2025]; // Sort descending (newest first)
 
   // Filter metrics based on selected type and year
   const filteredMetrics = metricsWithYears.filter(metric => {
