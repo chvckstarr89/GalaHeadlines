@@ -8,7 +8,7 @@ import { TrendingUp, TrendingDown, DollarSign, Users, Target, List, Rows, Filter
 import type { SalesMetric } from './SalesMetricCard';
 
 type ViewMode = 'compact' | 'table';
-type FilterType = 'all' | 'services' | 'venues';
+type FilterType = 'services' | 'venues';
 
 interface SalesMetricsProps {
   metrics: SalesMetric[];
@@ -283,16 +283,6 @@ function ViewTypeFilter({ filterType, onFilterChange }: { filterType: FilterType
   return (
     <div className="flex items-center gap-1 p-1 bg-muted rounded-lg" data-testid="metrics-filter-toggle">
       <Button
-        variant={filterType === 'all' ? 'default' : 'ghost'}
-        size="sm"
-        onClick={() => onFilterChange('all')}
-        className="text-xs"
-        data-testid="filter-all"
-      >
-        <Filter className="w-3 h-3 mr-1" />
-        All
-      </Button>
-      <Button
         variant={filterType === 'services' ? 'default' : 'ghost'}
         size="sm"
         onClick={() => onFilterChange('services')}
@@ -358,7 +348,7 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
     return 'compact';
   });
 
-  const [filterType, setFilterType] = useState<FilterType>('all');
+  const [filterType, setFilterType] = useState<FilterType>('services');
 
   useEffect(() => {
     localStorage.setItem('metrics-view-mode', viewMode);
@@ -366,9 +356,7 @@ export default function SalesMetrics({ metrics }: SalesMetricsProps) {
 
   // Filter metrics based on selected type
   const filteredMetrics = metrics.filter(metric => {
-    if (filterType === 'all') {
-      return true; // Show all categories
-    } else if (filterType === 'services') {
+    if (filterType === 'services') {
       // Services show bookings (transformed from service sections) and leads
       return metric.category === 'bookings' || metric.category === 'leads';
     } else {
