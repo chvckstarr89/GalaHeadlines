@@ -41,7 +41,6 @@ function getVimeoId(url: string): string | null {
 }
 
 export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScreen = false }: VideoHeadlineCardProps) {
-  const [isLiked, setIsLiked] = useState(headline.isLiked);
   const [showPlayer, setShowPlayer] = useState(false);
 
   const departmentColor = departmentColors[headline.department as keyof typeof departmentColors] || departmentColors.sales;
@@ -56,7 +55,6 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
     const columnSpanClass = isFullScreen ? 'w-full' : enhancedLayout.columnSpanClass;
   const handleLike = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsLiked(!isLiked);
     onLike(headline.id);
   };
 
@@ -134,16 +132,35 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                   </div>
                 </button>
 
-                {/* Title and Subtitle Overlay - Bottom Left */}
+                {/* Title and Subtitle Overlay - Bottom */}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 z-10">
-                  <h3 className="font-bold text-white text-lg leading-tight line-clamp-2">
-                    {headline.title}
-                  </h3>
-                  {headline.subtitle && (
-                    <p className="font-normal font-serif text-white/90 text-base mt-1">
-                      {headline.subtitle}
-                    </p>
-                  )}
+                  <div className="flex items-end justify-between">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold text-white text-lg leading-tight line-clamp-2">
+                        {headline.title}
+                      </h3>
+                      {headline.subtitle && (
+                        <p className="font-normal font-serif text-white/90 text-base mt-1">
+                          {headline.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    {/* Like Button */}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleLike}
+                      className={`h-8 px-2 text-xs border-0 bg-white/20 hover:bg-white/30 transition-colors z-30 flex-shrink-0 ml-3 ${
+                        headline.isLiked 
+                          ? 'text-red-400 hover:text-red-300' 
+                          : 'text-white hover:text-red-400'
+                      }`}
+                      data-testid={`button-like-video-${headline.id}`}
+                    >
+                      <Heart className={`w-3 h-3 mr-1 ${headline.isLiked ? 'fill-current' : ''}`} />
+                      {headline.likes}
+                    </Button>
+                  </div>
                 </div>
               </>
             )}
@@ -182,7 +199,7 @@ export default function VideoHeadlineCard({ headline, onLike, onClick, isFullScr
                 className="flex-shrink-0 p-1 h-8 w-8"
               >
                 <Heart 
-                  className={`w-4 h-4 ${isLiked ? 'fill-red-500 text-red-500' : 'text-gray-400'}`} 
+                  className={`w-4 h-4 ${headline.isLiked ? 'fill-red-500 text-red-500' : 'text-gray-400'}`} 
                 />
               </Button>
             </div>
