@@ -8,6 +8,7 @@ import { BellagalaHeader } from "@/components/BellagalaHeader";
 import BellagalaHeadlines from "@/components/BellagalaHeadlines";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/not-found";
+import { AuthGuard } from "@/components/AuthGuard";
 import { useState } from "react";
 
 function Router({ activeDivision }: { activeDivision: string }) {
@@ -33,23 +34,25 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className="min-h-screen bg-background">
-          {/* Navigation Bar */}
-          <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/40 p-4">
-            <div className="max-w-7xl mx-auto flex justify-center">
-              <NavBar 
-                activeDivision={activeDivision}
-                onDivisionChange={handleDivisionChange}
-              />
-            </div>
-          </header>
-          
-          {/* Bellagala Logo Header */}
-          <BellagalaHeader />
-          
-          {/* Main Content */}
-          <Router activeDivision={activeDivision} />
-        </div>
+        <AuthGuard>
+          <div className="min-h-screen bg-background">
+            {/* Navigation Bar */}
+            <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/40 p-4">
+              <div className="max-w-7xl mx-auto flex justify-center">
+                <NavBar 
+                  activeDivision={activeDivision}
+                  onDivisionChange={handleDivisionChange}
+                />
+              </div>
+            </header>
+            
+            {/* Bellagala Logo Header */}
+            <BellagalaHeader />
+            
+            {/* Main Content */}
+            <Router activeDivision={activeDivision} />
+          </div>
+        </AuthGuard>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
