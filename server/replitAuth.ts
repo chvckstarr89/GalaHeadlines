@@ -118,7 +118,7 @@ async function upsertUser(
   // After upserting, handle role assignment and backward compatibility
   try {
     // Check if this is the first user (bootstrap admin)
-    const allUsers = await storage.listUsers({});
+    const allUsers = await storage.listUsers({ limit: 1000, offset: 0 });
     const hasExistingAdmin = allUsers.some(u => u.role === 'admin' || u.isAdmin);
     
     console.log(`Login debug - ${userData.email}: Users count: ${allUsers.length}, Has admin: ${hasExistingAdmin}`);
@@ -182,9 +182,6 @@ async function upsertUser(
           firstName: user.firstName,
           lastName: user.lastName,
           profileImageUrl: user.profileImageUrl,
-          role: updates.role || user.role,
-          status: updates.status || user.status,
-          isAdmin: updates.isAdmin !== undefined ? updates.isAdmin : user.isAdmin
         });
         
         // Diagnostic logging to verify role assignment
