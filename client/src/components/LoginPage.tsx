@@ -5,7 +5,7 @@ import { LogIn, Building } from "lucide-react";
 export default function LoginPage() {
   const handleLogin = () => {
     // Redirect to the auth login endpoint which will initiate OIDC flow
-    window.location.href = '/auth/login';
+    window.location.href = '/api/login';
   };
 
   return (

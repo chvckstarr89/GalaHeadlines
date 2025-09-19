@@ -102,8 +102,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // HEADLINES ROUTES
-  // GET /api/headlines - Public route to fetch headlines (admin sees all)
-  app.get('/api/headlines', async (req: any, res) => {
+  // GET /api/headlines - Authenticated route to fetch headlines (admin sees all)
+  app.get('/api/headlines', isAuthenticated, async (req: any, res) => {
     try {
       const {
         department,
@@ -138,8 +138,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET /api/headlines/:id - Public route to fetch single headline
-  app.get('/api/headlines/:id', async (req, res) => {
+  // GET /api/headlines/:id - Authenticated route to fetch single headline
+  app.get('/api/headlines/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const headline = await storage.getHeadline(id);
@@ -302,8 +302,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // COMMENT ROUTES
-  // GET /api/headlines/:id/comments - Public route to fetch comments
-  app.get('/api/headlines/:id/comments', async (req, res) => {
+  // GET /api/headlines/:id/comments - Authenticated route to fetch comments
+  app.get('/api/headlines/:id/comments', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const {
@@ -405,8 +405,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // GALLERY ROUTES
-  // GET /api/gallery - Public route to fetch gallery collections
-  app.get('/api/gallery', async (req, res) => {
+  // GET /api/gallery - Authenticated route to fetch gallery collections
+  app.get('/api/gallery', isAuthenticated, async (req, res) => {
     try {
       const {
         featured,
@@ -430,8 +430,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET /api/gallery/:id - Public route to fetch single gallery
-  app.get('/api/gallery/:id', async (req, res) => {
+  // GET /api/gallery/:id - Authenticated route to fetch single gallery
+  app.get('/api/gallery/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const gallery = await storage.getGalleryCollection(id);
@@ -553,8 +553,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // METRICS ROUTES
-  // GET /api/metrics - Public route to fetch sales metrics (includes transformed sales sections)
-  app.get('/api/metrics', async (req: any, res: any) => {
+  // GET /api/metrics - Authenticated route to fetch sales metrics (includes transformed sales sections)
+  app.get('/api/metrics', isAuthenticated, async (req: any, res: any) => {
     try {
       const {
         category,
@@ -642,8 +642,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET /api/metrics/:id - Public route to fetch single metric
-  app.get('/api/metrics/:id', async (req, res) => {
+  // GET /api/metrics/:id - Authenticated route to fetch single metric
+  app.get('/api/metrics/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const metric = await storage.getSalesMetric(id);
@@ -718,8 +718,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // SALES SECTIONS ROUTES (Services and Venues)
-  // GET /api/sales-sections - Public route to fetch sales sections (admin sees all)
-  app.get('/api/sales-sections', async (req, res) => {
+  // GET /api/sales-sections - Authenticated route to fetch sales sections (admin sees all)
+  app.get('/api/sales-sections', isAuthenticated, async (req, res) => {
     try {
       const {
         category,
@@ -755,8 +755,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET /api/sales-sections/:id - Public route to fetch single sales section
-  app.get('/api/sales-sections/:id', async (req, res) => {
+  // GET /api/sales-sections/:id - Authenticated route to fetch single sales section
+  app.get('/api/sales-sections/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const section = await storage.getSalesSection(id);
@@ -838,8 +838,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // REVIEWS ROUTES
-  // GET /api/reviews - Public route to fetch reviews
-  app.get('/api/reviews', async (req, res) => {
+  // GET /api/reviews - Authenticated route to fetch reviews
+  app.get('/api/reviews', isAuthenticated, async (req, res) => {
     try {
       const {
         featured,
@@ -867,8 +867,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET /api/reviews/:id - Public route to fetch single review
-  app.get('/api/reviews/:id', async (req, res) => {
+  // GET /api/reviews/:id - Authenticated route to fetch single review
+  app.get('/api/reviews/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const review = await storage.getReview(id);
@@ -958,8 +958,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // MEDIA ROUTES
-  // GET /api/media - Public route to fetch media assets
-  app.get('/api/media', async (req, res) => {
+  // GET /api/media - Authenticated route to fetch media assets
+  app.get('/api/media', isAuthenticated, async (req, res) => {
     try {
       const {
         type,
@@ -985,8 +985,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // GET /api/media/:id - Public route to fetch single media asset
-  app.get('/api/media/:id', async (req, res) => {
+  // GET /api/media/:id - Authenticated route to fetch single media asset
+  app.get('/api/media/:id', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
       const media = await storage.getMediaAsset(id);
