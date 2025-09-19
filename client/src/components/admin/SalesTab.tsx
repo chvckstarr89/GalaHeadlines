@@ -10,13 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+// Removed Sheet imports as we now use Popover components exclusively
 import {
   Form,
   FormControl,
@@ -52,7 +46,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { useIsMobile } from '@/hooks/use-mobile';
+// Removed useIsMobile as Popover components work on all screen sizes
 import {
   Plus,
   Target,
@@ -103,7 +97,7 @@ type VenueFormData = z.infer<typeof venueFormSchema>;
 
 const SalesTab = () => {
   const { toast } = useToast();
-  const isMobile = useIsMobile();
+  // Removed isMobile as Popovers work on all screen sizes
   const [activeView, setActiveView] = useState<'services' | 'venues'>('services');
   const [selectedMarket, setSelectedMarket] = useState<'mn' | 'national' | 'all'>('all');
   const [selectedYear, setSelectedYear] = useState<2025 | 2026>(2025);
@@ -138,22 +132,7 @@ const SalesTab = () => {
   const currentData: SalesSection[] = salesSections || [];
 
   // Click-outside-to-close functionality (desktop only)
-  // Popover components handle outside click behavior automatically
-  // This effect is kept for any additional global keyboard shortcuts if needed
-  useEffect(() => {
-    // Popover handles outside clicks automatically, so we only need global escape key handling
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setShowServicesPanel(false);
-        setShowYearPanel(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
+  // Popover components handle outside click and escape key behavior automatically
 
 
   // Forms
@@ -714,94 +693,6 @@ const SalesTab = () => {
 
       </div>
 
-      {/* Mobile: Sheet Components for Filter Panels */}
-      {isMobile && (
-        <>
-          {/* Services Market Panel - Mobile Sheet */}
-          <Sheet open={showServicesPanel && activeView === 'services'} onOpenChange={setShowServicesPanel}>
-            <SheetContent side="right" className="w-80">
-              <SheetHeader>
-                <SheetTitle>Market Selection</SheetTitle>
-                <SheetDescription>
-                  Choose which market to display services for.
-                </SheetDescription>
-              </SheetHeader>
-              <div className="mt-6 space-y-4">
-                <Button
-                  variant={selectedMarket === 'all' ? 'default' : 'outline'}
-                  onClick={() => {
-                    setSelectedMarket('all');
-                    setShowServicesPanel(false);
-                  }}
-                  className="w-full justify-start"
-                  data-testid="button-market-all-mobile"
-                >
-                  All Markets
-                </Button>
-                <Button
-                  variant={selectedMarket === 'mn' ? 'default' : 'outline'}
-                  onClick={() => {
-                    setSelectedMarket('mn');
-                    setShowServicesPanel(false);
-                  }}
-                  className="w-full justify-start"
-                  data-testid="button-market-mn-mobile"
-                >
-                  <MapPin className="w-4 h-4 mr-2" />
-                  Minnesota
-                </Button>
-                <Button
-                  variant={selectedMarket === 'national' ? 'default' : 'outline'}
-                  onClick={() => {
-                    setSelectedMarket('national');
-                    setShowServicesPanel(false);
-                  }}
-                  className="w-full justify-start"
-                  data-testid="button-market-national-mobile"
-                >
-                  National
-                </Button>
-              </div>
-            </SheetContent>
-          </Sheet>
-
-          {/* Year Selection Panel - Mobile Sheet */}
-          <Sheet open={showYearPanel} onOpenChange={setShowYearPanel}>
-            <SheetContent side="right" className="w-80">
-              <SheetHeader>
-                <SheetTitle>Year Selection</SheetTitle>
-                <SheetDescription>
-                  Choose which year to display data for.
-                </SheetDescription>
-              </SheetHeader>
-              <div className="mt-6 space-y-4">
-                <Button
-                  variant={selectedYear === 2025 ? 'default' : 'outline'}
-                  onClick={() => {
-                    setSelectedYear(2025);
-                    setShowYearPanel(false);
-                  }}
-                  className="w-full justify-start"
-                  data-testid="button-year-2025-mobile"
-                >
-                  2025
-                </Button>
-                <Button
-                  variant={selectedYear === 2026 ? 'default' : 'outline'}
-                  onClick={() => {
-                    setSelectedYear(2026);
-                    setShowYearPanel(false);
-                  }}
-                  className="w-full justify-start"
-                  data-testid="button-year-2026-mobile"
-                >
-                  2026
-                </Button>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </>
-      )}
 
       <Separator />
 
