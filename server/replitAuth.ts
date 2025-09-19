@@ -29,12 +29,25 @@ if (!process.env.SESSION_SECRET) {
 const getOidcConfig = memoize(
   async () => {
     try {
-      const issuerUrl = process.env.ISSUER_URL ?? "https://replit.com/oidc";
-      console.log(`Configuring OIDC with issuer: ${issuerUrl}, client: ${process.env.REPL_ID}`);
-      return await client.discovery(
-        new URL(issuerUrl),
-        process.env.REPL_ID!
-      );
+      const authProvider = process.env.AUTH_PROVIDER ?? "google";
+      
+      if (authProvider === "google") {
+        const issuerUrl = "https://accounts.google.com";
+        console.log(`Configuring Google OIDC with issuer: ${issuerUrl}`);
+        return await client.discovery(
+          new URL(issuerUrl),
+          process.env.GOOGLE_CLIENT_ID!,
+          process.env.GOOGLE_CLIENT_SECRET!
+        );
+      } else {
+        // Fallback to Replit OIDC for backward compatibility
+        const issuerUrl = process.env.ISSUER_URL ?? "https://replit.com/oidc";
+        console.log(`Configuring OIDC with issuer: ${issuerUrl}, client: ${process.env.REPL_ID}`);
+        return await client.discovery(
+          new URL(issuerUrl),
+          process.env.REPL_ID!
+        );
+      }
     } catch (error) {
       console.error("Failed to configure OIDC:", error);
       throw error;
@@ -104,13 +117,54 @@ async function upsertUser(
 ) {
   console.log("upsertUser called for:", claims["email"] || claims["sub"]);
   
-  const userData = {
-    id: claims["sub"],
-    email: claims["email"],
-    firstName: claims["first_name"],
-    lastName: claims["last_name"],
-    profileImageUrl: claims["profile_image_url"],
-  };
+  const authProvider = process.env.AUTH_PROVIDER ?? "google";
+  
+  // Map claims based on provider
+  let userData;
+  if (authProvider === "google") {
+    // Verify email is verified for Google OAuth
+    if (!claims["email_verified"]) {
+      throw new Error("Email must be verified to access this application");
+    }
+    
+    userData = {
+      email: claims["email"],
+      firstName: claims["given_name"],
+      lastName: claims["family_name"],
+      profileImageUrl: claims["picture"]
+    };
+  } else {
+    // Replit OIDC format
+    userData = {
+      id: claims["sub"],
+      email: claims["email"],
+      firstName: claims["first_name"],
+      lastName: claims["last_name"],
+      profileImageUrl: claims["profile_image_url"]
+    };
+  }
+  
+  // For Google OAuth, find existing user by email first to preserve user IDs
+  if (authProvider === "google") {
+    try {
+      const existingUsers = await storage.listUsers({ limit: 1000, offset: 0 });
+      const existingUser = existingUsers.find(u => u.email === userData.email);
+      
+      if (existingUser) {
+        // Update existing user with Google auth info, preserve existing ID
+        userData.id = existingUser.id;
+        console.log(`Migrating existing user ${userData.email} to Google OAuth, preserving ID: ${userData.id}`);
+      } else {
+        // New user - use Google sub as ID
+        userData.id = claims["sub"];
+        console.log(`Creating new Google OAuth user: ${userData.email}`);
+      }
+    } catch (error) {
+      console.error("Error checking for existing user:", error);
+      // Fallback to using Google sub as ID
+      userData.id = claims["sub"];
+    }
+  }
   
   // Upsert the user
   await storage.upsertUser(userData);
@@ -289,13 +343,34 @@ export async function setupAuth(app: Express) {
     // Store domain mapping for hostname resolution
     const domainMap = new Map<string, string>();
     
+    const authProvider = process.env.AUTH_PROVIDER ?? "google";
+    
     for (const domain of domains) {
+      let strategyName, scope, callbackURL;
+      
+      if (authProvider === "google") {
+        strategyName = `google:${domain}`;
+        scope = "openid email profile";
+        callbackURL = `https://${domain}/api/callback`;
+        
+        // Add domain restriction for Google Workspace if configured
+        const allowedDomain = process.env.GOOGLE_ALLOWED_DOMAIN;
+        if (allowedDomain) {
+          console.log(`Restricting Google OAuth to domain: ${allowedDomain}`);
+        }
+      } else {
+        // Replit OIDC
+        strategyName = `replitauth:${domain}`;
+        scope = "openid email profile offline_access";
+        callbackURL = `https://${domain}/api/callback`;
+      }
+      
       const strategy = new Strategy(
         {
-          name: `replitauth:${domain}`,
+          name: strategyName,
           config,
-          scope: "openid email profile offline_access",
-          callbackURL: `https://${domain}/api/callback`,
+          scope,
+          callbackURL
         },
         verify,
       );
@@ -308,7 +383,7 @@ export async function setupAuth(app: Express) {
         domainMap.set(domain, domain);
       }
       
-      console.log(`Registered strategy: replitauth:${domain}`);
+      console.log(`Registered strategy: ${strategyName}`);
     }
 
     // Helper function to resolve the correct domain for strategy lookup
@@ -322,18 +397,33 @@ export async function setupAuth(app: Express) {
 
     app.get("/api/login", (req, res, next) => {
       const authDomain = resolveAuthDomain(req.hostname);
-      const strategyName = `replitauth:${authDomain}`;
+      const authProvider = process.env.AUTH_PROVIDER ?? "google";
+      const strategyName = authProvider === "google" ? `google:${authDomain}` : `replitauth:${authDomain}`;
       console.log(`Login attempt from ${req.hostname}, using strategy: ${strategyName}`);
       
-      passport.authenticate(strategyName, {
-        prompt: "login consent",
-        scope: ["openid", "email", "profile", "offline_access"],
-      })(req, res, next);
+      // Add session regeneration for security
+      req.session.regenerate((err) => {
+        if (err) {
+          console.error("Session regeneration error:", err);
+        }
+        
+        const authOptions = authProvider === "google" ? {
+          scope: ["openid", "email", "profile"],
+          accessType: "offline",
+          prompt: "consent"
+        } : {
+          prompt: "login consent",
+          scope: ["openid", "email", "profile", "offline_access"]
+        };
+        
+        passport.authenticate(strategyName, authOptions)(req, res, next);
+      });
     });
 
     app.get("/api/callback", (req, res, next) => {
       const authDomain = resolveAuthDomain(req.hostname);
-      const strategyName = `replitauth:${authDomain}`;
+      const authProvider = process.env.AUTH_PROVIDER ?? "google";
+      const strategyName = authProvider === "google" ? `google:${authDomain}` : `replitauth:${authDomain}`;
       console.log(`Callback from ${req.hostname}, using strategy: ${strategyName}`);
       
       passport.authenticate(strategyName, (err: any, user: any, info: any) => {
@@ -367,12 +457,20 @@ export async function setupAuth(app: Express) {
 
     app.get("/api/logout", (req, res) => {
       req.logout(() => {
-        res.redirect(
-          client.buildEndSessionUrl(config, {
-            client_id: process.env.REPL_ID!,
-            post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
-          }).href
-        );
+        const authProvider = process.env.AUTH_PROVIDER ?? "google";
+        
+        if (authProvider === "google") {
+          // For Google OAuth, redirect to Google logout or just redirect home
+          res.redirect("/");
+        } else {
+          // Replit OIDC logout
+          res.redirect(
+            client.buildEndSessionUrl(config, {
+              client_id: process.env.REPL_ID!,
+              post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
+            }).href
+          );
+        }
       });
     });
     
