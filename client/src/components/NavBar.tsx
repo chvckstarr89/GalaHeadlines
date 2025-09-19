@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { Grid, TrendingUp, Users, Settings, Building2, DollarSign } from 'lucide-react';
+import { Grid, TrendingUp, Users, Settings, Building2, DollarSign, Building } from 'lucide-react';
 
 interface NavBarProps {
   className?: string;
@@ -16,6 +16,7 @@ export const NavBar: React.FC<NavBarProps> = ({ className, activeDivision = 'all
     { id: 'operations', label: 'Operations', icon: Settings },
     { id: 'hr', label: 'HR', icon: Building2 },
     { id: 'finance', label: 'Finance', icon: DollarSign },
+    { id: 'company', label: 'Company', icon: Building },
   ];
 
   return (
