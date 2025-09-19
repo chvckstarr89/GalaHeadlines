@@ -17,6 +17,12 @@ app.use(express.urlencoded({ extended: false }));
 // CRITICAL FIX: Serve uploaded files from /uploads path
 app.use('/uploads', express.static(path.join(process.cwd(), 'server', 'public', 'uploads')));
 
+// Google site verification file
+app.get('/google9e15684b9495fffc.html', (req, res) => {
+  res.type('text/html');
+  res.send('google-site-verification: google9e15684b9495fffc.html');
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
