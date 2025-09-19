@@ -141,9 +141,29 @@ const SalesTab = () => {
     if (isMobile) return; // Skip on mobile since we use Sheet components
     
     const handleClickOutside = (event: MouseEvent) => {
-      if (filterContainerRef.current && !filterContainerRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      
+      // Check if click is outside the entire filter system
+      if (filterContainerRef.current && !filterContainerRef.current.contains(target)) {
+        // Close both panels if clicking completely outside
         setShowServicesPanel(false);
         setShowYearPanel(false);
+      } else {
+        // Smart behavior: allow simultaneous panels but close individually when needed
+        const servicesPanel = document.querySelector('[data-testid="panel-services-market"]');
+        const yearPanel = document.querySelector('[data-testid="panel-year-selection"]');
+        
+        // Close services panel if clicking on year trigger while services is open
+        const yearButton = document.querySelector('[data-testid="button-toggle-year-panel"]');
+        if (showServicesPanel && yearButton && yearButton.contains(target)) {
+          // Keep services open, allow year to toggle
+        }
+        
+        // Close year panel if clicking on services trigger while year is open  
+        const servicesButton = document.querySelector('[data-testid="button-toggle-services-panel"]');
+        if (showYearPanel && servicesButton && servicesButton.contains(target)) {
+          // Keep year open, allow services to toggle
+        }
       }
     };
 
@@ -151,7 +171,7 @@ const SalesTab = () => {
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isMobile]);
+  }, [isMobile, showServicesPanel, showYearPanel]);
 
   // Keyboard accessibility - Escape key to close panels
   useEffect(() => {
@@ -574,7 +594,7 @@ const SalesTab = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ duration: 0.2 }}
-                className="flex items-center gap-2"
+                className="relative flex items-center gap-2"
               >
                 <Button
                   variant="ghost"
@@ -585,14 +605,78 @@ const SalesTab = () => {
                 >
                   <Settings className="w-4 h-4" />
                 </Button>
-                <span className="text-xs text-muted-foreground min-w-16">
-                  {selectedMarket === 'all' ? 'All Markets' : selectedMarket.toUpperCase()}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-foreground min-w-20">
+                    {selectedMarket === 'all' ? 'All Markets' : selectedMarket.toUpperCase()}
+                  </span>
+                  {showServicesPanel && (
+                    <div className="w-2 h-2 rounded-full bg-brand-primary animate-pulse" />
+                  )}
+                </div>
+                
+                {/* Services Market Panel - Desktop - Positioned relative to this trigger */}
+                {!isMobile && (
+                  <AnimatePresence>
+                    {showServicesPanel && (
+                      <motion.div
+                        initial={{ opacity: 0, x: -24, scale: 0.92 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        exit={{ opacity: 0, x: -24, scale: 0.92 }}
+                        transition={{ duration: 0.25, ease: "easeOut" }}
+                        className="absolute left-full top-0 ml-4 bg-card border border-border rounded-lg shadow-lg p-4 min-w-64 max-w-sm z-20"
+                        data-testid="panel-services-market"
+                      >
+                        <div className="space-y-3">
+                          <h4 className="text-base font-semibold text-foreground mb-4">Market Selection</h4>
+                          <div className="flex flex-col gap-2">
+                            <Button
+                              variant={selectedMarket === 'all' ? 'default' : 'ghost'}
+                              size="sm"
+                              onClick={() => {
+                                setSelectedMarket('all');
+                                setShowServicesPanel(false);
+                              }}
+                              className="justify-start px-4 py-2 h-9 text-sm"
+                              data-testid="button-market-all"
+                            >
+                              All Markets
+                            </Button>
+                            <Button
+                              variant={selectedMarket === 'mn' ? 'default' : 'ghost'}
+                              size="sm"
+                              onClick={() => {
+                                setSelectedMarket('mn');
+                                setShowServicesPanel(false);
+                              }}
+                              className="justify-start px-4 py-2 h-9 text-sm"
+                              data-testid="button-market-mn"
+                            >
+                              <MapPin className="w-4 h-4 mr-3" />
+                              Minnesota
+                            </Button>
+                            <Button
+                              variant={selectedMarket === 'national' ? 'default' : 'ghost'}
+                              size="sm"
+                              onClick={() => {
+                                setSelectedMarket('national');
+                                setShowServicesPanel(false);
+                              }}
+                              className="justify-start px-4 py-2 h-9 text-sm"
+                              data-testid="button-market-national"
+                            >
+                              National
+                            </Button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                )}
               </motion.div>
             )}
 
             {/* Year Panel Trigger */}
-            <div className="flex items-center gap-2">
+            <div className="relative flex items-center gap-2">
               <Button
                 variant="ghost"
                 size="icon"
@@ -602,9 +686,60 @@ const SalesTab = () => {
               >
                 <Calendar className="w-4 h-4" />
               </Button>
-              <span className="text-xs text-muted-foreground min-w-12">
-                {selectedYear}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-foreground min-w-12">
+                  {selectedYear}
+                </span>
+                {showYearPanel && (
+                  <div className="w-2 h-2 rounded-full bg-brand-primary animate-pulse" />
+                )}
+              </div>
+              
+              {/* Year Selection Panel - Desktop - Positioned relative to this trigger */}
+              {!isMobile && (
+                <AnimatePresence>
+                  {showYearPanel && (
+                    <motion.div
+                      initial={{ opacity: 0, x: -20, scale: 0.94 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0, x: -20, scale: 0.94 }}
+                      transition={{ duration: 0.22, ease: "easeOut", delay: showServicesPanel ? 0.08 : 0 }}
+                      className="absolute left-full top-0 ml-4 bg-card border border-border rounded-lg shadow-lg p-3 min-w-44 max-w-xs z-20"
+                      data-testid="panel-year-selection"
+                    >
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-medium text-foreground mb-3">Year</h4>
+                        <div className="flex flex-col gap-1">
+                          <Button
+                            variant={selectedYear === 2025 ? 'default' : 'ghost'}
+                            size="sm"
+                            onClick={() => {
+                              setSelectedYear(2025);
+                              setShowYearPanel(false);
+                            }}
+                            className="justify-start px-3 py-1.5 h-8 text-xs"
+                            data-testid="button-year-2025"
+                          >
+                            2025
+                          </Button>
+                          <Button
+                            variant={selectedYear === 2026 ? 'default' : 'ghost'}
+                            size="sm"
+                            onClick={() => {
+                              setSelectedYear(2026);
+                              setShowYearPanel(false);
+                            }}
+                            className="justify-start px-3 py-1.5 h-8 text-xs"
+                            data-testid="button-year-2026"
+                          >
+                            2026
+                          </Button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              )}
             </div>
           </div>
 
@@ -621,114 +756,7 @@ const SalesTab = () => {
           </div>
         </div>
 
-        {/* Responsive Panel System */}
-        {!isMobile ? (
-          /* Desktop: Improved slide-out panels that stay within viewport */
-          <div className="absolute top-0 right-0 md:left-full md:ml-4 z-10">
-            <div className="flex flex-col gap-2">
-              {/* Services Market Panel - Desktop */}
-              <AnimatePresence>
-                {activeView === 'services' && showServicesPanel && (
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.3, ease: "easeOut" }}
-                    className="bg-card border border-border rounded-lg shadow-lg p-3 min-w-48 max-w-xs"
-                    data-testid="panel-services-market"
-                  >
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-medium text-foreground mb-3">Market Selection</h4>
-                      <div className="flex flex-col gap-1">
-                        <Button
-                          variant={selectedMarket === 'all' ? 'default' : 'ghost'}
-                          size="sm"
-                          onClick={() => {
-                            setSelectedMarket('all');
-                            setShowServicesPanel(false);
-                          }}
-                          className="justify-start px-3 py-1.5 h-8 text-xs"
-                          data-testid="button-market-all"
-                        >
-                          All Markets
-                        </Button>
-                        <Button
-                          variant={selectedMarket === 'mn' ? 'default' : 'ghost'}
-                          size="sm"
-                          onClick={() => {
-                            setSelectedMarket('mn');
-                            setShowServicesPanel(false);
-                          }}
-                          className="justify-start px-3 py-1.5 h-8 text-xs"
-                          data-testid="button-market-mn"
-                        >
-                          <MapPin className="w-3 h-3 mr-2" />
-                          Minnesota
-                        </Button>
-                        <Button
-                          variant={selectedMarket === 'national' ? 'default' : 'ghost'}
-                          size="sm"
-                          onClick={() => {
-                            setSelectedMarket('national');
-                            setShowServicesPanel(false);
-                          }}
-                          className="justify-start px-3 py-1.5 h-8 text-xs"
-                          data-testid="button-market-national"
-                        >
-                          National
-                        </Button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Year Selection Panel - Desktop */}
-              <AnimatePresence>
-                {showYearPanel && (
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.3, ease: "easeOut", delay: 0.1 }}
-                    className="bg-card border border-border rounded-lg shadow-lg p-3 min-w-36 max-w-xs"
-                    data-testid="panel-year-selection"
-                  >
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-medium text-foreground mb-3">Year</h4>
-                      <div className="flex flex-col gap-1">
-                        <Button
-                          variant={selectedYear === 2025 ? 'default' : 'ghost'}
-                          size="sm"
-                          onClick={() => {
-                            setSelectedYear(2025);
-                            setShowYearPanel(false);
-                          }}
-                          className="justify-start px-3 py-1.5 h-8 text-xs"
-                          data-testid="button-year-2025"
-                        >
-                          2025
-                        </Button>
-                        <Button
-                          variant={selectedYear === 2026 ? 'default' : 'ghost'}
-                          size="sm"
-                          onClick={() => {
-                            setSelectedYear(2026);
-                            setShowYearPanel(false);
-                          }}
-                          className="justify-start px-3 py-1.5 h-8 text-xs"
-                          data-testid="button-year-2026"
-                        >
-                          2026
-                        </Button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        ) : null}
+        {/* Desktop panels are now positioned individually relative to their triggers above */}
       </div>
 
       {/* Mobile: Sheet Components for Filter Panels */}
