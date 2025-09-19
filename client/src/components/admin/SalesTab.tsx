@@ -533,7 +533,7 @@ const SalesTab = () => {
           </div>
 
           {/* Filter Icon Triggers */}
-          <div className="flex flex-col gap-2 ml-6">
+          <div className="flex items-center gap-4 ml-6">
             {/* Services Panel Trigger - Only show when Services is selected */}
             {activeView === 'services' && (
               <motion.div
