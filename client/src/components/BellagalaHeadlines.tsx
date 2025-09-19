@@ -355,7 +355,7 @@ export default function BellagalaHeadlines({ activeDivision = 'all' }: Bellagala
             }
             
             return (
-              <MasonryWithFocus className="pb-8" gap={8} rowUnit={4} minColumnWidth={250}>
+              <MasonryWithFocus className="pb-8" gap={8} minColumnWidth={250}>
                 {/* Mixed Content - Headlines, Gallery Images, and Metrics */}
                 {filteredFeedItems.map((content) => {
               // Handle gallery images
