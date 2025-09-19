@@ -351,7 +351,7 @@ export async function setupAuth(app: Express) {
       if (authProvider === "google") {
         strategyName = `google:${domain}`;
         scope = "openid email profile";
-        callbackURL = `https://${domain}/api/callback`;
+        callbackURL = `https://${domain}/api/oauth2callback`;
         
         // Add domain restriction for Google Workspace if configured
         const allowedDomain = process.env.GOOGLE_ALLOWED_DOMAIN;
@@ -362,7 +362,7 @@ export async function setupAuth(app: Express) {
         // Replit OIDC
         strategyName = `replitauth:${domain}`;
         scope = "openid email profile offline_access";
-        callbackURL = `https://${domain}/api/callback`;
+        callbackURL = `https://${domain}/api/oauth2callback`;
       }
       
       const strategy = new Strategy(
@@ -420,7 +420,7 @@ export async function setupAuth(app: Express) {
       });
     });
 
-    app.get("/api/callback", (req, res, next) => {
+    app.get("/api/oauth2callback", (req, res, next) => {
       const authDomain = resolveAuthDomain(req.hostname);
       const authProvider = process.env.AUTH_PROVIDER ?? "google";
       const strategyName = authProvider === "google" ? `google:${authDomain}` : `replitauth:${authDomain}`;
