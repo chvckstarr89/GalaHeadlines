@@ -536,13 +536,7 @@ const SalesTab = () => {
           <div className="flex items-center gap-4 ml-6">
             {/* Services Panel Trigger - Only show when Services is selected */}
             {activeView === 'services' && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.2 }}
-                className="flex items-center gap-2"
-              >
+              <div className="flex items-center gap-2">
                 <Popover open={showServicesPanel} onOpenChange={setShowServicesPanel}>
                   <PopoverTrigger asChild>
                     <Button
@@ -613,7 +607,7 @@ const SalesTab = () => {
                     <div className="w-2 h-2 rounded-full bg-brand-primary animate-pulse" />
                   )}
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {/* Year Panel Trigger */}
