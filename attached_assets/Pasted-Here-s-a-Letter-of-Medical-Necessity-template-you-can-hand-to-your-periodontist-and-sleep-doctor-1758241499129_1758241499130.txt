@@ -1,0 +1,67 @@
+Here’s a **Letter of Medical Necessity template** you can hand to your periodontist and sleep doctor to customize.
+It’s written to highlight the connection between **sleep apnea, bruxism (grinding), and periodontal disease** so your medical insurer has a clear, medically grounded reason to consider coverage.
+
+---
+
+### 📝 Sample Letter of Medical Necessity
+
+*(Provider can place on official letterhead)*
+
+**Patient Name:** \[Your Full Name]
+**Date of Birth:** \[MM/DD/YYYY]
+**Insurance ID #:** \[Policy/Group Number]
+**Date:** \[Today’s Date]
+
+**To:** \[Medical Insurance Company Name]
+**Re:** Pre-Authorization Request for Periodontal Laser Surgery (CPT/Procedure Codes as applicable)
+
+Dear Medical Director/Utilization Review Team,
+
+I am writing to request medical coverage for periodontal laser surgery for my patient, **\[Patient Name]**, who presents with advanced chronic periodontitis complicated by **obstructive sleep apnea (ICD-10 G47.33)** and **sleep-related bruxism (ICD-10 F45.8)**.
+
+### Medical Background
+
+* **Sleep Apnea History:** The patient was diagnosed with obstructive sleep apnea, which remained untreated until age 21.
+* **Bruxism:** The patient exhibits severe nocturnal bruxism secondary to sleep apnea–related micro-arousals.
+* **Oral/Periodontal Findings:** Chronic clenching and grinding have caused significant mechanical trauma to the periodontal tissues, resulting in deep periodontal pockets, bone loss, and progressive gum recession.
+
+### Rationale for Medical Necessity
+
+* Untreated periodontal infection and structural breakdown increase systemic inflammation and elevate the patient’s risk for **cardiovascular disease, metabolic dysfunction, and airway obstruction**, all of which are already heightened in sleep apnea patients.
+* The recommended **laser-assisted periodontal surgery (e.g., LANAP)** is not solely for dental cosmetic purposes but is required to remove diseased tissue, reduce infection, and restore oral health to prevent further airway compromise and systemic complications.
+* Conservative dental scaling has proven insufficient due to the depth of periodontal pockets and bone loss.
+
+### Requested Services
+
+* **Procedure:** Laser-assisted periodontal surgery (full mouth or specified quadrants)
+* **CPT Codes (examples):** 41899 (unlisted procedure, dentoalveolar structures), 42145 (palatal/soft tissue excision), or equivalent codes as required
+* **Diagnosis Codes:** G47.33 (Obstructive Sleep Apnea), F45.8 (Bruxism), K05.3 (Chronic Periodontitis)
+
+### Supporting Documentation
+
+Attached are:
+
+1. Periodontal charting, radiographs, and clinical notes showing disease severity.
+2. Letter from the patient’s sleep specialist confirming the connection between untreated sleep apnea and bruxism-induced periodontal trauma.
+
+Given the clear link between the patient’s medical conditions and the periodontal destruction, we respectfully request coverage of this procedure under the patient’s **medical** benefits.
+
+Thank you for your consideration.
+
+Sincerely,
+
+---
+
+\[Periodontist’s Name, DDS/DMD, NPI]
+\[Practice Name & Address]
+\[Contact Information]
+
+---
+
+### ⚡ Tips for Using This
+
+* **Customize everything in brackets** (codes, names, details) with your providers.
+* Ask **both your sleep doctor and periodontist** to co-sign or submit their own corroborating letters.
+* Submit **before treatment** as a *pre-authorization* so you know what the insurer will pay.
+
+This template gives your providers a head start—they just need to add clinical details and the correct codes for your insurer.

@@ -69,6 +69,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   useSalesSections, 
   useUpdateSalesSection, 
@@ -137,44 +138,10 @@ const SalesTab = () => {
   const currentData: SalesSection[] = salesSections || [];
 
   // Click-outside-to-close functionality (desktop only)
+  // Popover components handle outside click behavior automatically
+  // This effect is kept for any additional global keyboard shortcuts if needed
   useEffect(() => {
-    if (isMobile) return; // Skip on mobile since we use Sheet components
-    
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-      
-      // Check if click is outside the entire filter system
-      if (filterContainerRef.current && !filterContainerRef.current.contains(target)) {
-        // Close both panels if clicking completely outside
-        setShowServicesPanel(false);
-        setShowYearPanel(false);
-      } else {
-        // Smart behavior: allow simultaneous panels but close individually when needed
-        const servicesPanel = document.querySelector('[data-testid="panel-services-market"]');
-        const yearPanel = document.querySelector('[data-testid="panel-year-selection"]');
-        
-        // Close services panel if clicking on year trigger while services is open
-        const yearButton = document.querySelector('[data-testid="button-toggle-year-panel"]');
-        if (showServicesPanel && yearButton && yearButton.contains(target)) {
-          // Keep services open, allow year to toggle
-        }
-        
-        // Close year panel if clicking on services trigger while year is open  
-        const servicesButton = document.querySelector('[data-testid="button-toggle-services-panel"]');
-        if (showYearPanel && servicesButton && servicesButton.contains(target)) {
-          // Keep year open, allow services to toggle
-        }
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isMobile, showServicesPanel, showYearPanel]);
-
-  // Keyboard accessibility - Escape key to close panels
-  useEffect(() => {
+    // Popover handles outside clicks automatically, so we only need global escape key handling
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setShowServicesPanel(false);
@@ -187,6 +154,7 @@ const SalesTab = () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
 
   // Forms
   const serviceForm = useForm<ServiceFormData>({
@@ -594,17 +562,70 @@ const SalesTab = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
                 transition={{ duration: 0.2 }}
-                className="relative flex items-center gap-2"
+                className="flex items-center gap-2"
               >
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setShowServicesPanel(!showServicesPanel)}
-                  data-testid="button-toggle-services-panel"
-                  aria-label="Toggle services filter panel"
-                >
-                  <Settings className="w-4 h-4" />
-                </Button>
+                <Popover open={showServicesPanel} onOpenChange={setShowServicesPanel}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      data-testid="button-toggle-services-panel"
+                      aria-label="Toggle services filter panel"
+                    >
+                      <Settings className="w-4 h-4" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent 
+                    side="right" 
+                    align="start" 
+                    className="z-50 min-w-64 max-w-sm p-4"
+                    data-testid="panel-services-market"
+                  >
+                    <div className="space-y-3">
+                      <h4 className="text-base font-semibold text-foreground mb-4">Market Selection</h4>
+                      <div className="flex flex-col gap-2">
+                        <Button
+                          variant={selectedMarket === 'all' ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedMarket('all');
+                            setShowServicesPanel(false);
+                          }}
+                          className="justify-start px-4 py-2 h-9 text-sm"
+                          data-testid="button-market-all"
+                        >
+                          All Markets
+                        </Button>
+                        <Button
+                          variant={selectedMarket === 'mn' ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedMarket('mn');
+                            setShowServicesPanel(false);
+                          }}
+                          className="justify-start px-4 py-2 h-9 text-sm"
+                          data-testid="button-market-mn"
+                        >
+                          <MapPin className="w-4 h-4 mr-3" />
+                          Minnesota
+                        </Button>
+                        <Button
+                          variant={selectedMarket === 'national' ? 'default' : 'ghost'}
+                          size="sm"
+                          onClick={() => {
+                            setSelectedMarket('national');
+                            setShowServicesPanel(false);
+                          }}
+                          className="justify-start px-4 py-2 h-9 text-sm"
+                          data-testid="button-market-national"
+                        >
+                          National
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+                
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-foreground min-w-20">
                     {selectedMarket === 'all' ? 'All Markets' : selectedMarket.toUpperCase()}
@@ -613,79 +634,60 @@ const SalesTab = () => {
                     <div className="w-2 h-2 rounded-full bg-brand-primary animate-pulse" />
                   )}
                 </div>
-                
-                {/* Services Market Panel - Desktop - Positioned relative to this trigger */}
-                {!isMobile && (
-                  <AnimatePresence>
-                    {showServicesPanel && (
-                      <motion.div
-                        initial={{ opacity: 0, x: -24, scale: 0.92 }}
-                        animate={{ opacity: 1, x: 0, scale: 1 }}
-                        exit={{ opacity: 0, x: -24, scale: 0.92 }}
-                        transition={{ duration: 0.25, ease: "easeOut" }}
-                        className="absolute left-full top-0 ml-4 bg-card border border-border rounded-lg shadow-lg p-4 min-w-64 max-w-sm z-20"
-                        data-testid="panel-services-market"
-                      >
-                        <div className="space-y-3">
-                          <h4 className="text-base font-semibold text-foreground mb-4">Market Selection</h4>
-                          <div className="flex flex-col gap-2">
-                            <Button
-                              variant={selectedMarket === 'all' ? 'default' : 'ghost'}
-                              size="sm"
-                              onClick={() => {
-                                setSelectedMarket('all');
-                                setShowServicesPanel(false);
-                              }}
-                              className="justify-start px-4 py-2 h-9 text-sm"
-                              data-testid="button-market-all"
-                            >
-                              All Markets
-                            </Button>
-                            <Button
-                              variant={selectedMarket === 'mn' ? 'default' : 'ghost'}
-                              size="sm"
-                              onClick={() => {
-                                setSelectedMarket('mn');
-                                setShowServicesPanel(false);
-                              }}
-                              className="justify-start px-4 py-2 h-9 text-sm"
-                              data-testid="button-market-mn"
-                            >
-                              <MapPin className="w-4 h-4 mr-3" />
-                              Minnesota
-                            </Button>
-                            <Button
-                              variant={selectedMarket === 'national' ? 'default' : 'ghost'}
-                              size="sm"
-                              onClick={() => {
-                                setSelectedMarket('national');
-                                setShowServicesPanel(false);
-                              }}
-                              className="justify-start px-4 py-2 h-9 text-sm"
-                              data-testid="button-market-national"
-                            >
-                              National
-                            </Button>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                )}
               </motion.div>
             )}
 
             {/* Year Panel Trigger */}
-            <div className="relative flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setShowYearPanel(!showYearPanel)}
-                data-testid="button-toggle-year-panel"
-                aria-label="Toggle year filter panel"
-              >
-                <Calendar className="w-4 h-4" />
-              </Button>
+            <div className="flex items-center gap-2">
+              <Popover open={showYearPanel} onOpenChange={setShowYearPanel}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    data-testid="button-toggle-year-panel"
+                    aria-label="Toggle year filter panel"
+                  >
+                    <Calendar className="w-4 h-4" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent 
+                  side="right" 
+                  align="start" 
+                  className="z-50 min-w-44 max-w-xs p-3"
+                  data-testid="panel-year-selection"
+                >
+                  <div className="space-y-2">
+                    <h4 className="text-sm font-medium text-foreground mb-3">Year</h4>
+                    <div className="flex flex-col gap-1">
+                      <Button
+                        variant={selectedYear === 2025 ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => {
+                          setSelectedYear(2025);
+                          setShowYearPanel(false);
+                        }}
+                        className="justify-start px-3 py-1.5 h-8 text-xs"
+                        data-testid="button-year-2025"
+                      >
+                        2025
+                      </Button>
+                      <Button
+                        variant={selectedYear === 2026 ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => {
+                          setSelectedYear(2026);
+                          setShowYearPanel(false);
+                        }}
+                        className="justify-start px-3 py-1.5 h-8 text-xs"
+                        data-testid="button-year-2026"
+                      >
+                        2026
+                      </Button>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+              
               <div className="flex items-center gap-2">
                 <span className="text-sm font-medium text-foreground min-w-12">
                   {selectedYear}
@@ -694,52 +696,6 @@ const SalesTab = () => {
                   <div className="w-2 h-2 rounded-full bg-brand-primary animate-pulse" />
                 )}
               </div>
-              
-              {/* Year Selection Panel - Desktop - Positioned relative to this trigger */}
-              {!isMobile && (
-                <AnimatePresence>
-                  {showYearPanel && (
-                    <motion.div
-                      initial={{ opacity: 0, x: -20, scale: 0.94 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: -20, scale: 0.94 }}
-                      transition={{ duration: 0.22, ease: "easeOut", delay: showServicesPanel ? 0.08 : 0 }}
-                      className="absolute left-full top-0 ml-4 bg-card border border-border rounded-lg shadow-lg p-3 min-w-44 max-w-xs z-20"
-                      data-testid="panel-year-selection"
-                    >
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-medium text-foreground mb-3">Year</h4>
-                        <div className="flex flex-col gap-1">
-                          <Button
-                            variant={selectedYear === 2025 ? 'default' : 'ghost'}
-                            size="sm"
-                            onClick={() => {
-                              setSelectedYear(2025);
-                              setShowYearPanel(false);
-                            }}
-                            className="justify-start px-3 py-1.5 h-8 text-xs"
-                            data-testid="button-year-2025"
-                          >
-                            2025
-                          </Button>
-                          <Button
-                            variant={selectedYear === 2026 ? 'default' : 'ghost'}
-                            size="sm"
-                            onClick={() => {
-                              setSelectedYear(2026);
-                              setShowYearPanel(false);
-                            }}
-                            className="justify-start px-3 py-1.5 h-8 text-xs"
-                            data-testid="button-year-2026"
-                          >
-                            2026
-                          </Button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              )}
             </div>
           </div>
 
@@ -756,7 +712,6 @@ const SalesTab = () => {
           </div>
         </div>
 
-        {/* Desktop panels are now positioned individually relative to their triggers above */}
       </div>
 
       {/* Mobile: Sheet Components for Filter Panels */}
