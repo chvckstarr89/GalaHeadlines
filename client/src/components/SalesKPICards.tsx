@@ -90,27 +90,27 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
   )?.[0] || 'number';
 
   return (
-    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 ${className || ''}`} data-testid="sales-kpi-cards">
+    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8 ${className || ''}`} data-testid="sales-kpi-cards">
       {/* Total Deals */}
-      <Card className="hover-elevate transition-all duration-200">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
+      <Card className="hover-elevate transition-all duration-200 min-h-[160px]">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-semibold text-muted-foreground">
             Total Deals
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-2xl font-bold text-foreground mb-1">
+              <div className="text-3xl font-bold text-foreground mb-2">
                 {formatValue(kpis.totalDeals, primaryFormat)}
               </div>
-              <div className="text-xs text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 Target: {formatValue(kpis.totalTargets, primaryFormat)}
               </div>
             </div>
             <CircularProgress 
               value={kpis.totalTargets > 0 ? (kpis.totalDeals / kpis.totalTargets) * 100 : 0} 
-              size="md" 
+              size="lg" 
               colorScheme="traffic-light"
             />
           </div>
@@ -118,25 +118,25 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
       </Card>
 
       {/* Average Performance */}
-      <Card className="hover-elevate transition-all duration-200">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
+      <Card className="hover-elevate transition-all duration-200 min-h-[160px]">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-semibold text-muted-foreground">
             Average Performance
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-2xl font-bold text-foreground mb-1">
+              <div className="text-3xl font-bold text-foreground mb-2">
                 {Math.round(kpis.averagePerformance)}%
               </div>
-              <div className="text-xs text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 Across {metrics.filter(m => m.target && m.target > 0).length} metrics
               </div>
             </div>
             <CircularProgress 
               value={kpis.averagePerformance} 
-              size="md" 
+              size="lg" 
               colorScheme="traffic-light"
             />
           </div>
@@ -144,35 +144,35 @@ export default function SalesKPICards({ metrics, className }: SalesKPICardsProps
       </Card>
 
       {/* Top Performer */}
-      <Card className="hover-elevate transition-all duration-200">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
+      <Card className="hover-elevate transition-all duration-200 min-h-[160px] md:col-span-2">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-semibold text-muted-foreground">
             Top Performer
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-2">
           <div className="flex items-center justify-between">
             <div className="flex-1 min-w-0">
               {kpis.topPerformer ? (
                 <>
-                  <div className="text-2xl font-bold text-foreground mb-1">
+                  <div className="text-3xl font-bold text-foreground mb-2">
                     {Math.round(kpis.topPerformer.percentage)}%
                   </div>
-                  <div className="text-xs text-muted-foreground truncate" title={kpis.topPerformer.name}>
+                  <div className="text-sm text-muted-foreground truncate" title={kpis.topPerformer.name}>
                     {kpis.topPerformer.name}
                   </div>
                 </>
               ) : (
                 <>
-                  <div className="text-2xl font-bold text-muted-foreground mb-1">—</div>
-                  <div className="text-xs text-muted-foreground">No data</div>
+                  <div className="text-3xl font-bold text-muted-foreground mb-2">—</div>
+                  <div className="text-sm text-muted-foreground">No data</div>
                 </>
               )}
             </div>
             {kpis.topPerformer && (
               <CircularProgress 
                 value={kpis.topPerformer.percentage} 
-                size="md" 
+                size="lg" 
                 colorScheme="traffic-light"
               />
             )}
