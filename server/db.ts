@@ -8,7 +8,8 @@ let connectionString: string;
 if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
   // Construct Supabase connection string
   const supabaseUrl = process.env.SUPABASE_URL.replace('https://', '');
-  connectionString = `postgresql://postgres.${supabaseUrl.split('.')[0]}:${process.env.SUPABASE_SERVICE_ROLE_KEY}@${supabaseUrl}:5432/postgres`;
+  const supabaseId = supabaseUrl.split('.')[0];
+  connectionString = `postgresql://postgres:${process.env.SUPABASE_SERVICE_ROLE_KEY}@db.${supabaseId}.supabase.co:5432/postgres`;
 } else if (process.env.DATABASE_URL) {
   // Fallback to DATABASE_URL if available
   connectionString = process.env.DATABASE_URL;
