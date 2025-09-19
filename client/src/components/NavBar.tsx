@@ -11,12 +11,12 @@ export const NavBar: React.FC<NavBarProps> = ({ className, activeDivision = 'all
   // Define divisions for filtering
   const divisions = [
     { id: 'all', label: 'All', icon: Grid },
+    { id: 'company', label: 'Company', icon: Building },
     { id: 'sales', label: 'Sales', icon: TrendingUp },
     { id: 'marketing', label: 'Marketing', icon: Users },
     { id: 'operations', label: 'Operations', icon: Settings },
     { id: 'hr', label: 'HR', icon: Building2 },
     { id: 'finance', label: 'Finance', icon: DollarSign },
-    { id: 'company', label: 'Company', icon: Building },
   ];
 
   return (
